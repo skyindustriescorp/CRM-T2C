@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual do Sistema CRM T2C</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<section class="capa">
+  <div class="marca">Talk to Corp · T2C</div>
+  <div>
+    <h1>Manual do Sistema CRM T2C</h1>
+    <p>Um guia passo a passo para usar o sistema, mesmo para quem tem pouca prática com computador ou celular.</p>
+  </div>
+  <div class="rodape">Versão de 21 de dezembro de 2026<br>Este manual é atualizado sempre que o sistema muda.</div>
+</section>
+
+<h2>Como usar este manual</h2>
+<p class="intro">Este manual ensina, com calma e por partes, tudo o que o Sistema CRM T2C faz. Você não precisa ler tudo de uma vez. Leia o começo (partes 1 a 4) e depois vá direto para a parte que você precisa usar.</p>
+<p>Ao longo do texto você vai ver:</p>
+<ul>
+  <li>Palavras dentro de uma caixinha cinza, como <span class="tela">Nova venda</span>. Elas mostram exatamente o que está escrito na tela, para você achar o botão certo.</li>
+  <li>Quadros verdes com <b>Dica</b>: atalhos e jeitos de facilitar o trabalho.</li>
+  <li>Quadros amarelos com <b>Atenção</b>: cuidados para não perder informação.</li>
+  <li>Fotos das telas. As suas podem ter nomes e números diferentes, mas os botões ficam no mesmo lugar.</li>
+</ul>
+
+<h3>O que tem neste manual</h3>
+<ol class="sumario">
+  <li>1. O que é o sistema <span>e o que ele faz</span></li>
+  <li>2. Palavras que você vai ver</li>
+  <li>3. Entrar e sair do sistema</li>
+  <li>4. Conhecendo a tela</li>
+  <li>5. Quem pode fazer o quê</li>
+  <li>6. Painel <span>(os números do dia a dia)</span></li>
+  <li>7. Conversas <span>(WhatsApp)</span></li>
+  <li>8. Contatos <span>(seus clientes)</span></li>
+  <li>9. Funil <span>(negócios em andamento)</span></li>
+  <li>10. Vendas</li>
+  <li>11. Produtos e estoque</li>
+  <li>12. Tarefas</li>
+  <li>13. Equipe e Minha meta</li>
+  <li>14. Relatórios</li>
+  <li>15. Ajustes</li>
+  <li>16. Usando no celular</li>
+  <li>17. Dúvidas comuns</li>
+  <li>18. Para a equipe T2C</li>
+</ol>
+
+<h2>1. O que é o sistema</h2>
+<p class="intro">O Sistema CRM T2C é um lugar só para organizar tudo o que acontece entre a sua empresa e os seus clientes.</p>
+<p>Com ele você consegue:</p>
+<ul>
+  <li><b>Atender pelo WhatsApp</b> da empresa, com toda a equipe vendo as mesmas conversas.</li>
+  <li><b>Guardar os dados dos clientes</b>: nome, telefone, cidade, o que ele quer e o que já comprou.</li>
+  <li><b>Acompanhar cada negociação</b>, do primeiro contato até a venda fechada.</li>
+  <li><b>Registrar as vendas</b> e saber quem vendeu, quanto e como o cliente pagou.</li>
+  <li><b>Controlar o estoque</b>: o sistema tira do estoque sozinho quando uma venda é registrada.</li>
+  <li><b>Organizar as tarefas</b> da equipe, como "ligar para o cliente amanhã".</li>
+  <li><b>Ver as metas</b> e as comissões de cada vendedor.</li>
+</ul>
+<p>Cada empresa só enxerga os próprios dados. Uma empresa nunca vê nada de outra empresa.</p>
+
+<h3>Onde o sistema funciona</h3>
+<p>O sistema funciona dentro do <b>navegador</b>. Navegador é o programa que você já usa para abrir sites, como o Google Chrome, o Microsoft Edge ou o Safari do iPhone. Você não precisa instalar nada: basta abrir o endereço do sistema que a sua empresa recebeu.</p>
+<p>Ele funciona no computador, no notebook, no tablet e no celular.</p>
+
+<div class="atencao"><b>Atenção: versão de demonstração</b>Nesta versão, os dados são de exemplo (empresas e pessoas inventadas) e ficam guardados só no computador ou celular onde você está usando. Se você abrir em outro aparelho, verá os dados de exemplo de novo. As mensagens das Conversas também ainda não vão de verdade para o WhatsApp. Quando o sistema for ligado ao WhatsApp e ao banco de dados na internet, este manual será atualizado.</div>
+
+<h2>2. Palavras que você vai ver</h2>
+<p class="intro">Algumas palavras aparecem o tempo todo no sistema. Veja o que cada uma quer dizer.</p>
+<dl>
+  <dt>Contato</dt><dd>Qualquer pessoa que falou com a sua empresa: pode ser alguém só perguntando ou um cliente antigo.</dd>
+  <dt>Lead</dt><dd>Um contato que ainda não comprou nada. É alguém interessado.</dd>
+  <dt>Cliente</dt><dd>Um contato que já comprou pelo menos uma vez.</dd>
+  <dt>Inativo</dt><dd>Um contato que parou de responder ou não tem mais interesse.</dd>
+  <dt>Negócio</dt><dd>Uma venda que ainda está sendo conversada. Por exemplo: "Sofá para a Ana, R$ 5.000". Ainda não é venda, é uma chance de venda.</dd>
+  <dt>Funil</dt><dd>O caminho que um negócio percorre até virar venda, dividido em etapas, como "Novo lead", "Orçamento enviado" e "Negociação". O nome vem da forma: muita gente entra no começo e menos gente chega no fim.</dd>
+  <dt>Etapa</dt><dd>Cada parte do funil.</dd>
+  <dt>Venda</dt><dd>Um negócio que fechou: o cliente comprou.</dd>
+  <dt>Faturamento</dt><dd>A soma de todo o dinheiro das vendas em um período.</dd>
+  <dt>Ticket médio</dt><dd>Quanto, em média, cada venda rendeu. É o faturamento dividido pelo número de vendas.</dd>
+  <dt>Taxa de fechamento</dt><dd>De cada 100 negócios que terminaram, quantos viraram venda.</dd>
+  <dt>Estoque</dt><dd>Quantas unidades de cada produto a empresa tem guardadas para vender.</dd>
+  <dt>Meta</dt><dd>Quanto cada vendedor deve vender no mês.</dd>
+  <dt>Comissão</dt><dd>A parte do valor das vendas que o vendedor recebe, em porcentagem.</dd>
+  <dt>Chatbot (ou Bot)</dt><dd>Um atendente automático do WhatsApp que responde o cliente sozinho, a qualquer hora, e chama uma pessoa da equipe quando precisa.</dd>
+  <dt>Etiqueta</dt><dd>Uma palavrinha que você coloca no contato para achar depois, como "Indicação" ou "Casa nova".</dd>
+  <dt>Planilha</dt><dd>Um arquivo em forma de tabela que abre no Excel ou no Google Planilhas. O botão <span class="tela">Exportar</span> baixa os dados nesse formato.</dd>
+</dl>
+
+<h2>3. Entrar e sair do sistema</h2>
+<h3>Para entrar</h3>
+<ol>
+  <li>Abra o navegador e digite o endereço do sistema que a sua empresa recebeu.</li>
+  <li>Vai aparecer a tela <b>Entrar</b>.</li>
+  <li>No campo <span class="tela">E-mail</span>, escreva o seu e-mail de acesso.</li>
+  <li>No campo <span class="tela">Senha</span>, escreva a sua senha. Ela aparece como bolinhas, para ninguém ver.</li>
+  <li>Clique no botão verde <span class="tela">Entrar</span>.</li>
+</ol>
+<figure><img src="img/login.jpg"><figcaption>Tela de entrada. Do lado direito ficam os campos de e-mail e senha.</figcaption></figure>
+<p>Se aparecer uma mensagem dizendo que o e-mail ou a senha estão errados, confira se não tem letra trocada ou espaço sobrando. Letras maiúsculas e minúsculas fazem diferença na senha.</p>
+<div class="dica"><b>Dica: esqueceu a senha?</b>Peça ao dono ou ao gerente da sua empresa. Eles podem criar uma senha nova para você na tela Equipe. Depois, você pode trocar por uma senha sua em <span class="tela">Meu perfil</span>.</div>
+
+<h3>Para sair</h3>
+<ol>
+  <li>No canto de cima, à direita, clique no seu nome (o círculo com as suas iniciais).</li>
+  <li>Abre um pequeno menu. Clique em <span class="tela">Sair</span>.</li>
+</ol>
+<figure class="g"><img src="img/menu-usuario.jpg"><figcaption>Menu do seu nome, com "Meu perfil" e "Sair".</figcaption></figure>
+<div class="atencao"><b>Atenção</b>Se você usa um computador que outras pessoas também usam, sempre clique em Sair quando terminar. Assim ninguém mexe no sistema usando o seu nome.</div>
+
+<h3>Modo claro e modo escuro</h3>
+<p>Ao lado do seu nome há um botão redondo com um <b>sol</b> ou uma <b>lua</b>. Clique nele para trocar as cores da tela:</p>
+<ul>
+  <li><b>Modo claro</b>: fundo branco. Melhor durante o dia e em lugares bem iluminados.</li>
+  <li><b>Modo escuro</b>: fundo escuro. Cansa menos a vista à noite.</li>
+</ul>
+<p>O sistema lembra a sua escolha. Os dados são os mesmos nos dois modos; só muda a cor.</p>
+<figure><img src="img/painel-escuro.jpg"><figcaption>O mesmo Painel no modo escuro.</figcaption></figure>
+
+<h2>4. Conhecendo a tela</h2>
+<p class="intro">Depois de entrar, você sempre verá uma faixa no alto da tela. Ela é o seu mapa: tudo começa por ali.</p>
+<figure><img src="img/topo.jpg"><figcaption>A faixa do alto da tela.</figcaption></figure>
+<p>Da esquerda para a direita, você encontra:</p>
+<ol>
+  <li><b>O nome da sua empresa</b>, com o símbolo da T2C.</li>
+  <li><b>O menu</b>, com o nome de cada parte do sistema: Painel, Conversas, Contatos, Funil, Vendas, Produtos, Tarefas, Equipe, Relatórios e Ajustes. Clique em um nome para abrir aquela parte. A parte aberta fica destacada com um fundo escuro.</li>
+  <li><b>O botão do sol e da lua</b>, para trocar entre modo claro e escuro.</li>
+  <li><b>O seu nome e o seu cargo</b>. Clicando aqui você abre <span class="tela">Meu perfil</span> e <span class="tela">Sair</span>.</li>
+</ol>
+<p>Às vezes aparece uma <b>bolinha vermelha com um número</b> ao lado de um nome do menu:</p>
+<ul>
+  <li>Em <b>Conversas</b>: quantos clientes estão esperando uma pessoa da equipe responder.</li>
+  <li>Em <b>Tarefas</b>: quantas tarefas estão atrasadas.</li>
+</ul>
+
+<h3>Coisas que aparecem em várias telas</h3>
+<dl>
+  <dt>Campo de busca (com uma lupa)</dt><dd>Digite parte de um nome, telefone ou código, e a lista mostra só o que combina com o que você escreveu.</dd>
+  <dt>Botões em formato de pílula</dt><dd>Botões arredondados lado a lado, como <span class="tela">7 dias</span> <span class="tela">30 dias</span> <span class="tela">90 dias</span>. Eles filtram o que aparece. O que está escuro é o que está escolhido.</dd>
+  <dt>Gaveta</dt><dd>Quando você clica para criar ou editar algo, abre um painel pelo lado direito da tela, como uma gaveta. Preencha e clique no botão verde do rodapé para salvar. Para desistir, clique em <span class="tela">Cancelar</span> ou no <b>X</b> do canto.</dd>
+  <dt>Avisos no canto da tela</dt><dd>Depois de salvar, aparece por alguns segundos uma mensagem confirmando, como "Venda registrada". Se algo der errado, a mensagem explica o motivo.</dd>
+  <dt>Pergunta de confirmação</dt><dd>Antes de apagar qualquer coisa, o sistema pergunta se você tem certeza. Nada é apagado sem você confirmar.</dd>
+  <dt>Etiquetas coloridas</dt><dd>Verde quer dizer que está tudo bem (venda paga, cliente, em estoque). Amarelo pede atenção (pendente, estoque baixo, prioridade média). Vermelho é problema ou urgência (atrasada, sem estoque, prioridade alta).</dd>
+</dl>
+
+<h2>5. Quem pode fazer o quê</h2>
+<p class="intro">Cada pessoa entra com um cargo. O cargo decide o que ela vê e o que pode mudar.</p>
+<table>
+  <tr><th style="width:38%">O que dá para fazer</th><th>Dono</th><th>Gerente</th><th>Vendedor</th></tr>
+  <tr><td>Ver e responder todas as conversas do WhatsApp</td><td class="s">Sim</td><td class="s">Sim</td><td class="s">Sim</td></tr>
+  <tr><td>Ver vendas, negócios e tarefas de toda a equipe</td><td class="s">Sim</td><td class="s">Sim</td><td class="n">Não, só as dele</td></tr>
+  <tr><td>Ver contatos</td><td class="s">Todos</td><td class="s">Todos</td><td>Os dele, os sem responsável e os que estão nas conversas</td></tr>
+  <tr><td>Cadastrar contatos, negócios, vendas e tarefas</td><td class="s">Sim</td><td class="s">Sim</td><td class="s">Sim, em nome dele</td></tr>
+  <tr><td>Editar</td><td class="s">Tudo</td><td class="s">Tudo</td><td>Só o que é dele</td></tr>
+  <tr><td>Apagar</td><td class="s">Sim</td><td class="s">Sim</td><td class="n">Não</td></tr>
+  <tr><td>Cadastrar produtos e mexer no estoque</td><td class="s">Sim</td><td class="s">Sim</td><td class="n">Não (só vê)</td></tr>
+  <tr><td>Ver Relatórios e baixar planilhas</td><td class="s">Sim</td><td class="s">Sim</td><td class="n">Não</td></tr>
+  <tr><td>Adicionar pessoas na equipe e mudar metas</td><td class="s">Sim</td><td>Sim, menos o dono</td><td class="n">Não</td></tr>
+  <tr><td>Mudar os dados da empresa</td><td class="s">Sim</td><td class="n">Não</td><td class="n">Não</td></tr>
+  <tr><td>Mudar as etapas do funil e as listas</td><td class="s">Sim</td><td class="s">Sim</td><td class="n">Não</td></tr>
+  <tr><td>Ver o histórico de quem fez o quê</td><td class="s">Sim</td><td class="s">Sim</td><td class="n">Não</td></tr>
+</table>
+<p>Quando você não tem permissão para algo, o botão simplesmente não aparece, ou aparece uma mensagem explicando.</p>
+<div class="dica"><b>Por que o vendedor só vê os dados dele?</b>Para que cada vendedor cuide da sua carteira de clientes sem ver as vendas dos colegas. A exceção são as Conversas: como é o mesmo WhatsApp da empresa para todos, qualquer pessoa da equipe pode atender qualquer cliente.</div>
+<p>O supervisor de vendas entra no sistema com o cargo de <b>Gerente</b>.</p>
+
+<h2>6. Painel</h2>
+<p class="intro">O Painel é a primeira tela depois de entrar. Ele mostra, de um jeito rápido, como a empresa está indo.</p>
+<figure><img src="img/painel.jpg"><figcaption>Painel visto pelo dono da empresa.</figcaption></figure>
+<h3>O que cada parte mostra</h3>
+<ul>
+  <li><b>Faturamento</b> (o quadro verde grande): quanto a empresa vendeu no período escolhido. Embaixo do valor aparece se subiu ou caiu em comparação com o período anterior, e um gráfico de barras com as vendas de cada dia.</li>
+  <li><b>Vendas fechadas</b>: quantas vendas foram feitas.</li>
+  <li><b>Ticket médio</b>: quanto, em média, cada venda rendeu.</li>
+  <li><b>Novos contatos</b>: quantas pessoas novas falaram com a empresa.</li>
+  <li><b>Taxa de fechamento</b>: de cada 100 negócios que terminaram, quantos viraram venda.</li>
+  <li><b>Funil</b>: quanto dinheiro está parado em cada etapa das negociações.</li>
+  <li><b>Ranking de vendas</b>: quem mais vendeu, com uma barrinha mostrando quanto da meta já foi alcançado.</li>
+  <li>Mais abaixo: os produtos mais vendidos, de onde vieram os novos contatos, as conversas que estão esperando resposta e as tarefas para hoje.</li>
+</ul>
+<h3>Escolher o período</h3>
+<p>No alto, à direita, clique em <span class="tela">7 dias</span>, <span class="tela">30 dias</span>, <span class="tela">90 dias</span> ou <span class="tela">6 meses</span>. Todos os números da tela mudam para aquele período.</p>
+<p>A setinha verde para cima quer dizer que melhorou em relação ao período anterior. A setinha vermelha para baixo quer dizer que piorou.</p>
+<div class="dica"><b>Dica</b>O botão <span class="tela">Nova venda</span>, no alto do Painel, abre direto a tela para registrar uma venda.</div>
+<h3>O Painel do vendedor</h3>
+<p>O vendedor vê o título <b>Seus números</b>. Todos os valores são só das vendas dele, e no lugar do ranking aparece <b>Sua meta</b>.</p>
+<figure><img src="img/vendedor-painel.jpg"><figcaption>Painel visto por uma vendedora: só os números dela.</figcaption></figure>
+
+<h2>7. Conversas</h2>
+<p class="intro">Aqui ficam as conversas do WhatsApp da empresa. A equipe toda vê as mesmas conversas, para que qualquer pessoa possa atender.</p>
+<figure><img src="img/conversa-aberta.jpg"><figcaption>À esquerda, a lista de conversas. No meio, a conversa aberta. À direita, os dados do cliente.</figcaption></figure>
+<h3>Quem está atendendo</h3>
+<p>Cada conversa pode estar em uma destas situações:</p>
+<ul>
+  <li><b>Bot</b>: o atendente automático está respondendo o cliente.</li>
+  <li><b>Esperando</b>: o cliente pediu para falar com uma pessoa, ou o bot não soube responder. Alguém da equipe precisa assumir.</li>
+  <li><b>Atendente</b>: uma pessoa da equipe está cuidando dessa conversa.</li>
+  <li><b>Encerrada</b>: o atendimento terminou.</li>
+</ul>
+<p>Use os botões em pílula no alto da lista (<span class="tela">Todas</span>, <span class="tela">Esperando</span>, <span class="tela">Atendente</span>, <span class="tela">Bot</span>, <span class="tela">Encerradas</span>) para ver só um tipo. Para achar uma pessoa, escreva o nome no campo <span class="tela">Buscar contato</span>.</p>
+<p>Conversas com mensagens que ninguém leu aparecem com o nome em negrito.</p>
+
+<h3>Atender um cliente</h3>
+<ol>
+  <li>Clique na conversa, na lista da esquerda.</li>
+  <li>Leia as mensagens. As do cliente ficam de um lado; as do bot e da equipe, do outro.</li>
+  <li>Clique em <span class="tela">Assumir</span>, no alto da conversa. A partir daí o bot para de responder e a conversa fica no seu nome.</li>
+  <li>Escreva a resposta no campo de baixo e aperte a tecla <b>Enter</b>, ou clique no botão de enviar (a setinha).</li>
+</ol>
+<div class="dica"><b>Dica</b>Para pular de linha sem enviar a mensagem, segure a tecla <b>Shift</b> (a seta para cima no teclado) e aperte <b>Enter</b>.</div>
+<h3>Terminar o atendimento</h3>
+<ul>
+  <li><span class="tela">Devolver ao bot</span>: o atendente automático volta a responder esse cliente.</li>
+  <li><span class="tela">Encerrar</span>: o atendimento termina. Se o cliente escrever de novo, a conversa volta a aparecer.</li>
+  <li><span class="tela">Reabrir</span>: aparece nas conversas encerradas, para voltar a atender.</li>
+</ul>
+<h3>Os dados do cliente, do lado direito</h3>
+<p>Do lado direito aparecem o nome, o telefone, a situação do contato, o resumo que o chatbot fez da conversa e o interesse do cliente. Ali também ficam dois botões:</p>
+<ul>
+  <li><span class="tela">Abrir ficha completa</span>: abre todos os dados do cliente, com compras e negócios.</li>
+  <li><span class="tela">Registrar venda</span>: abre a tela de venda já com esse cliente escolhido.</li>
+</ul>
+
+<h2>8. Contatos</h2>
+<p class="intro">Contatos é a sua agenda de clientes. Cada pessoa que falou com a empresa tem uma ficha aqui.</p>
+<figure><img src="img/contatos.jpg"><figcaption>Lista de contatos.</figcaption></figure>
+<h3>Procurar um contato</h3>
+<ul>
+  <li>Escreva no campo de busca: pode ser nome, telefone, cidade ou etiqueta.</li>
+  <li>Use as pílulas <span class="tela">Todos</span>, <span class="tela">Leads</span>, <span class="tela">Clientes</span> e <span class="tela">Inativos</span> para ver só um tipo.</li>
+  <li>Use as listas ao lado para ver os contatos de uma origem (por exemplo, Instagram) ou de um responsável.</li>
+  <li>Clique no título de uma coluna, como <b>Nome</b>, para colocar a lista em ordem. Clique de novo para inverter a ordem.</li>
+</ul>
+<p>Quando a lista é grande, ela é dividida em páginas. Use as setas no fim da lista para passar de página.</p>
+
+<h3>Cadastrar um contato novo</h3>
+<ol>
+  <li>Clique em <span class="tela">Novo contato</span>, no alto à direita.</li>
+  <li>Preencha o <b>Nome</b>. Ele é o único campo obrigatório.</li>
+  <li>Se tiver, preencha o <b>WhatsApp</b> (com DDD), o <b>E-mail</b> e a <b>Cidade</b>.</li>
+  <li>Em <b>Origem</b>, escolha por onde a pessoa chegou: WhatsApp, Instagram, Indicação, loja e assim por diante.</li>
+  <li>Em <b>Situação</b>, escolha Lead (ainda não comprou), Cliente (já comprou) ou Inativo.</li>
+  <li>Em <b>Responsável</b>, escolha quem da equipe vai cuidar desse cliente.</li>
+  <li>Em <b>Interesse</b>, escreva o que a pessoa procura, por exemplo "sofá retrátil".</li>
+  <li>Em <b>Etiquetas</b>, clique nas palavras que combinam com esse cliente.</li>
+  <li>Clique em <span class="tela">Criar contato</span>.</li>
+</ol>
+<figure class="g"><img src="img/contato-novo-g.jpg"><figcaption>A gaveta de novo contato.</figcaption></figure>
+
+<h3>A ficha do contato</h3>
+<p>Clique em qualquer linha da lista para abrir a ficha completa da pessoa. Ela mostra:</p>
+<ul>
+  <li>Os dados de contato, a origem, o responsável e as etiquetas.</li>
+  <li>O <b>total comprado</b> e desde quando a pessoa é cliente.</li>
+  <li>O <b>resumo da conversa</b> feito pelo chatbot.</li>
+  <li>Os <b>negócios</b> em andamento, as <b>compras</b> já feitas, as conversas e as tarefas ligadas a ela.</li>
+</ul>
+<figure><img src="img/contato-gaveta.jpg"><figcaption>Ficha completa de um contato.</figcaption></figure>
+<p>No alto da ficha ficam os botões:</p>
+<ul>
+  <li><span class="tela">Editar</span>: muda os dados. Quando terminar, clique em <span class="tela">Salvar contato</span>.</li>
+  <li><span class="tela">Registrar venda</span>: abre uma venda já com esse cliente.</li>
+  <li><span class="tela">Apagar</span>: tira o contato do sistema (só dono e gerente).</li>
+</ul>
+<div class="atencao"><b>Atenção</b>Apagar um contato não tem volta. Se a pessoa só parou de responder, prefira mudar a Situação para <b>Inativo</b>.</div>
+<div class="dica"><b>Dica: baixar a lista</b>Dono e gerente veem o botão <span class="tela">Exportar</span>. Ele baixa os contatos que estão na tela em uma planilha, que abre no Excel ou no Google Planilhas.</div>
+
+<h2>9. Funil</h2>
+<p class="intro">O Funil mostra todas as negociações em andamento, separadas em colunas. Cada coluna é uma etapa, e cada cartão é um negócio.</p>
+<figure><img src="img/funil.jpg"><figcaption>O funil de vendas. Cada coluna é uma etapa.</figcaption></figure>
+<p>No alto de cada coluna aparecem o nome da etapa, quantos negócios estão nela e a soma do valor deles. No cartão aparecem o nome do negócio, o cliente, o valor, o responsável e a data prevista para o cliente decidir.</p>
+<p>Se a sua empresa tiver mais de um funil (por exemplo, um para a loja e outro para a internet), escolha qual quer ver na lista do alto, à direita. A lista ao lado mostra só os negócios de uma pessoa da equipe.</p>
+
+<h3>Criar um negócio</h3>
+<ol>
+  <li>Clique em <span class="tela">Novo negócio</span>.</li>
+  <li>Em <b>Nome do negócio</b>, escreva algo fácil de reconhecer, como "Sofá Lume para Ana".</li>
+  <li>Em <b>Contato</b>, escolha o cliente.</li>
+  <li>Em <b>Valor (R$)</b>, coloque quanto a venda deve render.</li>
+  <li>Em <b>Previsão de fechamento</b>, escolha o dia em que você acha que o cliente vai decidir.</li>
+  <li>Confira a <b>Etapa</b> e o <b>Responsável</b>.</li>
+  <li>Clique em <span class="tela">Criar negócio</span>.</li>
+</ol>
+<figure class="g"><img src="img/negocio-novo-g.jpg"><figcaption>A gaveta de novo negócio.</figcaption></figure>
+
+<h3>Passar o negócio para a próxima etapa</h3>
+<p><b>No computador:</b> clique no cartão, segure o botão do mouse, arraste o cartão até a outra coluna e solte. Enquanto você arrasta, a coluna de destino mostra "Solte um cartão aqui".</p>
+<p><b>No celular ou se preferir:</b> toque no cartão para abri-lo, mude a <b>Etapa</b> na lista e toque em <span class="tela">Salvar negócio</span>.</p>
+
+<h3>Quando o negócio termina</h3>
+<ul>
+  <li>Se o cliente <b>comprou</b>, mova o cartão para a etapa <b>Ganho</b>. Depois registre a venda na tela Vendas, para o estoque e o faturamento ficarem certos.</li>
+  <li>Se o cliente <b>desistiu</b>, mova para <b>Perdido</b>, abra o cartão e escolha o <b>Motivo da perda</b> (preço, prazo, comprou no concorrente, etc.). Isso ajuda a empresa a entender por que perde vendas.</li>
+</ul>
+<div class="dica"><b>Dica</b>Quando a data prevista já passou, ela aparece em vermelho no cartão. Esse cliente merece um contato.</div>
+
+<h2>10. Vendas</h2>
+<p class="intro">Aqui ficam todas as vendas da empresa. Cada venda registrada tira os produtos do estoque e entra no faturamento e na meta do vendedor.</p>
+<figure><img src="img/vendas.jpg"><figcaption>Lista de vendas.</figcaption></figure>
+<p>No alto aparecem quantas vendas há na lista, a soma do valor e quanto ainda falta receber. Para filtrar:</p>
+<ul>
+  <li>Busque pelo número da venda ou pelo nome do cliente.</li>
+  <li>Use as pílulas <span class="tela">Todas</span>, <span class="tela">Pagas</span>, <span class="tela">Pendentes</span> e <span class="tela">Canceladas</span>.</li>
+  <li>Escolha o período (últimos 7, 30 ou 90 dias, ou tudo) e o vendedor.</li>
+</ul>
+
+<h3>Registrar uma venda</h3>
+<ol>
+  <li>Clique em <span class="tela">Nova venda</span>.</li>
+  <li>Em <b>Cliente</b>, escolha quem comprou. Se for alguém sem cadastro, deixe <b>Consumidor (sem cadastro)</b>.</li>
+  <li>Em <b>Vendedor</b>, confira quem fez a venda. O vendedor só consegue registrar vendas no próprio nome.</li>
+  <li>Clique em <span class="tela">Adicionar item</span>. Escolha o <b>Produto</b>, a <b>Quantidade</b> e confira o <b>Preço unitário</b> (ele já vem preenchido, mas pode ser mudado). Repita para cada produto da venda.</li>
+  <li>Se houver desconto, coloque o valor em <b>Desconto (R$)</b>.</li>
+  <li>Confira a <b>Data</b>, escolha a forma de <b>Pagamento</b> e o <b>Canal</b> (por onde a venda aconteceu: WhatsApp, loja, Instagram…).</li>
+  <li>Em <b>Situação</b>, escolha <b>Paga</b> se o dinheiro já entrou ou <b>Pendente</b> se ainda vai entrar.</li>
+  <li>Confira o total, embaixo, e clique em <span class="tela">Registrar venda</span>.</li>
+</ol>
+<figure class="g"><img src="img/venda-nova-g.jpg"><figcaption>A gaveta de nova venda.</figcaption></figure>
+<p>Se você colocar mais unidades do que há no estoque, o sistema mostra um aviso embaixo do item. Você ainda pode registrar a venda, mas o estoque fica negativo até você dar entrada na mercadoria.</p>
+
+<h3>Mudar ou cancelar uma venda</h3>
+<ol>
+  <li>Clique na venda, na lista.</li>
+  <li>Mude o que precisar. Para cancelar, mude a <b>Situação</b> para <b>Cancelada</b>.</li>
+  <li>Clique em <span class="tela">Salvar venda</span>.</li>
+</ol>
+<p>Quando uma venda é cancelada, os produtos voltam para o estoque sozinhos e o valor sai do faturamento. Quando um cliente paga uma venda pendente, abra a venda e mude a Situação para <b>Paga</b>.</p>
+<div class="atencao"><b>Atenção</b>Prefira cancelar em vez de apagar. A venda cancelada continua no histórico, e fica mais fácil entender o que aconteceu depois.</div>
+
+<h2>11. Produtos e estoque</h2>
+<p class="intro">Aqui fica tudo o que a empresa vende, com preço, custo e quantidade em estoque. Só dono e gerente podem mudar; o vendedor só consulta.</p>
+<figure><img src="img/produtos.jpg"><figcaption>Catálogo de produtos.</figcaption></figure>
+<p>Na lista aparecem o preço, o custo, a <b>margem</b> (quanto sobra de lucro em cada venda, em porcentagem) e o estoque. A etiqueta da situação mostra:</p>
+<ul>
+  <li><b>Em estoque</b> (verde): tudo certo.</li>
+  <li><b>Baixo</b> (amarelo): o estoque chegou no limite que você definiu. Hora de comprar mais.</li>
+  <li><b>Sem estoque</b> (vermelho): acabou.</li>
+</ul>
+<p>Use as pílulas <span class="tela">Todos</span>, <span class="tela">Baixo</span>, <span class="tela">Sem estoque</span> e <span class="tela">Inativos</span>, a lista de categorias e a busca por nome ou código para achar produtos.</p>
+
+<h3>Cadastrar um produto ou serviço</h3>
+<ol>
+  <li>Clique em <span class="tela">Novo produto</span>.</li>
+  <li>Em <b>Tipo</b>, escolha <b>Produto</b> (algo físico, que tem estoque) ou <b>Serviço</b> (como uma montagem ou uma aula, que não tem estoque).</li>
+  <li>Preencha o <b>Nome</b>, o <b>Código (SKU)</b> se a empresa usa códigos, e a <b>Categoria</b>.</li>
+  <li>Coloque o <b>Preço de venda</b> e o <b>Custo</b> (quanto a empresa paga pelo produto).</li>
+  <li>Em <b>Estoque atual</b>, coloque quantas unidades existem agora.</li>
+  <li>Em <b>Avisar quando chegar a</b>, coloque o número mínimo. Quando o estoque chegar nele, o produto fica marcado como "Baixo".</li>
+  <li>Deixe marcada a caixinha <b>Ativo</b> para o produto aparecer na hora de vender.</li>
+  <li>Clique em <span class="tela">Criar produto</span>.</li>
+</ol>
+<figure class="g"><img src="img/produto-novo-g.jpg"><figcaption>A gaveta de novo produto.</figcaption></figure>
+
+<h3>Dar entrada, saída ou contar o estoque</h3>
+<p>As vendas já tiram do estoque sozinhas. Use esta função para o resto: quando chega mercadoria, quando algo quebra ou quando você conta o que tem na prateleira.</p>
+<ol>
+  <li>Na linha do produto, clique em <span class="tela">Movimentar</span>.</li>
+  <li>Escolha o tipo:
+    <ul>
+      <li><b>Entrada</b>: chegou mercadoria. A quantidade é somada ao estoque.</li>
+      <li><b>Saída</b>: saiu sem ser venda (quebrou, foi para mostruário, brinde). A quantidade é tirada do estoque.</li>
+      <li><b>Contagem</b>: você contou as peças e quer corrigir o número. O estoque passa a ser exatamente o número que você digitar.</li>
+    </ul>
+  </li>
+  <li>Coloque a <b>Quantidade</b> e o <b>Motivo</b>, por exemplo "nota fiscal 1234".</li>
+  <li>Clique em <span class="tela">Salvar movimento</span>.</li>
+</ol>
+<figure class="g"><img src="img/estoque-ajuste-g.jpg"><figcaption>A gaveta de movimentar estoque.</figcaption></figure>
+<p>Para ver tudo o que entrou e saiu, clique na pílula <span class="tela">Entradas e saídas</span>, no alto. A lista mostra a data, o produto, a quantidade, o motivo e quem fez.</p>
+
+<h2>12. Tarefas</h2>
+<p class="intro">Tarefas são os lembretes da equipe: ligar para um cliente, mandar um orçamento, conferir uma entrega.</p>
+<figure><img src="img/tarefas.jpg"><figcaption>Tarefas separadas em Atrasadas, Hoje e Próximas.</figcaption></figure>
+<p>As tarefas aparecem em três colunas: <b>Atrasadas</b> (o prazo já passou), <b>Hoje</b> e <b>Próximas</b>. A cor da etiqueta mostra a prioridade: vermelho para alta, amarelo para média e cinza para baixa.</p>
+<h3>Criar uma tarefa</h3>
+<ol>
+  <li>Clique em <span class="tela">Nova tarefa</span>.</li>
+  <li>Em <b>O que fazer</b>, escreva a tarefa, por exemplo "Ligar para a Ana sobre o orçamento".</li>
+  <li>Escolha o <b>Prazo</b> (o dia) e a <b>Prioridade</b>.</li>
+  <li>Se a tarefa for sobre um cliente, escolha o <b>Contato</b>.</li>
+  <li>Em <b>Responsável</b>, escolha quem vai fazer.</li>
+  <li>Clique em <span class="tela">Criar tarefa</span>.</li>
+</ol>
+<figure class="g"><img src="img/tarefa-nova-g.jpg"><figcaption>A gaveta de nova tarefa.</figcaption></figure>
+<h3>Marcar como feita</h3>
+<p>Clique no <b>quadradinho</b> à esquerda da tarefa (ou abra a tarefa e marque <b>Já foi feita</b>). Ela sai da lista e vai para <span class="tela">Feitas</span>. Se marcou sem querer, abra <span class="tela">Feitas</span> e clique de novo no quadradinho para reabrir.</p>
+<p>Para mudar uma tarefa, clique no texto dela.</p>
+
+<h2>13. Equipe e Minha meta</h2>
+<p class="intro">Na tela Equipe ficam as pessoas que usam o sistema, com as vendas do mês, a meta e a comissão de cada uma.</p>
+<figure><img src="img/equipe.jpg"><figcaption>Equipe vista pelo dono.</figcaption></figure>
+<p>Cada cartão mostra quanto a pessoa vendeu no mês, a barra da meta (quando chega ao fim, a meta foi batida), o número de vendas, o valor da comissão, quantos contatos e quantos negócios ela tem.</p>
+
+<h3>Adicionar uma pessoa</h3>
+<ol>
+  <li>Clique em <span class="tela">Adicionar pessoa</span>.</li>
+  <li>Preencha o <b>Nome</b> e o <b>E-mail de acesso</b>. É com esse e-mail que a pessoa vai entrar no sistema.</li>
+  <li>Escolha o <b>Cargo</b>: Dono, Gerente ou Vendedor. Veja na parte 5 o que cada um pode fazer.</li>
+  <li>Coloque a <b>Meta mensal (R$)</b> e a <b>Comissão (%)</b>.</li>
+  <li>Crie uma <b>Senha inicial</b> e passe para a pessoa. Ela pode trocar depois.</li>
+  <li>Clique em <span class="tela">Adicionar</span>.</li>
+</ol>
+<figure class="g"><img src="img/pessoa-nova-g.jpg"><figcaption>A gaveta de adicionar pessoa.</figcaption></figure>
+
+<h3>Quando alguém sai da empresa</h3>
+<p>Abra a pessoa (botão <span class="tela">Editar</span> no cartão), <b>desmarque a caixinha Acesso liberado</b> e salve. Ela não consegue mais entrar, mas tudo o que ela fez continua no sistema. Também existe o botão <span class="tela">Remover</span>, que tira a pessoa da equipe; as vendas e os contatos dela continuam guardados.</p>
+
+<h3>Meu perfil e troca de senha</h3>
+<ol>
+  <li>Clique no seu nome, no canto de cima, e depois em <span class="tela">Meu perfil</span>.</li>
+  <li>Mude o que quiser. Para trocar a senha, escreva a nova em <b>Nova senha</b>. Se deixar em branco, a senha continua a mesma.</li>
+  <li>Clique em <span class="tela">Salvar</span>.</li>
+</ol>
+
+<h3>Minha meta (para o vendedor)</h3>
+<p>Para o vendedor, essa tela se chama <b>Minha meta</b> e mostra só o cartão dele: quanto vendeu no mês, quanto falta para a meta e quanto vai receber de comissão.</p>
+<figure><img src="img/vendedor-meta.jpg"><figcaption>Minha meta, vista por uma vendedora.</figcaption></figure>
+
+<h2>14. Relatórios</h2>
+<p class="intro">Os Relatórios juntam os números da empresa em gráficos e tabelas para ajudar nas decisões. Só dono e gerente têm acesso.</p>
+<figure><img src="img/relatorios.jpg"><figcaption>Relatórios.</figcaption></figure>
+<p>Escolha o <b>Período</b> no alto e veja:</p>
+<ul>
+  <li><b>Receita por mês</b>: quanto a empresa vendeu em cada mês.</li>
+  <li><b>Vendedores e comissões</b>: quanto cada um vendeu e quanto deve receber de comissão.</li>
+  <li><b>Produtos que mais faturam</b>.</li>
+  <li><b>Origem dos contatos e quanto vira cliente</b>: de onde vêm os contatos e quais canais trazem mais clientes de verdade.</li>
+  <li><b>Por que perdemos negócios</b>: os motivos mais escolhidos quando um negócio foi para Perdido.</li>
+  <li><b>Receita por canal</b>: quanto veio do WhatsApp, da loja, do Instagram e dos outros canais.</li>
+</ul>
+<p>Os botões <span class="tela">CSV</span> baixam cada tabela em uma planilha, que abre no Excel ou no Google Planilhas. É útil para mandar para o contador, por exemplo.</p>
+
+<h2>15. Ajustes</h2>
+<p class="intro">Em Ajustes ficam as configurações da empresa. Use as pílulas no alto para trocar de seção.</p>
+
+<h3>Empresa</h3>
+<p>Nome da empresa, segmento, cidade e o WhatsApp da empresa. Só o dono pode mudar. Ao lado aparece o plano contratado com a T2C.</p>
+<figure><img src="img/ajustes-empresa.jpg"><figcaption>Ajustes, seção Empresa.</figcaption></figure>
+
+<h3>Funis</h3>
+<p>Aqui você cria funis e escolhe as etapas de cada um.</p>
+<ol>
+  <li>Escolha o funil na lista da esquerda, ou crie um novo.</li>
+  <li>Mude o nome das etapas escrevendo por cima.</li>
+  <li>Use as setinhas <b>Subir</b> e <b>Descer</b> para mudar a ordem.</li>
+  <li>Para cada etapa, diga se ela é <b>Em andamento</b>, <b>Ganho</b> (venda fechada) ou <b>Perdido</b> (cliente desistiu).</li>
+  <li>Use <span class="tela">Adicionar etapa</span> para criar mais uma, ou o X para tirar uma etapa.</li>
+  <li>Clique em <span class="tela">Salvar funil</span>.</li>
+</ol>
+<figure><img src="img/ajustes-funis.jpg"><figcaption>Ajustes, seção Funis.</figcaption></figure>
+<p>Um funil só pode ser apagado quando não tem nenhum negócio dentro.</p>
+
+<h3>Listas</h3>
+<p>São as opções que aparecem nos cadastros: origens dos contatos, etiquetas, categorias de produto, formas de pagamento e motivos de perda. Para incluir uma opção, escreva no campo da lista e clique em <span class="tela">Adicionar</span>. Para tirar, clique no X ao lado dela.</p>
+
+<h3>Integrações</h3>
+<p>Mostra as ligações com outros serviços: o WhatsApp oficial, o chatbot e o banco de dados na internet. Nesta versão aparecem como <b>Ainda não conectado</b>. A equipe T2C faz essas ligações para você.</p>
+
+<h3>Histórico</h3>
+<p>Uma lista de tudo o que foi feito no sistema: quem criou, mudou ou apagou o quê, e quando. Só dono e gerente veem. Serve para tirar dúvidas como "quem mudou o preço deste produto?".</p>
+<figure><img src="img/ajustes-historico.jpg"><figcaption>Ajustes, seção Histórico.</figcaption></figure>
+
+<h3>Dados de demonstração</h3>
+<p>Na seção Empresa há o botão <span class="tela">Restaurar exemplo</span>. Ele apaga tudo o que foi feito neste aparelho e volta os dados de exemplo ao começo. Use só para treinar.</p>
+
+<h2>16. Usando no celular</h2>
+<p class="intro">O sistema se ajusta sozinho à tela do celular. Tudo o que dá para fazer no computador também dá para fazer no celular.</p>
+<figure class="cc"><img src="img/celular.jpg"><img src="img/celular-menu.jpg"></figure>
+<figcaption>À esquerda, o Painel no celular. À direita, o menu aberto.</figcaption>
+<ul>
+  <li>O menu fica escondido para sobrar espaço. Toque no botão de <b>três risquinhos</b>, no canto de cima, para abrir a lista com todas as partes do sistema.</li>
+  <li>As tabelas largas podem ser arrastadas de lado com o dedo.</li>
+  <li>No Funil, para mudar a etapa de um negócio, toque no cartão, troque a <b>Etapa</b> e salve.</li>
+  <li>Nas Conversas, toque na conversa para abri-la e na setinha do canto para voltar para a lista.</li>
+</ul>
+<div class="dica"><b>Dica: deixe o sistema na tela inicial do celular</b>No Chrome do Android, abra o sistema, toque nos três pontinhos e em "Adicionar à tela inicial". No iPhone, abra no Safari, toque no botão de compartilhar (o quadrado com a seta) e em "Adicionar à Tela de Início". O sistema vira um ícone, como um aplicativo.</div>
+
+<h2>17. Dúvidas comuns</h2>
+<dl>
+  <dt>Não consigo entrar.</dt>
+  <dd>Confira o e-mail e a senha, letra por letra. Se ainda não der, peça ao dono ou ao gerente para conferir se o seu acesso está ativo e para criar uma senha nova.</dd>
+  <dt>Um botão que o meu colega tem não aparece para mim.</dt>
+  <dd>Cada cargo vê botões diferentes. Veja a tabela da parte 5. Se você precisa daquela função, fale com o dono ou o gerente.</dd>
+  <dt>Não acho uma venda, um negócio ou uma tarefa.</dt>
+  <dd>Confira os filtros: período, situação e responsável. Muitas vezes a informação está lá, mas um filtro está escondendo. Se você é vendedor, lembre que só aparecem os seus.</dd>
+  <dt>Registrei uma venda errada.</dt>
+  <dd>Abra a venda, corrija e salve. Se a venda não aconteceu, mude a Situação para Cancelada: o estoque volta sozinho.</dd>
+  <dt>O estoque está diferente do que tem na prateleira.</dt>
+  <dd>Conte as peças e use <span class="tela">Movimentar</span> com o tipo <b>Contagem</b>, escrevendo no motivo "contagem do dia". Veja a parte 11.</dd>
+  <dt>Apaguei algo sem querer.</dt>
+  <dd>O que foi apagado não volta. Mas o Histórico, em Ajustes, mostra o que era, para você cadastrar de novo.</dd>
+  <dt>A tela ficou escura (ou clara) de repente.</dt>
+  <dd>Alguém clicou no botão do sol ou da lua. Clique nele de novo para voltar.</dd>
+  <dt>As mensagens que mando nas Conversas não chegam no WhatsApp do cliente.</dt>
+  <dd>Nesta versão de demonstração, o sistema ainda não está ligado ao WhatsApp de verdade. A equipe T2C faz essa ligação na próxima etapa.</dd>
+  <dt>Preciso de ajuda.</dt>
+  <dd>Fale com a equipe T2C.</dd>
+</dl>
+
+<h2>18. Para a equipe T2C</h2>
+<p class="intro">Esta parte é só para quem trabalha na T2C e cuida das empresas clientes.</p>
+<p>Ao entrar com uma conta da equipe T2C, você vê a tela <b>Empresas clientes</b>, e não os dados de nenhuma empresa.</p>
+<figure><img src="img/admin.jpg"><figcaption>Tela da equipe T2C com as empresas clientes.</figcaption></figure>
+<ul>
+  <li><span class="tela">Nova empresa</span>: cadastra uma empresa cliente e o acesso do dono dela, com um funil e listas prontos para começar.</li>
+  <li><span class="tela">Plano e acesso</span>: muda o plano da empresa ou suspende o acesso.</li>
+  <li><span class="tela">Entrar em modo suporte</span>: abre o sistema daquela empresa para ajudar o cliente. Uma faixa no alto avisa que você está em modo suporte, e tudo o que você fizer fica registrado no Histórico da empresa. Para sair, clique em <span class="tela">Voltar ao painel T2C</span>, na própria faixa.</li>
+</ul>
+<figure><img src="img/admin-suporte.jpg"><figcaption>Modo suporte: a faixa no alto mostra em qual empresa você está.</figcaption></figure>
+<h3>Contas de demonstração</h3>
+<p>Para treinar ou apresentar o sistema, use estas contas. A senha de todas é <b>demo123</b>.</p>
+<table>
+  <tr><th>E-mail</th><th>Empresa</th><th>Cargo</th></tr>
+  <tr><td>marina@aurora.demo</td><td>Casa Aurora Móveis</td><td>Dono</td></tr>
+  <tr><td>rafael@aurora.demo</td><td>Casa Aurora Móveis</td><td>Gerente</td></tr>
+  <tr><td>bianca@aurora.demo</td><td>Casa Aurora Móveis</td><td>Vendedor</td></tr>
+  <tr><td>carlos@vertice.demo</td><td>Vértice Academia</td><td>Dono</td></tr>
+  <tr><td>admin@t2c.demo</td><td>Equipe T2C</td><td>Equipe T2C</td></tr>
+</table>
+<p>Na tela de entrada, clicar em uma dessas contas já preenche o e-mail e a senha.</p>
+
+</body>
+</html>
