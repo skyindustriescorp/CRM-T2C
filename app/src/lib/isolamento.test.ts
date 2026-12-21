@@ -135,3 +135,14 @@ describe('permissões por cargo', () => {
     expect(db.autenticar('marina@aurora.demo', 'errada')).toBeNull()
   })
 })
+
+describe('indicadores', () => {
+  it('PA = peças vendidas ÷ atendimentos com venda', async () => {
+    const { calcPA, pecasVenda } = await import('./format')
+    const v1 = { itens: [{ quantidade: 2 }, { quantidade: 1 }] }
+    const v2 = { itens: [{ quantidade: 1 }] }
+    expect(pecasVenda(v1)).toBe(3)
+    expect(calcPA([v1, v2])).toBe(2)
+    expect(calcPA([])).toBe(0)
+  })
+})

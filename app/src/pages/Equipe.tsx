@@ -6,7 +6,7 @@ import { db, hashSenha } from '../lib/db'
 import { nomeCargo } from '../lib/perm'
 import type { Cargo, Usuario } from '../lib/types'
 import { Avatar, Botao, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Selecao, cx, useAvisos } from '../components/ui'
-import { compact, pct, totalVenda } from '../lib/format'
+import { calcPA, compact, decimal, pct, totalVenda } from '../lib/format'
 
 export function Equipe() {
   const { sessao, usuario, cargo, pode } = useAuth()
@@ -31,7 +31,7 @@ export function Equipe() {
         .map((u) => {
           const vm = vendas.filter((v) => v.vendedorId === u.id && v.status !== 'cancelada' && v.data >= inicioMes)
           const total = vm.reduce((s, v) => s + totalVenda(v), 0)
-          return { u, total, qtd: vm.length, contatos: contatos.filter((c) => c.responsavelId === u.id).length, abertos: negocios.filter((n) => n.responsavelId === u.id).length }
+          return { u, total, qtd: vm.length, pa: calcPA(vm), contatos: contatos.filter((c) => c.responsavelId === u.id).length, abertos: negocios.filter((n) => n.responsavelId === u.id).length }
         })
         .sort((a, b) => Number(b.u.ativo) - Number(a.u.ativo) || b.total - a.total),
     [usuarios, vendas, contatos, negocios, inicioMes, soEu, usuario],
@@ -46,7 +46,7 @@ export function Equipe() {
         acoes={pode('criar', 'usuarios') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm({ u: null })}>Adicionar pessoa</Botao>}
       />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {linhas.map(({ u, total, qtd, contatos: nc, abertos }) => {
+        {linhas.map(({ u, total, qtd, pa, contatos: nc, abertos }) => {
           const meta = u.metaMensal ? total / u.metaMensal : null
           return (
             <Cartao key={u.id} className={cx('p-5 flex flex-col gap-4', !u.ativo && 'opacity-55')}>
@@ -70,8 +70,9 @@ export function Equipe() {
                   </>
                 )}
               </div>
-              <dl className="grid grid-cols-4 gap-2 text-sm pt-3 border-t border-borda">
+              <dl className="grid grid-cols-5 gap-2 text-sm pt-3 border-t border-borda">
                 <div><dt className="text-[11px] text-fraco2">Vendas</dt><dd className="tnum">{qtd}</dd></div>
+                <div><dt className="text-[11px] text-fraco2" title="Peças por atendimento">PA</dt><dd className="tnum">{qtd ? decimal(pa, 1) : '—'}</dd></div>
                 <div><dt className="text-[11px] text-fraco2">Comissão</dt><dd className="tnum">{u.comissao ? compact((total * u.comissao) / 100) : '—'}</dd></div>
                 <div><dt className="text-[11px] text-fraco2">Contatos</dt><dd className="tnum">{nc}</dd></div>
                 <div><dt className="text-[11px] text-fraco2">Negócios</dt><dd className="tnum">{abertos}</dd></div>

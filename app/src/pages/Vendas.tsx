@@ -5,7 +5,7 @@ import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
 import type { ItemVenda, StatusVenda, Venda } from '../lib/types'
 import { Avatar, Botao, BotaoIcone, Busca, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Pilulas, Selecao, Tabela, Vazio, useAvisos, type Tom } from '../components/ui'
-import { baixarCSV, data, dinheiro, hoje, totalVenda } from '../lib/format'
+import { baixarCSV, calcPA, data, decimal, dinheiro, hoje, pecasVenda, totalVenda } from '../lib/format'
 
 export const statusVenda: Record<StatusVenda, { t: string; tom: Tom }> = {
   paga: { t: 'Paga', tom: 'positivo' },
@@ -81,7 +81,7 @@ export function Vendas() {
   }
 
   const exportar = () => {
-    baixarCSV('vendas.csv', [['Número', 'Data', 'Cliente', 'Vendedor', 'Canal', 'Pagamento', 'Situação', 'Desconto', 'Total'], ...lista.map((v) => [v.numero, data(v.data), nomeC(v.contatoId), nomeU(v.vendedorId), v.canal, v.pagamento, statusVenda[v.status].t, v.desconto, totalVenda(v).toFixed(2).replace('.', ',')])])
+    baixarCSV('vendas.csv', [['Número', 'Data', 'Cliente', 'Vendedor', 'Peças', 'Canal', 'Pagamento', 'Situação', 'Desconto', 'Total'], ...lista.map((v) => [v.numero, data(v.data), nomeC(v.contatoId), nomeU(v.vendedorId), pecasVenda(v), v.canal, v.pagamento, statusVenda[v.status].t, v.desconto, totalVenda(v).toFixed(2).replace('.', ',')])])
     db.registrar(sessao!, 'exportou', 'vendas', `${lista.length} vendas exportadas`)
   }
 
@@ -92,6 +92,7 @@ export function Vendas() {
         descricao={
           <>
             {validas.length} vendas somando <Dinheiro valor={total} className="text-texto" />
+            {validas.length > 0 && <> · {decimal(calcPA(validas), 1)} peças por atendimento</>}
             {pendente > 0 && <> · {dinheiro(pendente)} ainda a receber</>}
           </>
         }
@@ -126,6 +127,7 @@ export function Vendas() {
             { t: 'Data', ordenar: (v) => v.data, r: (v) => <span className="text-fraco whitespace-nowrap">{data(v.data)}</span> },
             { t: 'Cliente', ordenar: (v) => nomeC(v.contatoId), r: (v) => <span className="flex items-center gap-2.5 min-w-[160px]"><Avatar nome={nomeC(v.contatoId)} tamanho={28} /><span className="truncate">{nomeC(v.contatoId)}</span></span> },
             { t: 'Vendedor', ordenar: (v) => nomeU(v.vendedorId), r: (v) => <span className="text-fraco whitespace-nowrap">{nomeU(v.vendedorId)}</span>, cls: 'hidden md:table-cell' },
+            { t: 'Peças', ordenar: (v) => pecasVenda(v), r: (v) => <span className="tnum text-fraco">{pecasVenda(v)}</span>, cls: 'hidden md:table-cell text-right' },
             { t: 'Canal', r: (v) => <span className="text-fraco">{v.canal}</span>, cls: 'hidden lg:table-cell' },
             { t: 'Pagamento', r: (v) => <span className="text-fraco whitespace-nowrap">{v.pagamento}</span>, cls: 'hidden xl:table-cell' },
             { t: 'Situação', ordenar: (v) => v.status, r: (v) => <Etiqueta tom={statusVenda[v.status].tom}>{statusVenda[v.status].t}</Etiqueta> },

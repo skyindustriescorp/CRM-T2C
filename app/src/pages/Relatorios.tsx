@@ -5,7 +5,7 @@ import { Download } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
 import { Botao, Cabecalho, Cartao, Dinheiro, Pilulas, TituloCartao } from '../components/ui'
-import { baixarCSV, compact, dinheiro, pct, totalVenda } from '../lib/format'
+import { baixarCSV, calcPA, compact, decimal, dinheiro, pct, totalVenda } from '../lib/format'
 
 type Per = '30' | '90' | '180'
 
@@ -36,7 +36,7 @@ export function Relatorios() {
     const vend = usuarios.filter((u) => u.cargo !== 'dono').map((u) => {
       const l = vs.filter((v) => v.vendedorId === u.id)
       const total = l.reduce((s, v) => s + totalVenda(v), 0)
-      return { nome: u.nome, qtd: l.length, total, ticket: l.length ? total / l.length : 0, comissao: (total * u.comissao) / 100 }
+      return { nome: u.nome, qtd: l.length, total, ticket: l.length ? total / l.length : 0, pa: calcPA(l), comissao: (total * u.comissao) / 100 }
     }).sort((a, b) => b.total - a.total)
 
     const prod = new Map<string, { qtd: number; receita: number; lucro: number }>()
@@ -106,8 +106,8 @@ export function Relatorios() {
 
       <div className="grid gap-4 xl:grid-cols-2 mt-4">
         <Cartao>
-          <TituloCartao acao={<BotaoCsv f={() => exportar('vendedores.csv', [['Vendedor', 'Vendas', 'Receita', 'Ticket médio', 'Comissão'], ...r.vend.map((v) => [v.nome, v.qtd, v.total.toFixed(2), v.ticket.toFixed(2), v.comissao.toFixed(2)])])} />}>Vendedores e comissões</TituloCartao>
-          <TabelaSimples cab={['Vendedor', 'Vendas', 'Receita', 'Ticket', 'Comissão']} linhas={r.vend.map((v) => [v.nome, v.qtd, compact(v.total), compact(v.ticket), dinheiro(v.comissao)])} />
+          <TituloCartao acao={<BotaoCsv f={() => exportar('vendedores.csv', [['Vendedor', 'Vendas', 'Receita', 'Ticket médio', 'Peças por atendimento (PA)', 'Comissão'], ...r.vend.map((v) => [v.nome, v.qtd, v.total.toFixed(2), v.ticket.toFixed(2), v.pa.toFixed(2), v.comissao.toFixed(2)])])} />}>Vendedores e comissões</TituloCartao>
+          <TabelaSimples cab={['Vendedor', 'Vendas', 'Receita', 'Ticket', 'PA', 'Comissão']} linhas={r.vend.map((v) => [v.nome, v.qtd, compact(v.total), compact(v.ticket), v.qtd ? decimal(v.pa, 1) : '—', dinheiro(v.comissao)])} />
         </Cartao>
         <Cartao>
           <TituloCartao acao={<BotaoCsv f={() => exportar('produtos.csv', [['Produto', 'Quantidade', 'Receita', 'Lucro bruto'], ...r.porProduto.map((p) => [p.nome, p.qtd, p.receita.toFixed(2), p.lucro.toFixed(2)])])} />}>Produtos que mais faturam</TituloCartao>

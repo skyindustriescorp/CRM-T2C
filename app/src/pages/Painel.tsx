@@ -4,7 +4,7 @@ import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, Cell } from 'rechar
 import { Plus, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { Avatar, Botao, Cabecalho, Cartao, Dinheiro, Etiqueta, Pilulas, TituloCartao, cx } from '../components/ui'
-import { compact, dinheiro, dinheiro0, hoje, numero, pct, relativo, totalVenda } from '../lib/format'
+import { calcPA, compact, decimal, dinheiro, dinheiro0, hoje, numero, pct, pecasVenda, relativo, totalVenda } from '../lib/format'
 
 type Periodo = '7' | '30' | '90' | '180'
 const DIA = 86400000
@@ -54,6 +54,8 @@ export function Painel() {
     const soma = (l: typeof vendas) => l.reduce((s, v) => s + totalVenda(v), 0)
     const fat = soma(noPer)
     const fatAnt = soma(ant)
+    const pecas = noPer.reduce((s, v) => s + pecasVenda(v), 0)
+    const pecasAnt = ant.reduce((s, v) => s + pecasVenda(v), 0)
 
     // série do gráfico
     const semanal = n > 30
@@ -105,7 +107,7 @@ export function Painel() {
     contatos.filter((c) => new Date(c.criadoEm).getTime() >= ini).forEach((c) => porOrigem.set(c.origem, (porOrigem.get(c.origem) ?? 0) + 1))
     const origens = [...porOrigem.entries()].sort((a, b) => b[1] - a[1])
 
-    return { fat, fatAnt, serie, qtd: noPer.length, qtdAnt: ant.length, ticket: noPer.length ? fat / noPer.length : 0, ticketAnt: ant.length ? fatAnt / ant.length : 0, novos, novosAnt, ganhos, perdidos, ranking, top, origens }
+    return { fat, fatAnt, serie, qtd: noPer.length, qtdAnt: ant.length, ticket: noPer.length ? fat / noPer.length : 0, ticketAnt: ant.length ? fatAnt / ant.length : 0, pa: calcPA(noPer), paAnt: calcPA(ant), pm: pecas ? fat / pecas : 0, pmAnt: pecasAnt ? fatAnt / pecasAnt : 0, pecas, novos, novosAnt, ganhos, perdidos, ranking, top, origens }
   }, [per, vendas, contatos, negocios, funis, usuarios, produtos, soMeu, usuario])
 
   const funil = funis[0]
@@ -148,13 +150,13 @@ export function Painel() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         {/* Destaque: faturamento */}
         <section className="md:col-span-2 xl:row-span-2 rounded-cx bg-destaque text-white p-6 flex flex-col min-h-[340px]">
           <div className="flex items-start justify-between gap-4">
-            <div>
+            <div className="@container flex-1 min-w-0">
               <h2 className="text-sm font-semibold">Faturamento</h2>
-              <p className="font-display text-[clamp(36px,4.6vw,64px)] leading-none tracking-[-0.03em] mt-3">
+              <p className="font-display whitespace-nowrap text-[clamp(30px,11.8cqw,64px)] leading-none tracking-[-0.03em] mt-3">
                 <Dinheiro valor={d.fat} />
               </p>
               <p className="mt-2 text-[13px] font-medium flex items-center gap-2">
@@ -201,6 +203,8 @@ export function Painel() {
 
         <Kpi titulo="Vendas fechadas" valor={numero(d.qtd)} delta={variacao(d.qtd, d.qtdAnt)} />
         <Kpi titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} />} delta={variacao(d.ticket, d.ticketAnt)} />
+        <Kpi titulo="Peças por atendimento (PA)" valor={decimal(d.pa, 2)} delta={variacao(d.pa, d.paAnt)} />
+        <Kpi titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} />} delta={variacao(d.pm, d.pmAnt)} />
         <Kpi titulo="Novos contatos" valor={numero(d.novos)} delta={variacao(d.novos, d.novosAnt)} />
         <Kpi titulo="Taxa de fechamento" valor={pct(conversao, 0)} rodape={`${d.ganhos} ganhos e ${d.perdidos} perdidos no funil`} />
       </div>
@@ -328,8 +332,8 @@ function Kpi({ titulo, valor, delta, rodape }: { titulo: string; valor: React.Re
   return (
     <Cartao className="p-5 flex flex-col justify-between min-h-[160px]">
       <h2 className="text-sm text-fraco">{titulo}</h2>
-      <div>
-        <p className="font-display text-[clamp(28px,2.6vw,38px)] leading-none tracking-[-0.03em]">{valor}</p>
+      <div className="@container">
+        <p className="font-display text-[clamp(22px,14.5cqw,38px)] leading-none tracking-[-0.03em] whitespace-nowrap">{valor}</p>
         <div className="mt-2">{rodape ? <span className="text-xs text-fraco2">{rodape}</span> : <Delta v={delta ?? null} />}</div>
       </div>
     </Cartao>

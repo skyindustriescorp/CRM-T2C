@@ -13,7 +13,7 @@
     <h1>Manual do Sistema CRM T2C</h1>
     <p>Um guia passo a passo para usar o sistema, mesmo para quem tem pouca prática com computador ou celular.</p>
   </div>
-  <div class="rodape">Versão de 21 de dezembro de 2026<br>Este manual é atualizado sempre que o sistema muda.</div>
+  <div class="rodape">Versão de 21 de dezembro de 2026 (com PA)<br>Este manual é atualizado sempre que o sistema muda.</div>
 </section>
 
 <h2>Como usar este manual</h2>
@@ -81,6 +81,8 @@
   <dt>Venda</dt><dd>Um negócio que fechou: o cliente comprou.</dd>
   <dt>Faturamento</dt><dd>A soma de todo o dinheiro das vendas em um período.</dd>
   <dt>Ticket médio</dt><dd>Quanto, em média, cada venda rendeu. É o faturamento dividido pelo número de vendas.</dd>
+  <dt>PA (peças por atendimento)</dt><dd>Quantas peças, em média, cada cliente leva por compra. É o total de peças vendidas dividido pelo número de vendas. Se em um dia foram feitas 10 vendas e saíram 25 peças, a PA é 2,5. Quanto maior a PA, mais o vendedor está oferecendo produtos que combinam com o que o cliente já ia levar.</dd>
+  <dt>Preço médio por peça</dt><dd>Quanto custa, em média, cada peça vendida. É o faturamento dividido pelo total de peças.</dd>
   <dt>Taxa de fechamento</dt><dd>De cada 100 negócios que terminaram, quantos viraram venda.</dd>
   <dt>Estoque</dt><dd>Quantas unidades de cada produto a empresa tem guardadas para vender.</dd>
   <dt>Meta</dt><dd>Quanto cada vendedor deve vender no mês.</dd>
@@ -175,12 +177,23 @@
   <li><b>Faturamento</b> (o quadro verde grande): quanto a empresa vendeu no período escolhido. Embaixo do valor aparece se subiu ou caiu em comparação com o período anterior, e um gráfico de barras com as vendas de cada dia.</li>
   <li><b>Vendas fechadas</b>: quantas vendas foram feitas.</li>
   <li><b>Ticket médio</b>: quanto, em média, cada venda rendeu.</li>
+  <li><b>Peças por atendimento (PA)</b>: quantas peças, em média, cada cliente levou por compra.</li>
+  <li><b>Preço médio por peça</b>: quanto custou, em média, cada peça vendida.</li>
   <li><b>Novos contatos</b>: quantas pessoas novas falaram com a empresa.</li>
   <li><b>Taxa de fechamento</b>: de cada 100 negócios que terminaram, quantos viraram venda.</li>
   <li><b>Funil</b>: quanto dinheiro está parado em cada etapa das negociações.</li>
   <li><b>Ranking de vendas</b>: quem mais vendeu, com uma barrinha mostrando quanto da meta já foi alcançado.</li>
   <li>Mais abaixo: os produtos mais vendidos, de onde vieram os novos contatos, as conversas que estão esperando resposta e as tarefas para hoje.</li>
 </ul>
+<h3>Como usar a PA no dia a dia</h3>
+<p>A PA mostra se a equipe está aproveitando cada cliente que já decidiu comprar. Três números andam juntos:</p>
+<ul>
+  <li><b>Ticket médio</b> = PA × preço médio por peça.</li>
+  <li>Se a <b>PA sobe</b>, o cliente está levando mais itens por compra: o vendedor ofereceu algo a mais, como uma almofada junto com o sofá.</li>
+  <li>Se a <b>PA cai</b> e o ticket médio também, vale treinar a equipe para oferecer produtos que combinam com o que o cliente escolheu.</li>
+</ul>
+<p>Na tela <b>Equipe</b> cada vendedor tem a sua PA do mês, e em <b>Relatórios</b> dá para comparar a PA de todos no período escolhido. Serviços (como montagem ou aula) contam como uma peça cada.</p>
+<div class="dica"><b>Dica</b>Muitas lojas definem uma PA mínima para a equipe, por exemplo 2,0. Compare a PA de cada vendedor: quem tem a PA mais alta pode ensinar aos colegas como oferece os produtos.</div>
 <h3>Escolher o período</h3>
 <p>No alto, à direita, clique em <span class="tela">7 dias</span>, <span class="tela">30 dias</span>, <span class="tela">90 dias</span> ou <span class="tela">6 meses</span>. Todos os números da tela mudam para aquele período.</p>
 <p>A setinha verde para cima quer dizer que melhorou em relação ao período anterior. A setinha vermelha para baixo quer dizer que piorou.</p>
@@ -300,7 +313,7 @@
 <h2>10. Vendas</h2>
 <p class="intro">Aqui ficam todas as vendas da empresa. Cada venda registrada tira os produtos do estoque e entra no faturamento e na meta do vendedor.</p>
 <figure><img src="img/vendas.jpg"><figcaption>Lista de vendas.</figcaption></figure>
-<p>No alto aparecem quantas vendas há na lista, a soma do valor e quanto ainda falta receber. Para filtrar:</p>
+<p>No alto aparecem quantas vendas há na lista, a soma do valor, a PA (peças por atendimento) dessas vendas e quanto ainda falta receber. A coluna <b>Peças</b> mostra quantas peças saíram em cada venda. Para filtrar:</p>
 <ul>
   <li>Busque pelo número da venda ou pelo nome do cliente.</li>
   <li>Use as pílulas <span class="tela">Todas</span>, <span class="tela">Pagas</span>, <span class="tela">Pendentes</span> e <span class="tela">Canceladas</span>.</li>
@@ -392,7 +405,7 @@
 <h2>13. Equipe e Minha meta</h2>
 <p class="intro">Na tela Equipe ficam as pessoas que usam o sistema, com as vendas do mês, a meta e a comissão de cada uma.</p>
 <figure><img src="img/equipe.jpg"><figcaption>Equipe vista pelo dono.</figcaption></figure>
-<p>Cada cartão mostra quanto a pessoa vendeu no mês, a barra da meta (quando chega ao fim, a meta foi batida), o número de vendas, o valor da comissão, quantos contatos e quantos negócios ela tem.</p>
+<p>Cada cartão mostra quanto a pessoa vendeu no mês, a barra da meta (quando chega ao fim, a meta foi batida), o número de vendas, a <b>PA</b> (peças por atendimento), o valor da comissão, quantos contatos e quantos negócios ela tem.</p>
 
 <h3>Adicionar uma pessoa</h3>
 <ol>
@@ -425,7 +438,7 @@
 <p>Escolha o <b>Período</b> no alto e veja:</p>
 <ul>
   <li><b>Receita por mês</b>: quanto a empresa vendeu em cada mês.</li>
-  <li><b>Vendedores e comissões</b>: quanto cada um vendeu e quanto deve receber de comissão.</li>
+  <li><b>Vendedores e comissões</b>: quanto cada um vendeu, o ticket médio, a PA (peças por atendimento) e quanto deve receber de comissão.</li>
   <li><b>Produtos que mais faturam</b>.</li>
   <li><b>Origem dos contatos e quanto vira cliente</b>: de onde vêm os contatos e quais canais trazem mais clientes de verdade.</li>
   <li><b>Por que perdemos negócios</b>: os motivos mais escolhidos quando um negócio foi para Perdido.</li>

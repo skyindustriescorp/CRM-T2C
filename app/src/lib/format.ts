@@ -7,6 +7,11 @@ export const dinheiro = (v: number) => brl.format(v)
 export const dinheiro0 = (v: number) => brl0.format(v)
 export const numero = (v: number) => num.format(v)
 export const compact = (v: number) => compacto.format(v)
+/** Peças (itens) de uma venda: soma das quantidades. */
+export const pecasVenda = (v: { itens: { quantidade: number }[] }) => v.itens.reduce((s, i) => s + i.quantidade, 0)
+/** PA = peças vendidas ÷ atendimentos com venda. */
+export const calcPA = (vendas: { itens: { quantidade: number }[] }[]) => (vendas.length ? vendas.reduce((s, v) => s + pecasVenda(v), 0) / vendas.length : 0)
+export const decimal = (v: number, casas = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
 export const pct = (v: number, casas = 1) => `${(v * 100).toFixed(casas).replace('.', ',')}%`
 
 /** Separa reais e centavos para mostrar os centavos menores. */
