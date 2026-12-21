@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo Expanded";
+  src: url("./assets/fonts/archivo-black-expanded.woff2") format("woff2");
+  font-weight: 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./assets/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Archivo Expanded", "Inter", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+
+  --color-carvao: #0d0d0d;
+  --color-grafite: #161514;
+  --color-fuligem: #1f1e1c;
+  --color-fumo: #282624;
+  --color-linha: #2e2c29;
+  --color-papel: #f1ece2;
+  --color-cinza: #a39d93;
+  --color-cinza2: #736e67;
+  --color-ambar: #fea502;
+  --color-ambar2: #ffc14d;
+  --color-ambar-fundo: #2a1f08;
+  --color-vermelho: #f01153;
+  --color-vermelho-fundo: #2b0c15;
+
+  --radius-cx: 14px;
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-carvao);
+  color: var(--color-papel);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+body { margin: 0; min-height: 100dvh; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+::selection { background: var(--color-ambar); color: #0d0d0d; }
+
+:focus-visible { outline: 2px solid var(--color-ambar); outline-offset: 2px; border-radius: 6px; }
+
+* { scrollbar-width: thin; scrollbar-color: #3a3734 transparent; }
+
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes entra { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
+@keyframes gaveta { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fundo { from { opacity: 0; } to { opacity: 1; } }
+.anima-entra { animation: entra 180ms cubic-bezier(.2,.8,.2,1); }
+.anima-gaveta { animation: gaveta 220ms cubic-bezier(.2,.8,.2,1); }
+.anima-fundo { animation: fundo 160ms ease-out; }

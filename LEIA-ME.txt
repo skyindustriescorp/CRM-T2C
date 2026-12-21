@@ -1,0 +1,11 @@
+SISTEMA CRM T2C (nome provisório)
+
+1. Para ver: abra index.html com dois cliques. Funciona sem internet.
+2. Entre com uma conta de demonstração (senha demo123):
+   marina@aurora.demo  (dono)       rafael@aurora.demo (gerente)
+   bianca@aurora.demo  (vendedor)   carlos@vertice.demo (outra empresa)
+   admin@t2c.demo      (equipe T2C)
+3. Os dados são fictícios e ficam só no navegador. Para voltar ao exemplo original:
+   Ajustes > Empresa > Restaurar exemplo (logado como dono).
+
+Pasta "fonte": código completo (React). Banco real pronto em fonte/supabase/schema.sql (ainda não ligado).
