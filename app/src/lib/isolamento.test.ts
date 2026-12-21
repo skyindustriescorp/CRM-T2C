@@ -91,6 +91,29 @@ describe('permissões por cargo', () => {
     expect(() => db.editar('contatos', bianca, outro.id, { observacoes: 'x' })).toThrow(ErroPermissao)
   })
 
+  it('vendedor só vê os próprios dados; conversas são de todos', async () => {
+    const { db, login, ErroPermissao } = await setup()
+    const bianca = login('bianca@aurora.demo')
+    const gerente = login('rafael@aurora.demo')
+    const eu = bianca.usuarioId
+    // o gerente vê vendas de outras pessoas, a vendedora não
+    expect(db.listar('vendas', gerente).some((v) => v.vendedorId !== eu)).toBe(true)
+    expect(db.listar('vendas', bianca).every((v) => v.vendedorId === eu)).toBe(true)
+    expect(db.listar('negocios', bianca).every((n) => n.responsavelId === eu)).toBe(true)
+    expect(db.listar('tarefas', bianca).every((t) => t.responsavelId === eu)).toBe(true)
+    expect(db.listar('movimentos', bianca)).toHaveLength(0)
+    // conversas: todas visíveis, e o contato de cada conversa também
+    expect(db.listar('conversas', bianca)).toHaveLength(db.listar('conversas', gerente).length)
+    const ids = new Set(db.listar('contatos', bianca).map((c) => c.id))
+    expect(db.listar('conversas', bianca).every((c) => ids.has(c.contatoId))).toBe(true)
+    // venda de outra pessoa: nem pelo id
+    const alheia = db.listar('vendas', gerente).find((v) => v.vendedorId !== eu)!
+    expect(db.obter('vendas', bianca, alheia.id)).toBeUndefined()
+    // não cria venda em nome de outra pessoa
+    const base = { ...alheia, id: undefined, criadoEm: undefined } as never
+    expect(() => db.criar('vendas', bianca, base)).toThrow(ErroPermissao)
+  })
+
   it('gerente edita e apaga dados, mas não mexe no dono', async () => {
     const { db, login, ErroPermissao } = await setup()
     const rafael = login('rafael@aurora.demo')

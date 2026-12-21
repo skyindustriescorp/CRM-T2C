@@ -21,8 +21,9 @@ function donoDaLinha(tabela: NomeTabela, row: Record<string, unknown>): unknown 
  * Regra única de permissão. A mesma matriz está no banco real (supabase/schema.sql).
  * - dono: tudo dentro da empresa.
  * - gerente: tudo nos dados; na equipe, só gerentes e vendedores; empresa só leitura.
- * - vendedor: lê tudo da empresa; cria contatos, negócios, vendas e tarefas;
- *   edita só o que é dele; não apaga nada; não mexe em produtos, estoque, equipe nem configurações.
+ * - vendedor: vê só os dados dele (vendas, negócios, tarefas, contatos dele ou sem dono);
+ *   conversas são compartilhadas (mesmo WhatsApp). Cria em nome dele, edita só o que é dele,
+ *   não apaga nada; não mexe em produtos, estoque, equipe nem configurações.
  */
 export function pode(u: Usuario, s: Sessao, acao: Acao, tabela: NomeTabela, row?: Record<string, unknown>): boolean {
   const cargo = cargoEfetivo(u, s)
@@ -57,8 +58,12 @@ export function pode(u: Usuario, s: Sessao, acao: Acao, tabela: NomeTabela, row?
   if (acao === 'ler') return true
   if (acao === 'apagar') return false
   if (['produtos', 'movimentos', 'funis', 'configs'].includes(tabela)) return false
-  if (acao === 'criar') return true
-  if (tabela === 'conversas') return true // assumir e responder conversas
+  if (tabela === 'conversas') return true // conversa é compartilhada: todos atendem
+  if (acao === 'criar') {
+    // vendedor só cria em nome dele (contato pode ficar sem responsável)
+    const dono = row ? donoDaLinha(tabela, row) : u.id
+    return dono === u.id || (tabela === 'contatos' && dono == null)
+  } // assumir e responder conversas
   if (!row) return false
   const dono = donoDaLinha(tabela, row)
   return dono === u.id || dono == null

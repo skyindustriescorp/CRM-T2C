@@ -296,6 +296,30 @@ select _politicas('etapas', null, false);
 select _politicas('configs', null, false);
 drop function _politicas(text, text, boolean);
 
+-- Vendedor só LÊ os próprios dados. Conversas e mensagens continuam da empresa toda
+-- (é o mesmo WhatsApp); o contato de qualquer conversa também aparece, para dar para atender.
+drop policy vendas_ler on vendas;
+create policy vendas_ler on vendas for select using (empresa_id = minha_empresa() and (sou_gestor() or vendedor_id = auth.uid()));
+drop policy venda_itens_ler on venda_itens;
+create policy venda_itens_ler on venda_itens for select using (empresa_id = minha_empresa() and (sou_gestor() or exists (select 1 from vendas v where v.id = venda_itens.venda_id and v.vendedor_id = auth.uid())));
+drop policy negocios_ler on negocios;
+create policy negocios_ler on negocios for select using (empresa_id = minha_empresa() and (sou_gestor() or responsavel_id = auth.uid()));
+drop policy tarefas_ler on tarefas;
+create policy tarefas_ler on tarefas for select using (empresa_id = minha_empresa() and (sou_gestor() or responsavel_id = auth.uid()));
+drop policy movimentos_ler on movimentos;
+create policy movimentos_ler on movimentos for select using (empresa_id = minha_empresa() and sou_gestor());
+drop policy contatos_ler on contatos;
+create policy contatos_ler on contatos for select using (empresa_id = minha_empresa() and (sou_gestor() or responsavel_id = auth.uid() or responsavel_id is null or exists (select 1 from conversas c where c.contato_id = contatos.id)));
+-- Vendedor só cria em nome dele.
+drop policy vendas_criar on vendas;
+create policy vendas_criar on vendas for insert with check (empresa_id = minha_empresa() and (sou_gestor() or vendedor_id = auth.uid()));
+drop policy negocios_criar on negocios;
+create policy negocios_criar on negocios for insert with check (empresa_id = minha_empresa() and (sou_gestor() or responsavel_id = auth.uid()));
+drop policy tarefas_criar on tarefas;
+create policy tarefas_criar on tarefas for insert with check (empresa_id = minha_empresa() and (sou_gestor() or responsavel_id = auth.uid()));
+drop policy contatos_criar on contatos;
+create policy contatos_criar on contatos for insert with check (empresa_id = minha_empresa() and (sou_gestor() or responsavel_id = auth.uid() or responsavel_id is null));
+
 -- Vendedor pode assumir qualquer conversa da empresa (não só as dele).
 drop policy conversas_editar on conversas;
 create policy conversas_editar on conversas for update using (empresa_id = minha_empresa()) with check (empresa_id = minha_empresa());

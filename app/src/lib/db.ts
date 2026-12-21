@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { NomeTabela, Sessao, Tabelas, Usuario } from './types'
-import { pode, type Acao } from './perm'
+import { cargoEfetivo, pode, type Acao } from './perm'
 import { gerarSeed } from './seed'
 import { hashSenha } from './hash'
 export { hashSenha }
@@ -75,10 +75,34 @@ function usuarioDa(s: Sessao): Usuario {
 }
 
 /** Filtro de isolamento: o que esta sessão pode enxergar desta tabela. */
+/**
+ * Vendedor só vê os dados dele. A conversa é a única coisa compartilhada (é o mesmo WhatsApp),
+ * então o contato de qualquer conversa também aparece, para dar para atender.
+ */
+function vendedorVe(tabela: NomeTabela, eu: string, r: Record<string, unknown>, empresaId: string): boolean {
+  switch (tabela) {
+    case 'vendas':
+      return r.vendedorId === eu
+    case 'negocios':
+    case 'tarefas':
+      return r.responsavelId === eu
+    case 'movimentos':
+      return false
+    case 'contatos':
+      return r.responsavelId === eu || r.responsavelId == null || banco.conversas.some((c) => c.empresaId === empresaId && c.contatoId === r.id)
+    default:
+      return true
+  }
+}
+
 function visivel<K extends NomeTabela>(tabela: K, s: Sessao, row: Tabelas[K]): boolean {
   const u = usuarioDa(s)
   const r = row as unknown as Record<string, unknown>
-  if (comEmpresa.includes(tabela)) return s.empresaId != null && r.empresaId === s.empresaId
+  if (comEmpresa.includes(tabela)) {
+    if (s.empresaId == null || r.empresaId !== s.empresaId) return false
+    if (cargoEfetivo(u, s) === 'vendedor') return vendedorVe(tabela, u.id, r, s.empresaId)
+    return true
+  }
   if (tabela === 'usuarios') {
     if (s.empresaId) return r.empresaId === s.empresaId
     return u.cargo === 'admin'

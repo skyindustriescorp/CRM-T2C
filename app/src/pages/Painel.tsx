@@ -86,7 +86,7 @@ export function Painel() {
     const porVend = new Map<string, number>()
     noPer.forEach((v) => v.vendedorId && porVend.set(v.vendedorId, (porVend.get(v.vendedorId) ?? 0) + totalVenda(v)))
     const ranking = usuarios
-      .filter((u) => u.cargo !== 'dono' && u.ativo)
+      .filter((u) => (soMeu ? u.id === usuario?.id : u.cargo !== 'dono' && u.ativo))
       .map((u) => ({ u, valor: porVend.get(u.id) ?? 0, meta: (u.metaMensal * n) / 30 }))
       .sort((a, b) => b.valor - a.valor)
 
@@ -227,7 +227,7 @@ export function Painel() {
         </Cartao>
 
         <Cartao>
-          <TituloCartao acao={<Link to="/equipe" className="text-[13px] text-fraco hover:text-texto">Equipe</Link>}>Ranking de vendas</TituloCartao>
+          <TituloCartao acao={<Link to="/equipe" className="text-[13px] text-fraco hover:text-texto">{soMeu ? "Ver detalhes" : "Equipe"}</Link>}>{soMeu ? 'Sua meta' : 'Ranking de vendas'}</TituloCartao>
           <ol className="px-5 pb-4 flex flex-col">
             {d.ranking.slice(0, 5).map(({ u, valor, meta }, i) => (
               <li key={u.id} className={cx('flex items-center gap-3 py-2.5', i > 0 && 'border-t border-borda/60')}>

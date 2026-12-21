@@ -69,7 +69,7 @@ export function Funil() {
             {funis.length > 1 && <Pilulas rotulo="Funil" valor={funil.id} onChange={setFunilId} opcoes={funis.map((f) => ({ v: f.id, t: f.nome }))} />}
             <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
               <option value="">Toda a equipe</option>
-              {usuarios.map((u) => <option key={u.id} value={u.id}>{u.id === usuario?.id ? 'Só os meus' : u.nome}</option>)}
+              {usuarios.filter((u) => cargo !== 'vendedor' || u.id === usuario?.id).map((u) => <option key={u.id} value={u.id}>{u.id === usuario?.id ? 'Só os meus' : u.nome}</option>)}
             </Selecao>
             {pode('criar', 'negocios') && (
               <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setAberto({ neg: null, etapaId: funil.etapas[0].id })}>
@@ -248,7 +248,7 @@ function FormNegocio({ aberto, neg, funil, etapaInicial, motivos, origens, onFec
             {(id) => (
               <Selecao id={id} value={f.responsavelId ?? ''} onChange={(e) => set('responsavelId', e.target.value || null)} disabled={cargo === 'vendedor'}>
                 <option value="">Ninguém</option>
-                {usuarios.filter((u) => u.ativo).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+                {usuarios.filter((u) => u.ativo && (cargo !== 'vendedor' || u.id === usuario?.id)).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
               </Selecao>
             )}
           </Campo>

@@ -69,7 +69,7 @@ function MenuUsuario() {
 }
 
 export function Layout() {
-  const { empresa, sessao, abrirEmpresa, usuario } = useAuth()
+  const { empresa, sessao, abrirEmpresa, usuario, cargo } = useAuth()
   const conversas = useTabela('conversas')
   const tarefas = useTabela('tarefas')
   const [menuMovel, setMenuMovel] = useState(false)
@@ -82,7 +82,7 @@ export function Layout() {
 
   const links = (
     <>
-      {MENU.map((m) => (
+      {MENU.filter((m) => cargo !== 'vendedor' || m.to !== '/relatorios').map((m) => (
         <NavLink
           key={m.to}
           to={m.to}
@@ -91,7 +91,7 @@ export function Layout() {
             cx('relative inline-flex items-center gap-2 h-9 rounded-full px-3.5 text-[13px] transition-colors whitespace-nowrap', isActive ? 'bg-texto text-fundo font-medium' : 'text-fraco hover:text-texto hover:bg-elevado')
           }
         >
-          {m.t}
+          {cargo === 'vendedor' && m.to === '/equipe' ? 'Minha meta' : m.t}
           {selo[m.to] ? <span className="tnum min-w-5 h-5 px-1.5 rounded-full bg-perigo text-white text-[11px] font-semibold grid place-items-center">{selo[m.to]}</span> : null}
         </NavLink>
       ))}

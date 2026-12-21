@@ -16,7 +16,7 @@ import { Ajustes } from './pages/Ajustes'
 import { PainelT2C } from './pages/PainelT2C'
 
 function Rotas() {
-  const { sessao, usuario, empresa } = useAuth()
+  const { sessao, usuario, empresa, cargo } = useAuth()
   if (!sessao || !usuario) return <Login />
   if (usuario.cargo === 'admin' && !sessao.empresaId) return <PainelT2C />
   if (!empresa || (!empresa.ativo && !sessao.suporte)) return <Login />
@@ -33,7 +33,7 @@ function Rotas() {
         <Route path="produtos" element={<Produtos />} />
         <Route path="tarefas" element={<Tarefas />} />
         <Route path="equipe" element={<Equipe />} />
-        <Route path="relatorios" element={<Relatorios />} />
+        <Route path="relatorios" element={cargo === "vendedor" ? <Navigate to="/" replace /> : <Relatorios />} />
         <Route path="ajustes" element={<Ajustes />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

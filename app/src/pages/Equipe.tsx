@@ -9,7 +9,8 @@ import { Avatar, Botao, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, G
 import { compact, pct, totalVenda } from '../lib/format'
 
 export function Equipe() {
-  const { sessao, usuario, pode } = useAuth()
+  const { sessao, usuario, cargo, pode } = useAuth()
+  const soEu = cargo === 'vendedor'
   const { tentar, confirmar } = useAvisos()
   const usuarios = useTabela('usuarios')
   const vendas = useTabela('vendas')
@@ -26,21 +27,22 @@ export function Equipe() {
   const linhas = useMemo(
     () =>
       usuarios
+        .filter((u) => !soEu || u.id === usuario?.id)
         .map((u) => {
           const vm = vendas.filter((v) => v.vendedorId === u.id && v.status !== 'cancelada' && v.data >= inicioMes)
           const total = vm.reduce((s, v) => s + totalVenda(v), 0)
           return { u, total, qtd: vm.length, contatos: contatos.filter((c) => c.responsavelId === u.id).length, abertos: negocios.filter((n) => n.responsavelId === u.id).length }
         })
         .sort((a, b) => Number(b.u.ativo) - Number(a.u.ativo) || b.total - a.total),
-    [usuarios, vendas, contatos, negocios, inicioMes],
+    [usuarios, vendas, contatos, negocios, inicioMes, soEu, usuario],
   )
   const mes = new Date().toLocaleDateString('pt-BR', { month: 'long' })
 
   return (
     <div>
       <Cabecalho
-        titulo="Equipe"
-        descricao={`${usuarios.filter((u) => u.ativo).length} pessoas ativas. Vendas, metas e comissões de ${mes}.`}
+        titulo={soEu ? 'Minha meta' : 'Equipe'}
+        descricao={soEu ? `Suas vendas, sua meta e sua comissão de ${mes}.` : `${usuarios.filter((u) => u.ativo).length} pessoas ativas. Vendas, metas e comissões de ${mes}.`}
         acoes={pode('criar', 'usuarios') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm({ u: null })}>Adicionar pessoa</Botao>}
       />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

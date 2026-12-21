@@ -107,7 +107,7 @@ export function FormContato({ aberto, contato, onFechar, onSalvo }: { aberto: bo
             {(id) => (
               <Selecao id={id} value={f.responsavelId ?? ''} onChange={(e) => set('responsavelId', e.target.value || null)} disabled={cargo === 'vendedor'}>
                 <option value="">Ninguém</option>
-                {usuarios.filter((u) => u.ativo).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+                {usuarios.filter((u) => u.ativo && (cargo !== 'vendedor' || u.id === usuario?.id)).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
               </Selecao>
             )}
           </Campo>
@@ -125,7 +125,7 @@ export function FormContato({ aberto, contato, onFechar, onSalvo }: { aberto: bo
 }
 
 export function Contatos() {
-  const { pode, sessao } = useAuth()
+  const { pode, sessao, cargo, usuario } = useAuth()
   const contatos = useTabela('contatos')
   const usuarios = useTabela('usuarios')
   const [cfg] = useTabela('configs')
@@ -185,7 +185,7 @@ export function Contatos() {
         </Selecao>
         <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
           <option value="">Todos os responsáveis</option>
-          {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+          {usuarios.filter((u) => cargo !== 'vendedor' || u.id === usuario?.id).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
         </Selecao>
       </div>
       <Cartao>

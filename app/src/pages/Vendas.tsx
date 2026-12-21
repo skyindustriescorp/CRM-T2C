@@ -113,7 +113,7 @@ export function Vendas() {
         </Selecao>
         <Selecao aria-label="Vendedor" value={vend} onChange={(e) => setVend(e.target.value)} className="w-auto rounded-full bg-superficie">
           <option value="">Todos os vendedores</option>
-          {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+          {usuarios.filter((u) => cargo !== 'vendedor' || u.id === usuario?.id).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
         </Selecao>
       </div>
       <Cartao>
@@ -213,7 +213,7 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
           <Campo rotulo="Vendedor">
             {(id) => (
               <Selecao id={id} value={f.vendedorId ?? ''} onChange={(e) => set('vendedorId', e.target.value || null)} disabled={cargo === 'vendedor'}>
-                {usuarios.filter((u) => u.ativo).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
+                {usuarios.filter((u) => u.ativo && (cargo !== 'vendedor' || u.id === usuario?.id)).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
               </Selecao>
             )}
           </Campo>
