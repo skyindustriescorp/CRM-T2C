@@ -6,7 +6,7 @@ import type { Tarefa } from '../lib/types'
 import { Botao, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Pilulas, Selecao, cx, useAvisos } from '../components/ui'
 import { data, hoje } from '../lib/format'
 
-const prioridade = { alta: { t: 'Alta', tom: 'vermelho' as const }, media: { t: 'Média', tom: 'ambar' as const }, baixa: { t: 'Baixa', tom: 'neutro' as const } }
+const prioridade = { alta: { t: 'Alta', tom: 'perigo' as const }, media: { t: 'Média', tom: 'aviso' as const }, baixa: { t: 'Baixa', tom: 'neutro' as const } }
 
 export function Tarefas() {
   const { sessao, usuario, cargo, pode } = useAuth()
@@ -38,7 +38,7 @@ export function Tarefas() {
         acoes={
           <>
             <Pilulas rotulo="Ver" valor={ver} onChange={setVer} opcoes={[{ v: 'abertas', t: 'A fazer' }, { v: 'feitas', t: 'Feitas' }]} />
-            <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-grafite">
+            <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
               <option value="">Toda a equipe</option>
               {usuarios.map((u) => <option key={u.id} value={u.id}>{u.id === usuario?.id ? 'Só as minhas' : u.nome}</option>)}
             </Selecao>
@@ -50,18 +50,18 @@ export function Tarefas() {
         {grupos.map((g) => (
           <Cartao key={g.t} className={cx(ver === 'feitas' && 'lg:col-span-3')}>
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
-              <h2 className={cx('text-[15px] font-semibold', g.t === 'Atrasadas' && g.l.length > 0 && 'text-[#ff5c87]')}>{g.t}</h2>
-              <span className="text-xs text-cinza2 tnum">{g.l.length}</span>
+              <h2 className={cx('text-[15px] font-semibold', g.t === 'Atrasadas' && g.l.length > 0 && 'text-perigo-texto')}>{g.t}</h2>
+              <span className="text-xs text-fraco2 tnum">{g.l.length}</span>
             </div>
             <ul className="px-2 pb-3">
               {g.l.map((t) => {
                 const podeEditar = pode('editar', 'tarefas', t)
                 return (
-                  <li key={t.id} className="flex items-start gap-3 rounded-[10px] px-3 py-2.5 hover:bg-fuligem">
-                    <input type="checkbox" aria-label={`Concluir ${t.titulo}`} className="mt-0.5 size-4 accent-[#fea502] shrink-0" checked={t.feita} disabled={!podeEditar} onChange={() => alternar(t)} />
+                  <li key={t.id} className="flex items-start gap-3 rounded-[10px] px-3 py-2.5 hover:bg-elevado">
+                    <input type="checkbox" aria-label={`Concluir ${t.titulo}`} className="mt-0.5 size-4 accent-acento shrink-0" checked={t.feita} disabled={!podeEditar} onChange={() => alternar(t)} />
                     <button className="flex-1 min-w-0 text-left" onClick={() => setForm({ t })}>
-                      <p className={cx('text-sm', t.feita && 'line-through text-cinza2')}>{t.titulo}</p>
-                      <p className="text-xs text-cinza2 mt-0.5 truncate">
+                      <p className={cx('text-sm', t.feita && 'line-through text-fraco2')}>{t.titulo}</p>
+                      <p className="text-xs text-fraco2 mt-0.5 truncate">
                         {data(t.vence)} · {usuarios.find((u) => u.id === t.responsavelId)?.nome ?? 'Sem responsável'}
                         {t.contatoId && ` · ${contatos.find((c) => c.id === t.contatoId)?.nome ?? ''}`}
                       </p>
@@ -70,7 +70,7 @@ export function Tarefas() {
                   </li>
                 )
               })}
-              {!g.l.length && <li className="px-3 py-4 text-sm text-cinza">Nada aqui.</li>}
+              {!g.l.length && <li className="px-3 py-4 text-sm text-fraco">Nada aqui.</li>}
             </ul>
           </Cartao>
         ))}
@@ -153,7 +153,7 @@ function FormTarefa({ aberta, tarefa, onFechar, onApagar }: { aberta: boolean; t
           )}
         </Campo>
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" className="size-4 accent-[#fea502]" checked={f.feita} onChange={(e) => set('feita', e.target.checked)} /> Já foi feita
+          <input type="checkbox" className="size-4 accent-acento" checked={f.feita} onChange={(e) => set('feita', e.target.checked)} /> Já foi feita
         </label>
       </fieldset>
     </Gaveta>

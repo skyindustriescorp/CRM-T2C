@@ -3,7 +3,7 @@ import { Plus, LogOut } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db, hashSenha } from '../lib/db'
 import type { Empresa } from '../lib/types'
-import { Botao, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
+import { Botao, BotaoTema, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
 import { Logo } from '../components/Layout'
 import { data } from '../lib/format'
 
@@ -18,12 +18,13 @@ export function PainelT2C() {
 
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-linha">
+      <header className="border-b border-borda">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center gap-3">
           <Logo className="h-6 w-auto" />
           <span className="text-[13px] font-semibold">Sistema CRM T2C</span>
-          <Etiqueta tom="ambar">Equipe T2C</Etiqueta>
-          <span className="ml-auto text-sm text-cinza hidden sm:block">{usuario?.nome}</span>
+          <Etiqueta tom="acento">Equipe T2C</Etiqueta>
+          <span className="ml-auto text-sm text-fraco hidden sm:block">{usuario?.nome}</span>
+          <BotaoTema />
           <Botao variante="fantasma" tamanho="sm" icone={<LogOut className="size-4" />} onClick={sair}>Sair</Botao>
         </div>
       </header>
@@ -42,14 +43,14 @@ export function PainelT2C() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-display text-2xl tracking-[-0.02em]">{e.nome}</p>
-                    <p className="text-sm text-cinza mt-1">{e.segmento} · {e.cidade}</p>
+                    <p className="text-sm text-fraco mt-1">{e.segmento} · {e.cidade}</p>
                   </div>
-                  <Etiqueta tom={e.ativo ? 'claro' : 'vermelho'}>{e.ativo ? e.plano : 'Suspensa'}</Etiqueta>
+                  <Etiqueta tom={e.ativo ? 'acento' : 'perigo'}>{e.ativo ? e.plano : 'Suspensa'}</Etiqueta>
                 </div>
                 <dl className="grid grid-cols-3 gap-3 text-sm">
-                  <div><dt className="text-xs text-cinza2">Dono</dt><dd className="truncate">{dono?.nome ?? '—'}</dd></div>
-                  <div><dt className="text-xs text-cinza2">Usuários</dt><dd className="tnum">{equipe.length}</dd></div>
-                  <div><dt className="text-xs text-cinza2">Cliente desde</dt><dd>{data(e.criadoEm)}</dd></div>
+                  <div><dt className="text-xs text-fraco2">Dono</dt><dd className="truncate">{dono?.nome ?? '—'}</dd></div>
+                  <div><dt className="text-xs text-fraco2">Usuários</dt><dd className="tnum">{equipe.length}</dd></div>
+                  <div><dt className="text-xs text-fraco2">Cliente desde</dt><dd>{data(e.criadoEm)}</dd></div>
                 </dl>
                 <div className="flex gap-2">
                   <Botao variante="primario" tamanho="sm" disabled={!e.ativo} onClick={() => abrirEmpresa(e.id)}>Entrar em modo suporte</Botao>
@@ -74,7 +75,7 @@ export function PainelT2C() {
               )}
             </Campo>
             <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-4 accent-[#fea502]" checked={editar.ativo} onChange={(ev) => tentar(() => setEditar(db.editar('empresas', sessao!, editar.id, { ativo: ev.target.checked })), ev.target.checked ? 'Empresa reativada' : 'Empresa suspensa')} />
+              <input type="checkbox" className="size-4 accent-acento" checked={editar.ativo} onChange={(ev) => tentar(() => setEditar(db.editar('empresas', sessao!, editar.id, { ativo: ev.target.checked })), ev.target.checked ? 'Empresa reativada' : 'Empresa suspensa')} />
               Acesso liberado (desmarque para suspender a empresa inteira)
             </label>
           </div>
@@ -130,11 +131,11 @@ function NovaEmpresa({ aberta, onFechar }: { aberta: boolean; onFechar: () => vo
             )}
           </Campo>
         </div>
-        <p className="text-sm font-semibold pt-3 border-t border-linha">Acesso do dono</p>
+        <p className="text-sm font-semibold pt-3 border-t border-borda">Acesso do dono</p>
         <Campo rotulo="Nome do dono">{(id) => <Entrada id={id} value={f.dono} onChange={(e) => setF({ ...f, dono: e.target.value })} />}</Campo>
         <Campo rotulo="E-mail">{(id) => <Entrada id={id} type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />}</Campo>
         <Campo rotulo="Senha inicial">{(id) => <Entrada id={id} type="password" autoComplete="new-password" value={f.senha} onChange={(e) => setF({ ...f, senha: e.target.value })} />}</Campo>
-        {erro && <p className="text-sm text-[#ff5c87]">{erro}</p>}
+        {erro && <p className="text-sm text-perigo-texto">{erro}</p>}
       </div>
     </Gaveta>
   )

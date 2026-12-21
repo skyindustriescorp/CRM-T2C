@@ -8,8 +8,8 @@ import { AreaTexto, Avatar, Botao, Busca, Cabecalho, Campo, Cartao, Dinheiro, En
 import { baixarCSV, data, dataHora, relativo, totalVenda } from '../lib/format'
 
 export const statusContato: Record<StatusContato, { t: string; tom: Tom }> = {
-  lead: { t: 'Lead', tom: 'ambar' },
-  cliente: { t: 'Cliente', tom: 'claro' },
+  lead: { t: 'Lead', tom: 'acento' },
+  cliente: { t: 'Cliente', tom: 'positivo' },
   inativo: { t: 'Inativo', tom: 'neutro' },
 }
 
@@ -78,7 +78,7 @@ export function FormContato({ aberto, contato, onFechar, onSalvo }: { aberto: bo
       }
     >
       <fieldset disabled={bloqueado} className="flex flex-col gap-4">
-        {bloqueado && <p className="text-sm text-ambar">Este contato é de outro vendedor. Você pode ver, mas não editar.</p>}
+        {bloqueado && <p className="text-sm text-acento-texto">Este contato é de outro vendedor. Você pode ver, mas não editar.</p>}
         <Campo rotulo="Nome" erro={erro.nome}>{(id) => <Entrada id={id} value={f.nome} onChange={(e) => set('nome', e.target.value)} />}</Campo>
         <div className="grid grid-cols-2 gap-4">
           <Campo rotulo="WhatsApp" erro={erro.telefone}>{(id) => <Entrada id={id} inputMode="tel" placeholder="(31) 99999-0000" value={f.telefone} onChange={(e) => set('telefone', e.target.value)} />}</Campo>
@@ -114,7 +114,7 @@ export function FormContato({ aberto, contato, onFechar, onSalvo }: { aberto: bo
         </div>
         <Campo rotulo="Interesse">{(id) => <Entrada id={id} placeholder="Ex.: sofá retrátil" value={f.interesse} onChange={(e) => set('interesse', e.target.value)} />}</Campo>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] text-cinza">Etiquetas</span>
+          <span className="text-[13px] text-fraco">Etiquetas</span>
           <SeletorTags opcoes={cfg?.tags ?? []} valor={f.tags} onChange={(v) => set('tags', v)} />
         </div>
         <Campo rotulo="Resumo da conversa" dica="O chatbot vai preencher isto sozinho quando o WhatsApp estiver ligado.">{(id) => <AreaTexto id={id} value={f.resumoIA} onChange={(e) => set('resumoIA', e.target.value)} />}</Campo>
@@ -179,11 +179,11 @@ export function Contatos() {
           onChange={setSt}
           opcoes={[{ v: 'todos', t: 'Todos' }, { v: 'lead', t: 'Leads' }, { v: 'cliente', t: 'Clientes' }, { v: 'inativo', t: 'Inativos' }]}
         />
-        <Selecao aria-label="Origem" value={origem} onChange={(e) => setOrigem(e.target.value)} className="w-auto rounded-full bg-grafite">
+        <Selecao aria-label="Origem" value={origem} onChange={(e) => setOrigem(e.target.value)} className="w-auto rounded-full bg-superficie">
           <option value="">Todas as origens</option>
           {cfg?.origens.map((o) => <option key={o}>{o}</option>)}
         </Selecao>
-        <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-grafite">
+        <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
           <option value="">Todos os responsáveis</option>
           {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
         </Selecao>
@@ -202,17 +202,17 @@ export function Contatos() {
                   <Avatar nome={c.nome} />
                   <span className="min-w-0">
                     <span className="block font-medium truncate">{c.nome}</span>
-                    <span className="block text-xs text-cinza2 truncate">{c.interesse || c.email}</span>
+                    <span className="block text-xs text-fraco2 truncate">{c.interesse || c.email}</span>
                   </span>
                 </span>
               ),
             },
-            { t: 'WhatsApp', r: (c) => <span className="tnum text-cinza whitespace-nowrap">{c.telefone}</span> },
+            { t: 'WhatsApp', r: (c) => <span className="tnum text-fraco whitespace-nowrap">{c.telefone}</span> },
             { t: 'Situação', ordenar: (c) => c.status, r: (c) => <Etiqueta tom={statusContato[c.status].tom}>{statusContato[c.status].t}</Etiqueta> },
-            { t: 'Origem', ordenar: (c) => c.origem, r: (c) => <span className="text-cinza">{c.origem}</span>, cls: 'hidden lg:table-cell' },
+            { t: 'Origem', ordenar: (c) => c.origem, r: (c) => <span className="text-fraco">{c.origem}</span>, cls: 'hidden lg:table-cell' },
             { t: 'Etiquetas', r: (c) => <span className="flex gap-1">{c.tags.slice(0, 2).map((t) => <Etiqueta key={t}>{t}</Etiqueta>)}</span>, cls: 'hidden xl:table-cell' },
-            { t: 'Responsável', ordenar: (c) => nomeU(c.responsavelId), r: (c) => <span className="text-cinza whitespace-nowrap">{nomeU(c.responsavelId)}</span>, cls: 'hidden md:table-cell' },
-            { t: 'Último contato', ordenar: (c) => c.ultimoContato, r: (c) => <span className="text-cinza whitespace-nowrap">{relativo(c.ultimoContato)}</span>, cls: 'text-right' },
+            { t: 'Responsável', ordenar: (c) => nomeU(c.responsavelId), r: (c) => <span className="text-fraco whitespace-nowrap">{nomeU(c.responsavelId)}</span>, cls: 'hidden md:table-cell' },
+            { t: 'Último contato', ordenar: (c) => c.ultimoContato, r: (c) => <span className="text-fraco whitespace-nowrap">{relativo(c.ultimoContato)}</span>, cls: 'text-right' },
           ]}
         />
       </Cartao>
@@ -259,7 +259,7 @@ export function ContatoDetalhe() {
 
   return (
     <div>
-      <Link to="/contatos" className="inline-flex items-center gap-1.5 text-[13px] text-cinza hover:text-papel mb-4">
+      <Link to="/contatos" className="inline-flex items-center gap-1.5 text-[13px] text-fraco hover:text-texto mb-4">
         <ArrowLeft className="size-4" /> Contatos
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
@@ -296,7 +296,7 @@ export function ContatoDetalhe() {
               <Linha icone={<Mail className="size-4" />} t="E-mail" v={c.email || '—'} />
               <Linha icone={<MapPin className="size-4" />} t="Cidade" v={c.cidade || '—'} />
             </dl>
-            <div className="grid grid-cols-2 gap-3 mt-5 pt-5 border-t border-linha text-sm">
+            <div className="grid grid-cols-2 gap-3 mt-5 pt-5 border-t border-borda text-sm">
               <Info t="Origem" v={c.origem || '—'} />
               <Info t="Responsável" v={usuarios.find((u) => u.id === c.responsavelId)?.nome ?? '—'} />
               <Info t="Cliente desde" v={data(c.criadoEm)} />
@@ -304,20 +304,20 @@ export function ContatoDetalhe() {
             </div>
           </Cartao>
           <Cartao className="p-5">
-            <p className="text-sm text-cinza">Total comprado</p>
+            <p className="text-sm text-fraco">Total comprado</p>
             <p className="font-display text-4xl mt-2 tracking-[-0.03em]">
               <Dinheiro valor={totalComprado} />
             </p>
-            <p className="text-xs text-cinza2 mt-1">{ven.length} {ven.length === 1 ? 'compra' : 'compras'}</p>
+            <p className="text-xs text-fraco2 mt-1">{ven.length} {ven.length === 1 ? 'compra' : 'compras'}</p>
           </Cartao>
         </div>
 
         <div className="lg:col-span-2 flex flex-col gap-4">
-          <Cartao className="p-5 border-ambar/30">
+          <Cartao className="p-5 border-acento/30">
             <h2 className="text-sm font-semibold mb-2">Resumo da conversa</h2>
-            {c.resumoIA ? <p className="text-[15px] leading-relaxed">{c.resumoIA}</p> : <p className="text-sm text-cinza">Ainda sem resumo. Quando o chatbot do WhatsApp estiver ligado, ele escreve aqui depois de cada conversa.</p>}
-            {c.interesse && <p className="text-sm text-cinza mt-3">Interesse: <span className="text-papel">{c.interesse}</span></p>}
-            {c.observacoes && <p className="text-sm text-cinza mt-2 whitespace-pre-wrap">{c.observacoes}</p>}
+            {c.resumoIA ? <p className="text-[15px] leading-relaxed">{c.resumoIA}</p> : <p className="text-sm text-fraco">Ainda sem resumo. Quando o chatbot do WhatsApp estiver ligado, ele escreve aqui depois de cada conversa.</p>}
+            {c.interesse && <p className="text-sm text-fraco mt-3">Interesse: <span className="text-texto">{c.interesse}</span></p>}
+            {c.observacoes && <p className="text-sm text-fraco mt-2 whitespace-pre-wrap">{c.observacoes}</p>}
           </Cartao>
 
           <Cartao>
@@ -326,16 +326,16 @@ export function ContatoDetalhe() {
               {neg.map((n, i) => {
                 const e = etapa(n.etapaId)
                 return (
-                  <li key={n.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-linha/60')}>
-                    <Link to={`/funil?negocio=${n.id}`} className="truncate hover:text-ambar">{n.titulo}</Link>
+                  <li key={n.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
+                    <Link to={`/funil?negocio=${n.id}`} className="truncate hover:text-acento-texto">{n.titulo}</Link>
                     <span className="flex items-center gap-3 shrink-0">
-                      <Etiqueta tom={e?.tipo === 'ganho' ? 'ambar' : e?.tipo === 'perdido' ? 'vermelho' : 'neutro'}>{e?.nome}</Etiqueta>
+                      <Etiqueta tom={e?.tipo === 'ganho' ? 'positivo' : e?.tipo === 'perdido' ? 'perigo' : 'neutro'}>{e?.nome}</Etiqueta>
                       <Dinheiro valor={n.valor} className="w-24 text-right" />
                     </span>
                   </li>
                 )
               })}
-              {!neg.length && <li className="text-sm text-cinza py-2">Nenhum negócio aberto.</li>}
+              {!neg.length && <li className="text-sm text-fraco py-2">Nenhum negócio aberto.</li>}
             </ul>
           </Cartao>
 
@@ -344,14 +344,14 @@ export function ContatoDetalhe() {
               <TituloCartao>Compras</TituloCartao>
               <ul className="px-5 pb-4">
                 {ven.slice(0, 6).map((v, i) => (
-                  <li key={v.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-linha/60')}>
-                    <Link to={`/vendas?venda=${v.id}`} className="hover:text-ambar tnum">
-                      #{v.numero} <span className="text-cinza2">{data(v.data)}</span>
+                  <li key={v.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
+                    <Link to={`/vendas?venda=${v.id}`} className="hover:text-acento-texto tnum">
+                      #{v.numero} <span className="text-fraco2">{data(v.data)}</span>
                     </Link>
                     <Dinheiro valor={totalVenda(v)} />
                   </li>
                 ))}
-                {!ven.length && <li className="text-sm text-cinza py-2">Nenhuma compra ainda.</li>}
+                {!ven.length && <li className="text-sm text-fraco py-2">Nenhuma compra ainda.</li>}
               </ul>
             </Cartao>
             <Cartao>
@@ -359,18 +359,18 @@ export function ContatoDetalhe() {
               <ul className="px-5 pb-4">
                 {conv.map((v) => (
                   <li key={v.id} className="py-2.5 text-sm">
-                    <Link to={`/conversas/${v.id}`} className="flex items-center gap-2 hover:text-ambar">
-                      <MessageCircle className="size-4 text-cinza2" /> WhatsApp <span className="text-cinza2">{dataHora(v.atualizadaEm)}</span>
+                    <Link to={`/conversas/${v.id}`} className="flex items-center gap-2 hover:text-acento-texto">
+                      <MessageCircle className="size-4 text-fraco2" /> WhatsApp <span className="text-fraco2">{dataHora(v.atualizadaEm)}</span>
                     </Link>
                   </li>
                 ))}
                 {tar.map((t) => (
-                  <li key={t.id} className="py-2.5 text-sm border-t border-linha/60 flex justify-between gap-2">
-                    <span className={cx('truncate', t.feita && 'line-through text-cinza2')}>{t.titulo}</span>
-                    <span className="text-cinza2 shrink-0">{data(t.vence)}</span>
+                  <li key={t.id} className="py-2.5 text-sm border-t border-borda/60 flex justify-between gap-2">
+                    <span className={cx('truncate', t.feita && 'line-through text-fraco2')}>{t.titulo}</span>
+                    <span className="text-fraco2 shrink-0">{data(t.vence)}</span>
                   </li>
                 ))}
-                {!conv.length && !tar.length && <li className="text-sm text-cinza py-2">Nada por aqui.</li>}
+                {!conv.length && !tar.length && <li className="text-sm text-fraco py-2">Nada por aqui.</li>}
               </ul>
             </Cartao>
           </div>
@@ -384,7 +384,7 @@ export function ContatoDetalhe() {
 function Linha({ icone, t, v }: { icone: React.ReactNode; t: string; v: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="text-cinza2" aria-hidden>{icone}</span>
+      <span className="text-fraco2" aria-hidden>{icone}</span>
       <dt className="sr-only">{t}</dt>
       <dd className="truncate">{v}</dd>
     </div>
@@ -393,7 +393,7 @@ function Linha({ icone, t, v }: { icone: React.ReactNode; t: string; v: string }
 function Info({ t, v }: { t: string; v: string }) {
   return (
     <div>
-      <p className="text-xs text-cinza2">{t}</p>
+      <p className="text-xs text-fraco2">{t}</p>
       <p className="mt-0.5 truncate">{v}</p>
     </div>
   )

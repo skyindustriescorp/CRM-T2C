@@ -9,8 +9,8 @@ import { hora, relativo } from '../lib/format'
 import { statusContato } from './Contatos'
 
 const statusConv: Record<StatusConversa, { t: string; tom: Tom }> = {
-  aguardando: { t: 'Esperando atendente', tom: 'vermelho' },
-  bot: { t: 'Com o chatbot', tom: 'ambar' },
+  aguardando: { t: 'Esperando atendente', tom: 'perigo' },
+  bot: { t: 'Com o chatbot', tom: 'acento' },
   humano: { t: 'Com atendente', tom: 'claro' },
   encerrada: { t: 'Encerrada', tom: 'neutro' },
 }
@@ -69,7 +69,7 @@ export function Conversas() {
     <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[360px_1fr_300px] gap-4 h-[calc(100dvh-128px)] min-h-[560px]">
       {/* Lista */}
       <Cartao className={cx('flex flex-col overflow-hidden', id && 'hidden lg:flex')}>
-        <div className="p-4 border-b border-linha flex flex-col gap-3">
+        <div className="p-4 border-b border-borda flex flex-col gap-3">
           <h1 className="font-display text-2xl tracking-[-0.02em]">Conversas</h1>
           <Busca valor={q} onChange={setQ} placeholder="Buscar contato" />
           <div className="overflow-x-auto -mx-1 px-1">
@@ -92,27 +92,27 @@ export function Conversas() {
             const ult = c.mensagens[c.mensagens.length - 1]
             return (
               <li key={c.id}>
-                <Link to={`/conversas/${c.id}`} className={cx('flex gap-3 px-4 py-3 border-b border-linha/60 hover:bg-fuligem transition-colors', c.id === id && 'bg-fuligem')}>
+                <Link to={`/conversas/${c.id}`} className={cx('flex gap-3 px-4 py-3 border-b border-borda/60 hover:bg-elevado transition-colors', c.id === id && 'bg-elevado')}>
                   <Avatar nome={nomeC(c.contatoId)} tamanho={40} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <p className={cx('text-sm truncate', c.naoLidas ? 'font-semibold' : 'font-medium')}>{nomeC(c.contatoId)}</p>
-                      <span className="text-[11px] text-cinza2 shrink-0">{relativo(c.atualizadaEm)}</span>
+                      <span className="text-[11px] text-fraco2 shrink-0">{relativo(c.atualizadaEm)}</span>
                     </div>
-                    <p className="text-[13px] text-cinza truncate mt-0.5">
+                    <p className="text-[13px] text-fraco truncate mt-0.5">
                       {ult?.de === 'bot' ? 'Bot: ' : ult?.de === 'atendente' ? 'Você: ' : ''}
                       {ult?.texto}
                     </p>
                     <div className="mt-1.5 flex items-center gap-2">
                       <Etiqueta tom={statusConv[c.status].tom} ponto>{statusConv[c.status].t}</Etiqueta>
-                      {c.naoLidas > 0 && <span className="tnum ml-auto min-w-5 h-5 px-1.5 rounded-full bg-ambar text-carvao text-[11px] font-semibold grid place-items-center">{c.naoLidas}</span>}
+                      {c.naoLidas > 0 && <span className="tnum ml-auto min-w-5 h-5 px-1.5 rounded-full bg-acento text-sobre-acento text-[11px] font-semibold grid place-items-center">{c.naoLidas}</span>}
                     </div>
                   </div>
                 </Link>
               </li>
             )
           })}
-          {!lista.length && <li className="p-6 text-sm text-cinza text-center">Nenhuma conversa aqui.</li>}
+          {!lista.length && <li className="p-6 text-sm text-fraco text-center">Nenhuma conversa aqui.</li>}
         </ul>
       </Cartao>
 
@@ -124,14 +124,14 @@ export function Conversas() {
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3 px-4 h-16 border-b border-linha shrink-0">
+            <div className="flex items-center gap-3 px-4 h-16 border-b border-borda shrink-0">
               <button className="lg:hidden" onClick={() => nav('/conversas')} aria-label="Voltar">
                 <ArrowLeft className="size-5" />
               </button>
               <Avatar nome={nomeC(atual.contatoId)} />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold truncate">{nomeC(atual.contatoId)}</p>
-                <p className="text-xs text-cinza truncate">{contato?.telefone} · {atual.atendenteId && atual.status === 'humano' ? `Atendido por ${usuarios.find((u) => u.id === atual.atendenteId)?.nome.split(' ')[0]}` : statusConv[atual.status].t}</p>
+                <p className="text-xs text-fraco truncate">{contato?.telefone} · {atual.atendenteId && atual.status === 'humano' ? `Atendido por ${usuarios.find((u) => u.id === atual.atendenteId)?.nome.split(' ')[0]}` : statusConv[atual.status].t}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {atual.status !== 'humano' && atual.status !== 'encerrada' && (
@@ -168,31 +168,31 @@ export function Conversas() {
                 )}
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 flex flex-col gap-2 bg-carvao/40">
+            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 flex flex-col gap-2 bg-fundo/40">
               {atual.mensagens.map((m, i) => {
                 const minha = m.de !== 'cliente'
                 const autor = m.de === 'bot' ? 'Chatbot' : m.de === 'atendente' ? usuarios.find((u) => u.id === m.autorId)?.nome.split(' ')[0] : null
                 const mostrarAutor = minha && atual.mensagens[i - 1]?.de !== m.de
                 return (
                   <div key={m.id} className={cx('flex flex-col max-w-[78%]', minha ? 'self-end items-end' : 'self-start items-start')}>
-                    {mostrarAutor && <span className="text-[11px] text-cinza2 mb-1 flex items-center gap-1">{m.de === 'bot' && <Bot className="size-3" />}{autor}</span>}
+                    {mostrarAutor && <span className="text-[11px] text-fraco2 mb-1 flex items-center gap-1">{m.de === 'bot' && <Bot className="size-3" />}{autor}</span>}
                     <div
                       className={cx(
                         'rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed',
-                        m.de === 'cliente' && 'bg-fumo rounded-bl-md',
-                        m.de === 'bot' && 'bg-ambar-fundo text-ambar2 border border-ambar/20 rounded-br-md',
-                        m.de === 'atendente' && 'bg-ambar text-carvao rounded-br-md',
+                        m.de === 'cliente' && 'bg-suave rounded-bl-md',
+                        m.de === 'bot' && 'bg-acento-suave text-acento-texto border border-acento/20 rounded-br-md',
+                        m.de === 'atendente' && 'bg-acento text-sobre-acento rounded-br-md',
                       )}
                     >
                       {m.texto}
                     </div>
-                    <span className="text-[10px] text-cinza2 mt-1 tnum">{hora(m.em)}</span>
+                    <span className="text-[10px] text-fraco2 mt-1 tnum">{hora(m.em)}</span>
                   </div>
                 )
               })}
               <div ref={fimRef} />
             </div>
-            <form onSubmit={enviar} className="border-t border-linha p-3 flex items-end gap-2 shrink-0">
+            <form onSubmit={enviar} className="border-t border-borda p-3 flex items-end gap-2 shrink-0">
               <textarea
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
@@ -205,13 +205,13 @@ export function Conversas() {
                 rows={1}
                 aria-label="Mensagem"
                 placeholder={atual.status === 'bot' ? 'Escrever assume a conversa no lugar do bot' : 'Escreva uma mensagem'}
-                className="flex-1 resize-none rounded-2xl bg-carvao border border-linha px-4 py-2.5 text-sm outline-none focus:border-ambar max-h-32"
+                className="flex-1 resize-none rounded-2xl bg-fundo border border-borda px-4 py-2.5 text-sm outline-none focus:border-acento max-h-32"
               />
               <Botao type="submit" variante="primario" aria-label="Enviar" disabled={!texto.trim()} className="size-10 !px-0">
                 <Send className="size-4" />
               </Botao>
             </form>
-            <p className="px-4 pb-2 text-[11px] text-cinza2">WhatsApp ainda não conectado: a mensagem fica registrada só no CRM.</p>
+            <p className="px-4 pb-2 text-[11px] text-fraco2">WhatsApp ainda não conectado: a mensagem fica registrada só no CRM.</p>
           </>
         )}
       </Cartao>
@@ -225,15 +225,15 @@ export function Conversas() {
               <p className="font-semibold">{contato.nome}</p>
               <Etiqueta tom={statusContato[contato.status].tom}>{statusContato[contato.status].t}</Etiqueta>
             </div>
-            <div className="rounded-[10px] bg-carvao border border-linha p-3">
-              <p className="text-xs text-cinza2 mb-1">Resumo do chatbot</p>
+            <div className="rounded-[10px] bg-fundo border border-borda p-3">
+              <p className="text-xs text-fraco2 mb-1">Resumo do chatbot</p>
               <p className="text-sm leading-relaxed">{contato.resumoIA || 'Sem resumo ainda.'}</p>
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div><dt className="text-xs text-cinza2">Interesse</dt><dd>{contato.interesse || '—'}</dd></div>
-              <div><dt className="text-xs text-cinza2">Origem</dt><dd>{contato.origem || '—'}</dd></div>
-              <div><dt className="text-xs text-cinza2">Cidade</dt><dd>{contato.cidade || '—'}</dd></div>
-              <div><dt className="text-xs text-cinza2">Etiquetas</dt><dd>{contato.tags.join(', ') || '—'}</dd></div>
+              <div><dt className="text-xs text-fraco2">Interesse</dt><dd>{contato.interesse || '—'}</dd></div>
+              <div><dt className="text-xs text-fraco2">Origem</dt><dd>{contato.origem || '—'}</dd></div>
+              <div><dt className="text-xs text-fraco2">Cidade</dt><dd>{contato.cidade || '—'}</dd></div>
+              <div><dt className="text-xs text-fraco2">Etiquetas</dt><dd>{contato.tags.join(', ') || '—'}</dd></div>
             </dl>
             <div className="flex flex-col gap-2">
               <Botao onClick={() => nav(`/contatos/${contato.id}`)}>Abrir ficha completa</Botao>
@@ -241,7 +241,7 @@ export function Conversas() {
             </div>
           </div>
         ) : (
-          <p className="p-5 text-sm text-cinza">A ficha do contato aparece aqui.</p>
+          <p className="p-5 text-sm text-fraco">A ficha do contato aparece aqui.</p>
         )}
       </Cartao>
     </div>

@@ -61,13 +61,13 @@ export function Funil() {
         titulo="Funil"
         descricao={
           <>
-            {abertos.length} negócios em aberto somando <Dinheiro valor={abertos.reduce((s, n) => s + n.valor, 0)} centavos={false} className="text-papel" />. Arraste os cartões entre as etapas.
+            {abertos.length} negócios em aberto somando <Dinheiro valor={abertos.reduce((s, n) => s + n.valor, 0)} centavos={false} className="text-texto" />. Arraste os cartões entre as etapas.
           </>
         }
         acoes={
           <>
             {funis.length > 1 && <Pilulas rotulo="Funil" valor={funil.id} onChange={setFunilId} opcoes={funis.map((f) => ({ v: f.id, t: f.nome }))} />}
-            <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-grafite">
+            <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
               <option value="">Toda a equipe</option>
               {usuarios.map((u) => <option key={u.id} value={u.id}>{u.id === usuario?.id ? 'Só os meus' : u.nome}</option>)}
             </Selecao>
@@ -101,15 +101,15 @@ export function Funil() {
                   setArrastando(null)
                   if (n) mover(n, e.id)
                 }}
-                className={cx('w-[288px] shrink-0 rounded-cx border flex flex-col max-h-[calc(100dvh-240px)] transition-colors', sobre === e.id ? 'border-ambar bg-ambar-fundo/40' : 'border-linha bg-grafite')}
+                className={cx('w-[288px] shrink-0 rounded-cx border flex flex-col max-h-[calc(100dvh-240px)] transition-colors', sobre === e.id ? 'border-acento bg-acento-suave/40' : 'border-borda bg-superficie')}
               >
-                <header className="px-4 pt-4 pb-3 border-b border-linha">
+                <header className="px-4 pt-4 pb-3 border-b border-borda">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="text-sm font-semibold flex items-center gap-2">
-                      <span className={cx('size-2 rounded-full', e.tipo === 'ganho' ? 'bg-ambar' : e.tipo === 'perdido' ? 'bg-vermelho' : 'bg-papel/70')} />
+                      <span className={cx('size-2 rounded-full', e.tipo === 'ganho' ? 'bg-positivo' : e.tipo === 'perdido' ? 'bg-perigo' : 'bg-azul')} />
                       {e.nome}
                     </h2>
-                    <span className="text-xs text-cinza2 tnum">{cards.length}</span>
+                    <span className="text-xs text-fraco2 tnum">{cards.length}</span>
                   </div>
                   <p className="font-display text-xl mt-2 tnum tracking-[-0.02em]">{compact(total)}</p>
                 </header>
@@ -126,15 +126,15 @@ export function Funil() {
                       onClick={() => setAberto({ neg: n })}
                       onKeyDown={(ev) => ev.key === 'Enter' && setAberto({ neg: n })}
                       tabIndex={0}
-                      className={cx('rounded-[10px] bg-fuligem border border-linha p-3 cursor-pointer hover:border-cinza2 transition-[border,opacity,transform]', arrastando === n.id && 'opacity-40 scale-[0.98]')}
+                      className={cx('rounded-[10px] bg-elevado border border-borda p-3 cursor-pointer hover:border-fraco2 transition-[border,opacity,transform]', arrastando === n.id && 'opacity-40 scale-[0.98]')}
                     >
                       <p className="text-sm font-medium leading-snug line-clamp-2">{n.titulo}</p>
-                      <p className="text-xs text-cinza mt-1 truncate">{nomeC(n.contatoId)}</p>
+                      <p className="text-xs text-fraco mt-1 truncate">{nomeC(n.contatoId)}</p>
                       <div className="flex items-center justify-between mt-3">
                         <Dinheiro valor={n.valor} className="text-sm font-semibold" />
                         <span className="flex items-center gap-2">
                           {e.tipo === 'aberta' && n.previsao && (
-                            <span className={cx('flex items-center gap-1 text-[11px]', n.previsao < hoje() ? 'text-[#ff5c87]' : 'text-cinza2')}>
+                            <span className={cx('flex items-center gap-1 text-[11px]', n.previsao < hoje() ? 'text-perigo-texto' : 'text-fraco2')}>
                               <CalendarDays className="size-3" />
                               {data(n.previsao)}
                             </span>
@@ -142,10 +142,10 @@ export function Funil() {
                           {n.responsavelId && <span title={nomeU(n.responsavelId)}><Avatar nome={nomeU(n.responsavelId)} tamanho={22} /></span>}
                         </span>
                       </div>
-                      {e.tipo === 'perdido' && n.motivoPerda && <p className="text-[11px] text-[#ff5c87] mt-2">{n.motivoPerda}</p>}
+                      {e.tipo === 'perdido' && n.motivoPerda && <p className="text-[11px] text-perigo-texto mt-2">{n.motivoPerda}</p>}
                     </article>
                   ))}
-                  {!cards.length && <p className="text-xs text-cinza2 text-center py-6">Solte um cartão aqui</p>}
+                  {!cards.length && <p className="text-xs text-fraco2 text-center py-6">Solte um cartão aqui</p>}
                 </div>
               </section>
             )
@@ -222,7 +222,7 @@ function FormNegocio({ aberto, neg, funil, etapaInicial, motivos, origens, onFec
       }
     >
       <fieldset disabled={bloqueado} className="flex flex-col gap-4">
-        {bloqueado && <p className="text-sm text-ambar">Este negócio é de outro vendedor. Você pode ver, mas não editar.</p>}
+        {bloqueado && <p className="text-sm text-acento-texto">Este negócio é de outro vendedor. Você pode ver, mas não editar.</p>}
         <Campo rotulo="Nome do negócio" erro={erro.titulo}>{(id) => <Entrada id={id} placeholder="Ex.: Sofá Lume para Ana" value={f.titulo} onChange={(e) => set('titulo', e.target.value)} />}</Campo>
         <Campo rotulo="Contato">
           {(id) => (
@@ -271,7 +271,7 @@ function FormNegocio({ aberto, neg, funil, etapaInicial, motivos, origens, onFec
             )}
           </Campo>
         )}
-        {neg && <p className="text-xs text-cinza2">Criado em {data(neg.criadoEm)}. Última mudança em {data(neg.atualizadoEm)}.</p>}
+        {neg && <p className="text-xs text-fraco2">Criado em {data(neg.criadoEm)}. Última mudança em {data(neg.atualizadoEm)}.</p>}
       </fieldset>
     </Gaveta>
   )

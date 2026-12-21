@@ -51,28 +51,28 @@ export function Equipe() {
               <div className="flex items-center gap-3">
                 <Avatar nome={u.nome} tamanho={44} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold truncate">{u.nome}{u.id === usuario?.id && <span className="text-cinza2 font-normal"> (você)</span>}</p>
-                  <p className="text-xs text-cinza truncate">{u.email}</p>
+                  <p className="font-semibold truncate">{u.nome}{u.id === usuario?.id && <span className="text-fraco2 font-normal"> (você)</span>}</p>
+                  <p className="text-xs text-fraco truncate">{u.email}</p>
                 </div>
-                <Etiqueta tom={u.cargo === 'dono' ? 'claro' : u.cargo === 'gerente' ? 'ambar' : 'neutro'}>{u.ativo ? nomeCargo[u.cargo] : 'Desativado'}</Etiqueta>
+                <Etiqueta tom={u.cargo === 'dono' ? 'claro' : u.cargo === 'gerente' ? 'acento' : 'neutro'}>{u.ativo ? nomeCargo[u.cargo] : 'Desativado'}</Etiqueta>
               </div>
               <div>
-                <p className="text-xs text-cinza2">Vendido em {mes}</p>
+                <p className="text-xs text-fraco2">Vendido em {mes}</p>
                 <p className="font-display text-3xl tracking-[-0.03em] mt-1"><Dinheiro valor={total} /></p>
                 {meta != null && (
                   <>
-                    <div className="mt-2 h-1.5 rounded-full bg-fumo overflow-hidden">
-                      <div className="h-full bg-ambar rounded-full" style={{ width: `${Math.min(100, meta * 100)}%` }} />
+                    <div className="mt-2 h-1.5 rounded-full bg-suave overflow-hidden">
+                      <div className="h-full bg-grafico rounded-full" style={{ width: `${Math.min(100, meta * 100)}%` }} />
                     </div>
-                    <p className="text-xs text-cinza mt-1.5 tnum">{pct(meta, 0)} da meta de {compact(u.metaMensal)}</p>
+                    <p className="text-xs text-fraco mt-1.5 tnum">{pct(meta, 0)} da meta de {compact(u.metaMensal)}</p>
                   </>
                 )}
               </div>
-              <dl className="grid grid-cols-4 gap-2 text-sm pt-3 border-t border-linha">
-                <div><dt className="text-[11px] text-cinza2">Vendas</dt><dd className="tnum">{qtd}</dd></div>
-                <div><dt className="text-[11px] text-cinza2">Comissão</dt><dd className="tnum">{u.comissao ? compact((total * u.comissao) / 100) : '—'}</dd></div>
-                <div><dt className="text-[11px] text-cinza2">Contatos</dt><dd className="tnum">{nc}</dd></div>
-                <div><dt className="text-[11px] text-cinza2">Negócios</dt><dd className="tnum">{abertos}</dd></div>
+              <dl className="grid grid-cols-4 gap-2 text-sm pt-3 border-t border-borda">
+                <div><dt className="text-[11px] text-fraco2">Vendas</dt><dd className="tnum">{qtd}</dd></div>
+                <div><dt className="text-[11px] text-fraco2">Comissão</dt><dd className="tnum">{u.comissao ? compact((total * u.comissao) / 100) : '—'}</dd></div>
+                <div><dt className="text-[11px] text-fraco2">Contatos</dt><dd className="tnum">{nc}</dd></div>
+                <div><dt className="text-[11px] text-fraco2">Negócios</dt><dd className="tnum">{abertos}</dd></div>
               </dl>
               {(pode('editar', 'usuarios', u) || u.id === usuario?.id) && (
                 <Botao tamanho="sm" onClick={() => setForm({ u })}>{u.id === usuario?.id ? 'Editar meu perfil' : 'Editar'}</Botao>
@@ -172,10 +172,10 @@ function FormUsuario({ aberto, alvo, onFechar, onApagar }: { aberto: boolean; al
         </Campo>
         {gestor && !proprio && (
           <label className="flex items-center gap-3 text-sm">
-            <input type="checkbox" className="size-4 accent-[#fea502]" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} /> Acesso liberado
+            <input type="checkbox" className="size-4 accent-acento" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} /> Acesso liberado
           </label>
         )}
-        {erro.ativo && <p className="text-xs text-vermelho">{erro.ativo}</p>}
+        {erro.ativo && <p className="text-xs text-perigo-texto">{erro.ativo}</p>}
       </fieldset>
     </Gaveta>
   )

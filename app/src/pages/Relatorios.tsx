@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { useCores } from '../lib/tema'
 import { Download } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
@@ -17,6 +18,7 @@ export function Relatorios() {
   const negocios = useTabela('negocios')
   const funis = useTabela('funis')
   const [per, setPer] = useState<Per>('180')
+  const cor = useCores()
 
   const r = useMemo(() => {
     const limite = new Date(Date.now() - Number(per) * 86400000).toISOString().slice(0, 10)
@@ -83,7 +85,7 @@ export function Relatorios() {
     <div>
       <Cabecalho
         titulo="Relatórios"
-        descricao={<>Receita de <Dinheiro valor={r.receita} className="text-papel" /> em {r.qtd} vendas, com lucro bruto estimado de {dinheiro(r.lucro)} ({r.receita ? pct(r.lucro / r.receita, 0) : '0%'}).</>}
+        descricao={<>Receita de <Dinheiro valor={r.receita} className="text-texto" /> em {r.qtd} vendas, com lucro bruto estimado de {dinheiro(r.lucro)} ({r.receita ? pct(r.lucro / r.receita, 0) : '0%'}).</>}
         acoes={<Pilulas rotulo="Período" valor={per} onChange={setPer} opcoes={[{ v: '30', t: '30 dias' }, { v: '90', t: '90 dias' }, { v: '180', t: '6 meses' }]} />}
       />
 
@@ -92,11 +94,11 @@ export function Relatorios() {
         <div className="h-72 px-3 pb-4">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={r.porMes} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="#2e2c29" />
-              <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fill: '#a39d93', fontSize: 12 }} />
-              <YAxis tickLine={false} axisLine={false} tick={{ fill: '#736e67', fontSize: 11 }} tickFormatter={(v) => compact(v)} width={48} />
-              <Tooltip cursor={{ fill: 'rgba(241,236,226,.04)' }} content={({ active, payload, label }) => (active && payload?.length ? <div className="rounded-lg bg-fuligem border border-linha px-3 py-2 text-xs"><p className="text-cinza">{label}</p><p className="font-semibold tnum">{dinheiro(Number(payload[0].value))}</p></div> : null)} />
-              <Bar dataKey="valor" fill="#fea502" radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false} />
+              <CartesianGrid vertical={false} stroke={cor.grade} />
+              <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fill: cor.fraco, fontSize: 12 }} />
+              <YAxis tickLine={false} axisLine={false} tick={{ fill: cor.fraco2, fontSize: 11 }} tickFormatter={(v) => compact(v)} width={48} />
+              <Tooltip cursor={{ fill: cor.grade }} content={({ active, payload, label }) => (active && payload?.length ? <div className="rounded-lg bg-elevado border border-borda px-3 py-2 text-xs"><p className="text-fraco">{label}</p><p className="font-semibold tnum">{dinheiro(Number(payload[0].value))}</p></div> : null)} />
+              <Bar dataKey="valor" fill={cor.grafico} radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -135,14 +137,14 @@ function TabelaSimples({ cab, linhas }: { cab: string[]; linhas: (string | numbe
     <div className="overflow-x-auto pb-2">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-[13px] text-cinza2 border-b border-linha">
+          <tr className="text-[13px] text-fraco2 border-b border-borda">
             {cab.map((c, i) => <th key={c} className={`font-normal h-9 px-5 ${i ? 'text-right' : 'text-left'}`}>{c}</th>)}
           </tr>
         </thead>
         <tbody>
           {linhas.map((l, k) => (
-            <tr key={k} className="border-b border-linha/50 last:border-0">
-              {l.map((c, i) => <td key={i} className={`px-5 h-11 ${i ? 'text-right tnum text-cinza' : 'truncate max-w-[240px]'}`}>{c}</td>)}
+            <tr key={k} className="border-b border-borda/50 last:border-0">
+              {l.map((c, i) => <td key={i} className={`px-5 h-11 ${i ? 'text-right tnum text-fraco' : 'truncate max-w-[240px]'}`}>{c}</td>)}
             </tr>
           ))}
         </tbody>
@@ -157,8 +159,8 @@ function Barras({ dados, formato, vermelho }: { dados: [string, number][]; forma
     <div className="px-5 pb-5 flex flex-col gap-2">
       {dados.map(([t, v]) => (
         <div key={t} className="grid grid-cols-[120px_1fr_64px] items-center gap-3 text-sm">
-          <span className="text-cinza truncate">{t}</span>
-          <div className="h-5 rounded bg-fuligem overflow-hidden"><div className={vermelho ? 'h-full bg-vermelho/85' : 'h-full bg-ambar'} style={{ width: `${(v / max) * 100}%` }} /></div>
+          <span className="text-fraco truncate">{t}</span>
+          <div className="h-5 rounded bg-elevado overflow-hidden"><div className={vermelho ? 'h-full bg-perigo/85' : 'h-full bg-grafico'} style={{ width: `${(v / max) * 100}%` }} /></div>
           <span className="text-right tnum">{formato(v)}</span>
         </div>
       ))}

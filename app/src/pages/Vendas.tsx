@@ -8,9 +8,9 @@ import { Avatar, Botao, BotaoIcone, Busca, Cabecalho, Campo, Cartao, Dinheiro, E
 import { baixarCSV, data, dinheiro, hoje, totalVenda } from '../lib/format'
 
 export const statusVenda: Record<StatusVenda, { t: string; tom: Tom }> = {
-  paga: { t: 'Paga', tom: 'ambar' },
-  pendente: { t: 'Pendente', tom: 'neutro' },
-  cancelada: { t: 'Cancelada', tom: 'vermelho' },
+  paga: { t: 'Paga', tom: 'positivo' },
+  pendente: { t: 'Pendente', tom: 'aviso' },
+  cancelada: { t: 'Cancelada', tom: 'perigo' },
 }
 
 const CANAIS = ['WhatsApp', 'Loja', 'Instagram', 'Telefone', 'Site']
@@ -91,7 +91,7 @@ export function Vendas() {
         titulo="Vendas"
         descricao={
           <>
-            {validas.length} vendas somando <Dinheiro valor={total} className="text-papel" />
+            {validas.length} vendas somando <Dinheiro valor={total} className="text-texto" />
             {pendente > 0 && <> · {dinheiro(pendente)} ainda a receber</>}
           </>
         }
@@ -105,13 +105,13 @@ export function Vendas() {
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <Busca valor={q} onChange={setQ} placeholder="Número ou cliente" className="w-full sm:w-64" />
         <Pilulas rotulo="Situação" valor={st} onChange={setSt} opcoes={[{ v: 'todas', t: 'Todas' }, { v: 'paga', t: 'Pagas' }, { v: 'pendente', t: 'Pendentes' }, { v: 'cancelada', t: 'Canceladas' }]} />
-        <Selecao aria-label="Período" value={dias} onChange={(e) => setDias(e.target.value)} className="w-auto rounded-full bg-grafite">
+        <Selecao aria-label="Período" value={dias} onChange={(e) => setDias(e.target.value)} className="w-auto rounded-full bg-superficie">
           <option value="7">Últimos 7 dias</option>
           <option value="30">Últimos 30 dias</option>
           <option value="90">Últimos 90 dias</option>
           <option value="tudo">Tudo</option>
         </Selecao>
-        <Selecao aria-label="Vendedor" value={vend} onChange={(e) => setVend(e.target.value)} className="w-auto rounded-full bg-grafite">
+        <Selecao aria-label="Vendedor" value={vend} onChange={(e) => setVend(e.target.value)} className="w-auto rounded-full bg-superficie">
           <option value="">Todos os vendedores</option>
           {usuarios.map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
         </Selecao>
@@ -123,11 +123,11 @@ export function Vendas() {
           vazio={<Vazio titulo="Nenhuma venda" texto="Nada com esses filtros. Mude o período ou registre uma venda nova." />}
           colunas={[
             { t: 'Venda', ordenar: (v) => v.numero, r: (v) => <span className="tnum font-medium">#{v.numero}</span> },
-            { t: 'Data', ordenar: (v) => v.data, r: (v) => <span className="text-cinza whitespace-nowrap">{data(v.data)}</span> },
+            { t: 'Data', ordenar: (v) => v.data, r: (v) => <span className="text-fraco whitespace-nowrap">{data(v.data)}</span> },
             { t: 'Cliente', ordenar: (v) => nomeC(v.contatoId), r: (v) => <span className="flex items-center gap-2.5 min-w-[160px]"><Avatar nome={nomeC(v.contatoId)} tamanho={28} /><span className="truncate">{nomeC(v.contatoId)}</span></span> },
-            { t: 'Vendedor', ordenar: (v) => nomeU(v.vendedorId), r: (v) => <span className="text-cinza whitespace-nowrap">{nomeU(v.vendedorId)}</span>, cls: 'hidden md:table-cell' },
-            { t: 'Canal', r: (v) => <span className="text-cinza">{v.canal}</span>, cls: 'hidden lg:table-cell' },
-            { t: 'Pagamento', r: (v) => <span className="text-cinza whitespace-nowrap">{v.pagamento}</span>, cls: 'hidden xl:table-cell' },
+            { t: 'Vendedor', ordenar: (v) => nomeU(v.vendedorId), r: (v) => <span className="text-fraco whitespace-nowrap">{nomeU(v.vendedorId)}</span>, cls: 'hidden md:table-cell' },
+            { t: 'Canal', r: (v) => <span className="text-fraco">{v.canal}</span>, cls: 'hidden lg:table-cell' },
+            { t: 'Pagamento', r: (v) => <span className="text-fraco whitespace-nowrap">{v.pagamento}</span>, cls: 'hidden xl:table-cell' },
             { t: 'Situação', ordenar: (v) => v.status, r: (v) => <Etiqueta tom={statusVenda[v.status].tom}>{statusVenda[v.status].t}</Etiqueta> },
             { t: 'Total', ordenar: (v) => totalVenda(v), r: (v) => <Dinheiro valor={totalVenda(v)} className="font-medium" />, cls: 'text-right' },
           ]}
@@ -200,7 +200,7 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
       }
     >
       <fieldset disabled={bloqueado} className="flex flex-col gap-5">
-        {bloqueado && <p className="text-sm text-ambar">Esta venda é de outro vendedor. Você pode ver, mas não editar.</p>}
+        {bloqueado && <p className="text-sm text-acento-texto">Esta venda é de outro vendedor. Você pode ver, mas não editar.</p>}
         <div className="grid grid-cols-2 gap-4">
           <Campo rotulo="Cliente">
             {(id) => (
@@ -221,7 +221,7 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] text-cinza">Itens</span>
+            <span className="text-[13px] text-fraco">Itens</span>
             <Botao tamanho="sm" variante="fantasma" icone={<Plus className="size-3.5" />} onClick={() => set('itens', [...f.itens, { produtoId: '', quantidade: 1, preco: 0 }])}>
               Adicionar item
             </Botao>
@@ -253,13 +253,13 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
                     <X className="size-4" />
                   </BotaoIcone>
                   {p && p.tipo === 'produto' && it.quantidade > p.estoque + (venda?.itens.find((x) => x.produtoId === p.id)?.quantidade ?? 0) && (
-                    <p className="col-span-4 text-xs text-ambar -mt-1">Só há {p.estoque} em estoque. A venda fica com estoque negativo.</p>
+                    <p className="col-span-4 text-xs text-acento-texto -mt-1">Só há {p.estoque} em estoque. A venda fica com estoque negativo.</p>
                   )}
                 </div>
               )
             })}
             {!f.itens.length && (
-              <button type="button" onClick={() => set('itens', [{ produtoId: '', quantidade: 1, preco: 0 }])} className="rounded-[10px] border border-dashed border-linha h-14 text-sm text-cinza hover:text-papel hover:border-cinza2">
+              <button type="button" onClick={() => set('itens', [{ produtoId: '', quantidade: 1, preco: 0 }])} className="rounded-[10px] border border-dashed border-borda h-14 text-sm text-fraco hover:text-texto hover:border-fraco2">
                 Adicione o primeiro produto
               </button>
             )}
@@ -294,8 +294,8 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
           </Campo>
         </div>
 
-        <div className="rounded-cx bg-carvao border border-linha p-4 flex items-end justify-between">
-          <div className="text-sm text-cinza">
+        <div className="rounded-cx bg-fundo border border-borda p-4 flex items-end justify-between">
+          <div className="text-sm text-fraco">
             <p>Subtotal {dinheiro(subtotal)}</p>
             {f.desconto > 0 && <p>Desconto {dinheiro(f.desconto)}</p>}
           </div>
@@ -303,7 +303,7 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
             <Dinheiro valor={Math.max(0, subtotal - f.desconto)} />
           </p>
         </div>
-        {erro && <p className="text-sm text-[#ff5c87]">{erro}</p>}
+        {erro && <p className="text-sm text-perigo-texto">{erro}</p>}
       </fieldset>
     </Gaveta>
   )

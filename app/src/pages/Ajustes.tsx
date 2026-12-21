@@ -49,19 +49,19 @@ function Empresa() {
           <Campo rotulo="WhatsApp da empresa" dica="É o número que o chatbot vai atender.">{(id) => <Entrada id={id} value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} />}</Campo>
         </fieldset>
         <div className="flex justify-end mt-6">
-          {bloqueado ? <p className="text-sm text-cinza">Só o dono altera os dados da empresa.</p> : <Botao variante="primario" onClick={() => f.nome.trim() && tentar(() => db.editar('empresas', sessao!, empresa.id, f), 'Empresa salva')}>Salvar empresa</Botao>}
+          {bloqueado ? <p className="text-sm text-fraco">Só o dono altera os dados da empresa.</p> : <Botao variante="primario" onClick={() => f.nome.trim() && tentar(() => db.editar('empresas', sessao!, empresa.id, f), 'Empresa salva')}>Salvar empresa</Botao>}
         </div>
       </Cartao>
       <div className="flex flex-col gap-4">
         <Cartao className="p-5">
-          <p className="text-sm text-cinza">Plano</p>
+          <p className="text-sm text-fraco">Plano</p>
           <p className="font-display text-3xl mt-1">{empresa.plano}</p>
-          <p className="text-xs text-cinza2 mt-2">Para mudar de plano, fale com a T2C.</p>
+          <p className="text-xs text-fraco2 mt-2">Para mudar de plano, fale com a T2C.</p>
         </Cartao>
         {cargo === 'dono' && (
           <Cartao className="p-5">
             <p className="text-sm font-semibold">Dados de demonstração</p>
-            <p className="text-xs text-cinza mt-1 mb-4">Volta todas as contas de exemplo deste navegador ao estado original. O que você criou ou editou some.</p>
+            <p className="text-xs text-fraco mt-1 mb-4">Volta todas as contas de exemplo deste navegador ao estado original. O que você criou ou editou some.</p>
             <Botao
               variante="secundario"
               onClick={async () => {
@@ -135,7 +135,7 @@ function Funis() {
     <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
       <Cartao className="p-2 self-start">
         {funis.map((f) => (
-          <button key={f.id} onClick={() => setSel(f.id)} className={`w-full text-left rounded-[10px] px-3 h-10 text-sm ${f.id === funil?.id ? 'bg-fumo font-medium' : 'text-cinza hover:text-papel'}`}>
+          <button key={f.id} onClick={() => setSel(f.id)} className={`w-full text-left rounded-[10px] px-3 h-10 text-sm ${f.id === funil?.id ? 'bg-suave font-medium' : 'text-fraco hover:text-texto'}`}>
             {f.nome}
           </button>
         ))}
@@ -161,11 +161,11 @@ function Funis() {
           <fieldset disabled={!podeEditar} className="flex flex-col gap-5">
             <Campo rotulo="Nome do funil">{(id) => <Entrada id={id} value={rascunho.nome} onChange={(e) => setRascunho({ ...rascunho, nome: e.target.value })} />}</Campo>
             <div>
-              <p className="text-[13px] text-cinza mb-2">Etapas, na ordem em que aparecem no funil</p>
+              <p className="text-[13px] text-fraco mb-2">Etapas, na ordem em que aparecem no funil</p>
               <ol className="flex flex-col gap-2">
                 {rascunho.etapas.map((e, i) => (
                   <li key={e.id} className="grid grid-cols-[24px_1fr_140px_auto] gap-2 items-center">
-                    <span className="text-xs text-cinza2 tnum text-center">{i + 1}</span>
+                    <span className="text-xs text-fraco2 tnum text-center">{i + 1}</span>
                     <Entrada aria-label={`Nome da etapa ${i + 1}`} value={e.nome} onChange={(ev) => setEtapa(i, { nome: ev.target.value })} />
                     <Selecao aria-label="Tipo" value={e.tipo} onChange={(ev) => setEtapa(i, { tipo: ev.target.value as TipoEtapa })}>
                       <option value="aberta">Em andamento</option>
@@ -186,7 +186,7 @@ function Funis() {
             </div>
           </fieldset>
           {podeEditar && (
-            <div className="flex justify-between mt-6 pt-5 border-t border-linha">
+            <div className="flex justify-between mt-6 pt-5 border-t border-borda">
               {pode('apagar', 'funis') && funis.length > 1 ? (
                 <Botao
                   variante="fantasma"
@@ -232,13 +232,13 @@ function Listas() {
         <Cartao key={k}>
           <TituloCartao>{t}</TituloCartao>
           <div className="px-5 pb-5">
-            <p className="text-xs text-cinza2 -mt-2 mb-3">{d}</p>
+            <p className="text-xs text-fraco2 -mt-2 mb-3">{d}</p>
             <div className="flex flex-wrap gap-1.5">
               {cfg[k].map((v) => (
-                <span key={v} className="inline-flex items-center gap-1 h-7 rounded-full bg-fumo pl-3 pr-1 text-xs">
+                <span key={v} className="inline-flex items-center gap-1 h-7 rounded-full bg-suave pl-3 pr-1 text-xs">
                   {v}
                   {podeEditar && (
-                    <button aria-label={`Tirar ${v}`} className="size-5 grid place-items-center rounded-full hover:bg-linha" onClick={() => salvar(k, cfg[k].filter((x) => x !== v))}>
+                    <button aria-label={`Tirar ${v}`} className="size-5 grid place-items-center rounded-full hover:bg-borda" onClick={() => salvar(k, cfg[k].filter((x) => x !== v))}>
                       <X className="size-3" />
                     </button>
                   )}
@@ -278,7 +278,7 @@ function Integracoes() {
         <Cartao key={i.t} className="p-5 flex flex-col gap-3">
           <Etiqueta tom="neutro" ponto>Ainda não conectado</Etiqueta>
           <p className="font-semibold">{i.t}</p>
-          <p className="text-sm text-cinza">{i.d}</p>
+          <p className="text-sm text-fraco">{i.d}</p>
         </Cartao>
       ))}
     </div>
@@ -295,13 +295,13 @@ function Historico() {
         dados={log}
         porPagina={30}
         colunas={[
-          { t: 'Quando', r: (a) => <span className="tnum text-cinza whitespace-nowrap">{dataHora(a.criadoEm)}</span> },
+          { t: 'Quando', r: (a) => <span className="tnum text-fraco whitespace-nowrap">{dataHora(a.criadoEm)}</span> },
           { t: 'Quem', r: (a) => usuarios.find((u) => u.id === a.usuarioId)?.nome ?? (a.usuarioId === 'u-t2c' ? 'Equipe T2C' : '—') },
-          { t: 'Ação', r: (a) => <Etiqueta tom={a.acao === 'apagou' ? 'vermelho' : a.acao === 'criou' ? 'ambar' : 'neutro'}>{a.acao}</Etiqueta> },
-          { t: 'Onde', r: (a) => <span className="text-cinza">{nomes[a.entidade] ?? a.entidade}</span> },
+          { t: 'Ação', r: (a) => <Etiqueta tom={a.acao === 'apagou' ? 'perigo' : a.acao === 'criou' ? 'acento' : 'neutro'}>{a.acao}</Etiqueta> },
+          { t: 'Onde', r: (a) => <span className="text-fraco">{nomes[a.entidade] ?? a.entidade}</span> },
           { t: 'Detalhe', r: (a) => <span className="truncate block max-w-[320px]">{a.resumo}</span> },
         ]}
-        vazio={<p className="p-6 text-sm text-cinza">Nenhuma ação registrada ainda. Tudo que alguém criar, editar, apagar ou exportar aparece aqui.</p>}
+        vazio={<p className="p-6 text-sm text-fraco">Nenhuma ação registrada ainda. Tudo que alguém criar, editar, apagar ou exportar aparece aqui.</p>}
       />
     </Cartao>
   )

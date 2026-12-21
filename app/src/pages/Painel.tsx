@@ -15,10 +15,10 @@ function variacao(atual: number, antes: number) {
 }
 
 function Delta({ v, inverter }: { v: number | null; inverter?: boolean }) {
-  if (v == null || !isFinite(v)) return <span className="text-xs text-cinza2">sem comparação</span>
+  if (v == null || !isFinite(v)) return <span className="text-xs text-fraco2">sem comparação</span>
   const bom = inverter ? v < 0 : v >= 0
   return (
-    <span className={cx('inline-flex items-center gap-0.5 text-xs font-medium tnum', bom ? 'text-ambar' : 'text-[#ff5c87]')}>
+    <span className={cx('inline-flex items-center gap-0.5 text-xs font-medium tnum', bom ? 'text-positivo-texto' : 'text-perigo-texto')}>
       {v >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
       {pct(Math.abs(v))}
     </span>
@@ -150,7 +150,7 @@ export function Painel() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Destaque: faturamento */}
-        <section className="md:col-span-2 xl:row-span-2 rounded-cx bg-ambar text-carvao p-6 flex flex-col min-h-[340px]">
+        <section className="md:col-span-2 xl:row-span-2 rounded-cx bg-destaque text-white p-6 flex flex-col min-h-[340px]">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-sm font-semibold">Faturamento</h2>
@@ -163,7 +163,7 @@ export function Painel() {
                   if (v == null) return 'Sem período anterior para comparar'
                   return (
                     <>
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-carvao text-ambar px-2 h-6 tnum">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 text-white px-2 h-6 tnum">
                         {v >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
                         {pct(Math.abs(v))}
                       </span>
@@ -177,13 +177,13 @@ export function Painel() {
           <div className="flex-1 min-h-[180px] mt-6 -mx-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={d.serie} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                <XAxis dataKey="rotulo" tickLine={false} axisLine={false} tick={{ fill: '#0d0d0d', fontSize: 11, opacity: 0.6 }} interval="preserveStartEnd" minTickGap={24} />
+                <XAxis dataKey="rotulo" tickLine={false} axisLine={false} tick={{ fill: '#ffffff', fontSize: 11, opacity: 0.6 }} interval="preserveStartEnd" minTickGap={24} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(13,13,13,.08)' }}
+                  cursor={{ fill: 'rgba(255,255,255,.08)' }}
                   content={({ active, payload, label }) =>
                     active && payload?.length ? (
-                      <div className="rounded-lg bg-carvao text-papel px-3 py-2 text-xs">
-                        <p className="text-cinza">{label}</p>
+                      <div className="rounded-lg bg-white text-[#0e1a22] px-3 py-2 text-xs">
+                        <p className="opacity-60">{label}</p>
                         <p className="font-semibold tnum">{dinheiro(Number(payload[0].value))}</p>
                       </div>
                     ) : null
@@ -191,7 +191,7 @@ export function Painel() {
                 />
                 <Bar dataKey="valor" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
                   {d.serie.map((_, i) => (
-                    <Cell key={i} fill="#0d0d0d" fillOpacity={i === d.serie.length - 1 ? 1 : 0.88} />
+                    <Cell key={i} fill={i === d.serie.length - 1 ? '#5fd3a2' : '#ffffff'} fillOpacity={i === d.serie.length - 1 ? 1 : 0.82} />
                   ))}
                 </Bar>
               </BarChart>
@@ -207,19 +207,19 @@ export function Painel() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
         <Cartao className="xl:col-span-2">
-          <TituloCartao acao={<Link to="/funil" className="text-[13px] text-cinza hover:text-papel">Abrir funil</Link>}>{funil ? `Funil: ${funil.nome}` : 'Funil'}</TituloCartao>
+          <TituloCartao acao={<Link to="/funil" className="text-[13px] text-fraco hover:text-texto">Abrir funil</Link>}>{funil ? `Funil: ${funil.nome}` : 'Funil'}</TituloCartao>
           <div className="px-5 pb-5 flex flex-col gap-2.5">
             {porEtapa.map(({ e, qtd, valor }) => (
               <div key={e.id} className="grid grid-cols-[140px_1fr_110px] items-center gap-4 text-sm">
-                <span className="text-cinza truncate">{e.nome}</span>
-                <div className="h-7 rounded-md bg-fuligem overflow-hidden">
+                <span className="text-fraco truncate">{e.nome}</span>
+                <div className="h-7 rounded-md bg-elevado overflow-hidden">
                   <div
-                    className={cx('h-full rounded-md transition-[width] duration-500', e.tipo === 'perdido' ? 'bg-vermelho/80' : e.tipo === 'ganho' ? 'bg-ambar' : 'bg-papel/85')}
+                    className={cx('h-full rounded-md transition-[width] duration-500', e.tipo === 'perdido' ? 'bg-perigo/80' : e.tipo === 'ganho' ? 'bg-grafico' : 'bg-azul')}
                     style={{ width: `${Math.max(2, (valor / maxEtapa) * 100)}%` }}
                   />
                 </div>
                 <span className="text-right tnum">
-                  <span className="font-medium">{compact(valor)}</span> <span className="text-cinza2 text-xs">· {qtd}</span>
+                  <span className="font-medium">{compact(valor)}</span> <span className="text-fraco2 text-xs">· {qtd}</span>
                 </span>
               </div>
             ))}
@@ -227,17 +227,17 @@ export function Painel() {
         </Cartao>
 
         <Cartao>
-          <TituloCartao acao={<Link to="/equipe" className="text-[13px] text-cinza hover:text-papel">Equipe</Link>}>Ranking de vendas</TituloCartao>
+          <TituloCartao acao={<Link to="/equipe" className="text-[13px] text-fraco hover:text-texto">Equipe</Link>}>Ranking de vendas</TituloCartao>
           <ol className="px-5 pb-4 flex flex-col">
             {d.ranking.slice(0, 5).map(({ u, valor, meta }, i) => (
-              <li key={u.id} className={cx('flex items-center gap-3 py-2.5', i > 0 && 'border-t border-linha/60')}>
-                <span className="w-4 text-xs text-cinza2 tnum">{i + 1}</span>
+              <li key={u.id} className={cx('flex items-center gap-3 py-2.5', i > 0 && 'border-t border-borda/60')}>
+                <span className="w-4 text-xs text-fraco2 tnum">{i + 1}</span>
                 <Avatar nome={u.nome} />
                 <div className="flex-1 min-w-0">
-                  <p className={cx('text-sm truncate', u.id === usuario?.id && 'text-ambar font-medium')}>{u.nome}</p>
+                  <p className={cx('text-sm truncate', u.id === usuario?.id && 'text-acento-texto font-medium')}>{u.nome}</p>
                   {meta > 0 && (
-                    <div className="mt-1 h-1 rounded-full bg-fumo overflow-hidden" title={`${pct(valor / meta, 0)} da meta do período`}>
-                      <div className="h-full bg-ambar" style={{ width: `${Math.min(100, (valor / meta) * 100)}%` }} />
+                    <div className="mt-1 h-1 rounded-full bg-suave overflow-hidden" title={`${pct(valor / meta, 0)} da meta do período`}>
+                      <div className="h-full bg-grafico" style={{ width: `${Math.min(100, (valor / meta) * 100)}%` }} />
                     </div>
                   )}
                 </div>
@@ -253,54 +253,54 @@ export function Painel() {
           <TituloCartao>Mais vendidos</TituloCartao>
           <ul className="px-5 pb-4">
             {d.top.map((x, i) => (
-              <li key={x.p!.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-linha/60')}>
+              <li key={x.p!.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
                 <span className="truncate">{x.p!.nome}</span>
-                <span className="tnum text-cinza shrink-0">{compact(x.valor)}</span>
+                <span className="tnum text-fraco shrink-0">{compact(x.valor)}</span>
               </li>
             ))}
-            {!d.top.length && <li className="text-sm text-cinza py-2">Nenhuma venda no período.</li>}
+            {!d.top.length && <li className="text-sm text-fraco py-2">Nenhuma venda no período.</li>}
           </ul>
         </Cartao>
 
         <Cartao>
-          <TituloCartao acao={<Link to="/produtos" className="text-[13px] text-cinza hover:text-papel">Estoque</Link>}>Repor estoque</TituloCartao>
+          <TituloCartao acao={<Link to="/produtos" className="text-[13px] text-fraco hover:text-texto">Estoque</Link>}>Repor estoque</TituloCartao>
           <ul className="px-5 pb-4">
             {semEstoque.slice(0, 5).map((p, i) => (
-              <li key={p.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-linha/60')}>
+              <li key={p.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
                 <span className="truncate">{p.nome}</span>
-                {p.estoque === 0 ? <Etiqueta tom="vermelho">Sem estoque</Etiqueta> : <Etiqueta tom="ambar">{p.estoque} un.</Etiqueta>}
+                {p.estoque === 0 ? <Etiqueta tom="perigo">Sem estoque</Etiqueta> : <Etiqueta tom="aviso">{p.estoque} un.</Etiqueta>}
               </li>
             ))}
-            {!semEstoque.length && <li className="text-sm text-cinza py-2">Estoque em dia.</li>}
+            {!semEstoque.length && <li className="text-sm text-fraco py-2">Estoque em dia.</li>}
           </ul>
         </Cartao>
 
         <Cartao>
-          <TituloCartao acao={<Link to="/conversas" className="text-[13px] text-cinza hover:text-papel">Conversas</Link>}>Esperando atendente</TituloCartao>
+          <TituloCartao acao={<Link to="/conversas" className="text-[13px] text-fraco hover:text-texto">Conversas</Link>}>Esperando atendente</TituloCartao>
           <ul className="px-5 pb-4">
             {aguardando.slice(0, 5).map((c, i) => (
-              <li key={c.id} className={cx('py-2', i > 0 && 'border-t border-linha/60')}>
+              <li key={c.id} className={cx('py-2', i > 0 && 'border-t border-borda/60')}>
                 <Link to={`/conversas/${c.id}`} className="flex items-center gap-3 text-sm group">
                   <Avatar nome={nomeContato(c.contatoId)} tamanho={28} />
-                  <span className="flex-1 truncate group-hover:text-ambar">{nomeContato(c.contatoId)}</span>
-                  <span className="text-xs text-cinza2 shrink-0">{relativo(c.atualizadaEm)}</span>
+                  <span className="flex-1 truncate group-hover:text-acento-texto">{nomeContato(c.contatoId)}</span>
+                  <span className="text-xs text-fraco2 shrink-0">{relativo(c.atualizadaEm)}</span>
                 </Link>
               </li>
             ))}
-            {!aguardando.length && <li className="text-sm text-cinza py-2">Ninguém esperando agora.</li>}
+            {!aguardando.length && <li className="text-sm text-fraco py-2">Ninguém esperando agora.</li>}
           </ul>
         </Cartao>
 
         <Cartao>
-          <TituloCartao acao={<Link to="/tarefas" className="text-[13px] text-cinza hover:text-papel">Tarefas</Link>}>Para hoje</TituloCartao>
+          <TituloCartao acao={<Link to="/tarefas" className="text-[13px] text-fraco hover:text-texto">Tarefas</Link>}>Para hoje</TituloCartao>
           <ul className="px-5 pb-4">
             {minhasTarefas.slice(0, 5).map((t, i) => (
-              <li key={t.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-linha/60')}>
+              <li key={t.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
                 <span className="truncate">{t.titulo}</span>
-                {t.vence < hoje() ? <Etiqueta tom="vermelho">Atrasada</Etiqueta> : <Etiqueta tom="ambar">Hoje</Etiqueta>}
+                {t.vence < hoje() ? <Etiqueta tom="perigo">Atrasada</Etiqueta> : <Etiqueta tom="aviso">Hoje</Etiqueta>}
               </li>
             ))}
-            {!minhasTarefas.length && <li className="text-sm text-cinza py-2">Nada pendente para hoje.</li>}
+            {!minhasTarefas.length && <li className="text-sm text-fraco py-2">Nada pendente para hoje.</li>}
           </ul>
         </Cartao>
       </div>
@@ -311,13 +311,13 @@ export function Painel() {
           {d.origens.map(([o, q]) => (
             <div key={o}>
               <p className="font-display text-3xl tnum">{q}</p>
-              <p className="text-[13px] text-cinza mt-1">{o}</p>
-              <div className="mt-2 h-1 rounded-full bg-fumo">
-                <div className="h-full rounded-full bg-ambar" style={{ width: `${(q / maxOrigem) * 100}%` }} />
+              <p className="text-[13px] text-fraco mt-1">{o}</p>
+              <div className="mt-2 h-1 rounded-full bg-suave">
+                <div className="h-full rounded-full bg-grafico" style={{ width: `${(q / maxOrigem) * 100}%` }} />
               </div>
             </div>
           ))}
-          {!d.origens.length && <p className="text-sm text-cinza">Nenhum contato novo no período.</p>}
+          {!d.origens.length && <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}
         </div>
       </Cartao>
     </div>
@@ -327,10 +327,10 @@ export function Painel() {
 function Kpi({ titulo, valor, delta, rodape }: { titulo: string; valor: React.ReactNode; delta?: number | null; rodape?: string }) {
   return (
     <Cartao className="p-5 flex flex-col justify-between min-h-[160px]">
-      <h2 className="text-sm text-cinza">{titulo}</h2>
+      <h2 className="text-sm text-fraco">{titulo}</h2>
       <div>
         <p className="font-display text-[clamp(28px,2.6vw,38px)] leading-none tracking-[-0.03em]">{valor}</p>
-        <div className="mt-2">{rodape ? <span className="text-xs text-cinza2">{rodape}</span> : <Delta v={delta ?? null} />}</div>
+        <div className="mt-2">{rodape ? <span className="text-xs text-fraco2">{rodape}</span> : <Delta v={delta ?? null} />}</div>
       </div>
     </Cartao>
   )

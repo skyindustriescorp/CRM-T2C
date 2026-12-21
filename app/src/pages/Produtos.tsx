@@ -8,9 +8,9 @@ import { dataHora, dinheiro, pct } from '../lib/format'
 
 function situacaoEstoque(p: Produto) {
   if (p.tipo === 'servico') return <Etiqueta>Serviço</Etiqueta>
-  if (p.estoque <= 0) return <Etiqueta tom="vermelho">Sem estoque</Etiqueta>
-  if (p.estoque <= p.estoqueMinimo) return <Etiqueta tom="ambar">Baixo</Etiqueta>
-  return <Etiqueta tom="claro">Em estoque</Etiqueta>
+  if (p.estoque <= 0) return <Etiqueta tom="perigo">Sem estoque</Etiqueta>
+  if (p.estoque <= p.estoqueMinimo) return <Etiqueta tom="aviso">Baixo</Etiqueta>
+  return <Etiqueta tom="positivo">Em estoque</Etiqueta>
 }
 
 export function Produtos() {
@@ -50,7 +50,7 @@ export function Produtos() {
         titulo="Produtos e estoque"
         descricao={
           <>
-            {produtos.filter((p) => p.ativo).length} itens ativos. Estoque parado vale <Dinheiro valor={valorEstoque} centavos={false} className="text-papel" /> a preço de custo.
+            {produtos.filter((p) => p.ativo).length} itens ativos. Estoque parado vale <Dinheiro valor={valorEstoque} centavos={false} className="text-texto" /> a preço de custo.
           </>
         }
         acoes={pode('criar', 'produtos') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm({ p: null })}>Novo produto</Botao>}
@@ -60,7 +60,7 @@ export function Produtos() {
         {aba === 'catalogo' && (
           <>
             <Busca valor={q} onChange={setQ} placeholder="Nome ou código" className="w-full sm:w-56" />
-            <Selecao aria-label="Categoria" value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto rounded-full bg-grafite">
+            <Selecao aria-label="Categoria" value={cat} onChange={(e) => setCat(e.target.value)} className="w-auto rounded-full bg-superficie">
               <option value="">Todas as categorias</option>
               {cfg?.categorias.map((c) => <option key={c}>{c}</option>)}
             </Selecao>
@@ -76,10 +76,10 @@ export function Produtos() {
             onLinha={(p) => setForm({ p })}
             vazio={<Vazio titulo="Nada encontrado" texto="Nenhum produto com esses filtros." />}
             colunas={[
-              { t: 'Produto', ordenar: (p) => p.nome, r: (p) => <span className="block min-w-[200px]"><span className="block font-medium">{p.nome}</span><span className="block text-xs text-cinza2">{p.sku} · {p.categoria}</span></span> },
+              { t: 'Produto', ordenar: (p) => p.nome, r: (p) => <span className="block min-w-[200px]"><span className="block font-medium">{p.nome}</span><span className="block text-xs text-fraco2">{p.sku} · {p.categoria}</span></span> },
               { t: 'Preço', ordenar: (p) => p.preco, r: (p) => <Dinheiro valor={p.preco} />, cls: 'text-right' },
-              { t: 'Custo', ordenar: (p) => p.custo, r: (p) => <span className="text-cinza"><Dinheiro valor={p.custo} /></span>, cls: 'text-right hidden md:table-cell' },
-              { t: 'Margem', ordenar: (p) => (p.preco ? (p.preco - p.custo) / p.preco : 0), r: (p) => <span className="tnum text-cinza">{p.preco ? pct((p.preco - p.custo) / p.preco, 0) : '—'}</span>, cls: 'text-right hidden lg:table-cell' },
+              { t: 'Custo', ordenar: (p) => p.custo, r: (p) => <span className="text-fraco"><Dinheiro valor={p.custo} /></span>, cls: 'text-right hidden md:table-cell' },
+              { t: 'Margem', ordenar: (p) => (p.preco ? (p.preco - p.custo) / p.preco : 0), r: (p) => <span className="tnum text-fraco">{p.preco ? pct((p.preco - p.custo) / p.preco, 0) : '—'}</span>, cls: 'text-right hidden lg:table-cell' },
               { t: 'Estoque', ordenar: (p) => (p.tipo === 'servico' ? 1e9 : p.estoque), r: (p) => <span className="tnum font-medium">{p.tipo === 'servico' ? '—' : p.estoque}</span>, cls: 'text-right' },
               { t: 'Situação', r: (p) => (p.ativo ? situacaoEstoque(p) : <Etiqueta>Inativo</Etiqueta>) },
               {
@@ -101,12 +101,12 @@ export function Produtos() {
             dados={[...movimentos].sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))}
             vazio={<Vazio titulo="Sem movimentos" />}
             colunas={[
-              { t: 'Quando', r: (m) => <span className="text-cinza whitespace-nowrap tnum">{dataHora(m.criadoEm)}</span> },
+              { t: 'Quando', r: (m) => <span className="text-fraco whitespace-nowrap tnum">{dataHora(m.criadoEm)}</span> },
               { t: 'Produto', r: (m) => nomeP(m.produtoId) },
-              { t: 'Tipo', r: (m) => <Etiqueta tom={m.tipo === 'entrada' ? 'claro' : m.tipo === 'saida' ? 'ambar' : 'neutro'}>{m.tipo === 'entrada' ? 'Entrada' : m.tipo === 'saida' ? 'Saída' : 'Ajuste'}</Etiqueta> },
+              { t: 'Tipo', r: (m) => <Etiqueta tom={m.tipo === 'entrada' ? 'positivo' : m.tipo === 'saida' ? 'aviso' : 'neutro'}>{m.tipo === 'entrada' ? 'Entrada' : m.tipo === 'saida' ? 'Saída' : 'Ajuste'}</Etiqueta> },
               { t: 'Qtd.', r: (m) => <span className="tnum font-medium">{m.tipo === 'saida' ? '−' : '+'}{m.quantidade}</span>, cls: 'text-right' },
-              { t: 'Motivo', r: (m) => <span className="text-cinza">{m.motivo}</span>, cls: 'hidden md:table-cell' },
-              { t: 'Por', r: (m) => <span className="text-cinza">{usuarios.find((u) => u.id === m.usuarioId)?.nome ?? '—'}</span>, cls: 'hidden lg:table-cell' },
+              { t: 'Motivo', r: (m) => <span className="text-fraco">{m.motivo}</span>, cls: 'hidden md:table-cell' },
+              { t: 'Por', r: (m) => <span className="text-fraco">{usuarios.find((u) => u.id === m.usuarioId)?.nome ?? '—'}</span>, cls: 'hidden lg:table-cell' },
             ]}
           />
         </Cartao>
@@ -159,7 +159,7 @@ function FormProduto({ aberto, produto, categorias, onFechar, onApagar }: { aber
       }
     >
       <fieldset disabled={bloqueado} className="flex flex-col gap-4">
-        {bloqueado && <p className="text-sm text-ambar">Só dono e gerente podem mudar o catálogo.</p>}
+        {bloqueado && <p className="text-sm text-acento-texto">Só dono e gerente podem mudar o catálogo.</p>}
         <Pilulas rotulo="Tipo" valor={f.tipo} onChange={(v) => set('tipo', v)} opcoes={[{ v: 'produto', t: 'Produto' }, { v: 'servico', t: 'Serviço' }]} />
         <Campo rotulo="Nome" erro={erro.nome}>{(id) => <Entrada id={id} value={f.nome} onChange={(e) => set('nome', e.target.value)} />}</Campo>
         <div className="grid grid-cols-2 gap-4">
@@ -187,7 +187,7 @@ function FormProduto({ aberto, produto, categorias, onFechar, onApagar }: { aber
           </div>
         )}
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" className="size-4 accent-[#fea502]" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} />
+          <input type="checkbox" className="size-4 accent-acento" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} />
           Ativo (aparece para vender e para o chatbot)
         </label>
       </fieldset>
@@ -222,8 +222,8 @@ function AjusteEstoque({ produto, onFechar }: { produto: Produto | null; onFecha
         <Pilulas rotulo="Tipo de movimento" valor={tipo} onChange={setTipo} opcoes={[{ v: 'entrada', t: 'Entrada' }, { v: 'saida', t: 'Saída' }, { v: 'ajuste', t: 'Contagem' }]} />
         <Campo rotulo={tipo === 'ajuste' ? 'Quantidade contada' : 'Quantidade'}>{(id) => <Entrada id={id} type="number" min={0} value={qtd} onChange={(e) => setQtd(Number(e.target.value))} />}</Campo>
         <Campo rotulo="Motivo">{(id) => <Entrada id={id} placeholder="Ex.: nota fiscal 1234" value={motivo} onChange={(e) => setMotivo(e.target.value)} />}</Campo>
-        <div className="rounded-cx bg-carvao border border-linha p-4 flex justify-between text-sm">
-          <span className="text-cinza">Estoque passa de {produto.estoque} para</span>
+        <div className="rounded-cx bg-fundo border border-borda p-4 flex justify-between text-sm">
+          <span className="text-fraco">Estoque passa de {produto.estoque} para</span>
           <span className="font-display text-2xl">{novo}</span>
         </div>
       </div>

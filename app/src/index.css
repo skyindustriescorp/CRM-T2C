@@ -23,44 +23,124 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Archivo Expanded", "Inter", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
-
-  --color-carvao: #0d0d0d;
-  --color-grafite: #161514;
-  --color-fuligem: #1f1e1c;
-  --color-fumo: #282624;
-  --color-linha: #2e2c29;
-  --color-papel: #f1ece2;
-  --color-cinza: #a39d93;
-  --color-cinza2: #736e67;
-  --color-ambar: #fea502;
-  --color-ambar2: #ffc14d;
-  --color-ambar-fundo: #2a1f08;
-  --color-vermelho: #f01153;
-  --color-vermelho-fundo: #2b0c15;
-
   --radius-cx: 14px;
 }
 
-:root {
+/* Cores por papel. Os valores mudam com o tema (claro/escuro) logo abaixo. */
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-elevado: var(--elevado);
+  --color-suave: var(--suave);
+  --color-borda: var(--borda);
+  --color-texto: var(--texto);
+  --color-fraco: var(--fraco);
+  --color-fraco2: var(--fraco2);
+  --color-acento: var(--acento);
+  --color-acento-hover: var(--acento-hover);
+  --color-acento-texto: var(--acento-texto);
+  --color-acento-suave: var(--acento-suave);
+  --color-sobre-acento: #ffffff;
+  --color-destaque: var(--destaque);
+  --color-azul: var(--azul);
+  --color-grafico: var(--grafico);
+  --color-positivo: var(--positivo);
+  --color-positivo-texto: var(--positivo-texto);
+  --color-positivo-suave: var(--positivo-suave);
+  --color-aviso: var(--aviso);
+  --color-aviso-texto: var(--aviso-texto);
+  --color-aviso-suave: var(--aviso-suave);
+  --color-perigo: var(--perigo);
+  --color-perigo-texto: var(--perigo-texto);
+  --color-perigo-suave: var(--perigo-suave);
+}
+
+/* Escuro (noite): azul-ardósia escuro com verde ftalo (phthalo) de destaque. Verde vivo, âmbar e vermelho só para estado. */
+:root,
+[data-tema="escuro"] {
   color-scheme: dark;
-  background: var(--color-carvao);
-  color: var(--color-papel);
+  --fundo: #0b1013;
+  --superficie: #11181c;
+  --elevado: #172026;
+  --suave: #1f2a31;
+  --borda: #22303a;
+  --texto: #e6edf0;
+  --fraco: #93a4b1;
+  --fraco2: #627482;
+  --acento: #1a6b4c;
+  --acento-hover: #217a58;
+  --acento-texto: #5fd3a2;
+  --acento-suave: #0f2a20;
+  --destaque: #123524;
+  --azul: #7d97ad;
+  --positivo: #2fb672;
+  --positivo-texto: #4fd890;
+  --positivo-suave: #10291d;
+  --aviso: #e5a320;
+  --aviso-texto: #f4bf4f;
+  --aviso-suave: #2c2210;
+  --perigo: #e5484d;
+  --perigo-texto: #ff6b72;
+  --perigo-suave: #33151a;
+  --grafico-grade: #1e2a32;
+  --grafico: #3dbb8a;
+  --sombra: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Claro (dia): cinza-azulado bem claro, cartões brancos, verde ftalo de destaque. */
+[data-tema="claro"] {
+  color-scheme: light;
+  --fundo: #f2f5f7;
+  --superficie: #ffffff;
+  --elevado: #eef2f5;
+  --suave: #e3e9ee;
+  --borda: #dbe2e8;
+  --texto: #0e1a22;
+  --fraco: #526577;
+  --fraco2: #8293a3;
+  --acento: #123524;
+  --acento-hover: #1a4a33;
+  --acento-texto: #1a5c43;
+  --acento-suave: #e2f0e9;
+  --destaque: #123524;
+  --azul: #4f6b84;
+  --positivo: #16a34a;
+  --positivo-texto: #15803d;
+  --positivo-suave: #dcfce7;
+  --aviso: #d97706;
+  --aviso-texto: #b45309;
+  --aviso-suave: #fef3c7;
+  --perigo: #dc2626;
+  --perigo-texto: #c81e1e;
+  --perigo-suave: #fee2e2;
+  --grafico-grade: #e3e8ec;
+  --grafico: #1f6b4f;
+  --sombra: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+:root {
+  background: var(--fundo);
+  color: var(--texto);
   font-family: var(--font-sans);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
+html { transition: background-color 200ms ease; }
 
-body { margin: 0; min-height: 100dvh; }
+body { margin: 0; min-height: 100dvh; background: var(--fundo); }
 
 .tnum { font-variant-numeric: tabular-nums; }
 
-::selection { background: var(--color-ambar); color: #0d0d0d; }
+::selection { background: var(--acento); color: #fff; }
 
-:focus-visible { outline: 2px solid var(--color-ambar); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 
-* { scrollbar-width: thin; scrollbar-color: #3a3734 transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--suave) transparent; }
 
-input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+[data-tema="escuro"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+
+/* Cartões ganham uma sombra leve só no claro, onde a borda sozinha some. */
+[data-tema="claro"] .rounded-cx.bg-superficie { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
