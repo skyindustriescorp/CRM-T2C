@@ -344,5 +344,5 @@ input.no-destaque::before { border-color: #123524; }
 .etapa:hover > :first-child { color: var(--texto); }
 
 .vidro-escuro { --vidro: rgba(255, 255, 255, .07); --vidro-borda: rgba(255, 255, 255, .14); --vidro-luz: rgba(255, 255, 255, .35); --vidro-sombra: 0 10px 30px rgba(0, 0, 0, .22); }
-/* Menu aberto de dentro da barra: vidro dentro de vidro não desfoca a página, então fica quase sólido. */
-.vidro .vidro { background: color-mix(in srgb, var(--superficie) 96%, transparent); }
+/* Menu aberto de dentro da barra: vidro dentro de vidro não desfoca a página, então fica sólido. */
+.vidro .vidro { background: var(--superficie); }
