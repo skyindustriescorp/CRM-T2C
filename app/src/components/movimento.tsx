@@ -61,14 +61,71 @@ export function Tendencia({ valores, className = '' }: { valores: number[]; clas
   )
 }
 
-/** Anel de proporção (0 a 1). */
-export function Anel({ v, tamanho = 40 }: { v: number; tamanho?: number }) {
+/** Medidor em meia-lua (0 a 1). */
+export function Medidor({ v }: { v: number }) {
   return (
-    <svg aria-hidden width={tamanho} height={tamanho} viewBox="0 0 40 40" className="-rotate-90">
-      <circle cx="20" cy="20" r="16" fill="none" stroke="var(--suave)" strokeWidth="5" />
-      <circle cx="20" cy="20" r="16" fill="none" stroke="var(--grafico)" strokeWidth="5" strokeLinecap="round" pathLength={1} className="anel" style={{ '--v': v } as CSSProperties} opacity={v ? 1 : 0} />
+    <svg aria-hidden viewBox="0 0 100 54" className="w-full max-w-[112px]">
+      <path d="M8 50a42 42 0 0 1 84 0" fill="none" stroke="var(--suave)" strokeWidth="9" strokeLinecap="round" />
+      <path d="M8 50a42 42 0 0 1 84 0" fill="none" stroke="var(--grafico)" strokeWidth="9" strokeLinecap="round" pathLength={1} className="anel" style={{ '--v': v } as CSSProperties} opacity={v ? 1 : 0} />
+      {Array.from({ length: 9 }, (_, i) => {
+        const a = Math.PI * (i / 8)
+        return <line key={i} x1={50 - Math.cos(a) * 32} y1={50 - Math.sin(a) * 32} x2={50 - Math.cos(a) * 29} y2={50 - Math.sin(a) * 29} stroke="var(--fraco2)" strokeWidth="1" />
+      })}
     </svg>
   )
+}
+
+/** Rosca com legenda. Passar o mouse em uma fatia mostra o valor no meio. */
+export function Rosca({ dados, rotulo }: { dados: [string, number][]; rotulo: string }) {
+  const [foco, setFoco] = useState<number | null>(null)
+  const total = dados.reduce((s, d) => s + d[1], 0) || 1
+  let acum = 0
+  return (
+    <div className="flex items-center gap-5">
+      <div className="relative size-[136px] shrink-0">
+        <svg aria-hidden viewBox="0 0 100 100" className="size-full -rotate-90">
+          {dados.map(([t, q], i) => {
+            const ini = acum / total
+            acum += q
+            const vao = dados.length > 1 ? 0.012 : 0
+            return (
+              <circle key={t} cx="50" cy="50" r="40" fill="none" stroke={`var(--r${(i % 6) + 1})`} strokeWidth={foco === i ? 16 : 11} pathLength={1} className="fatia" opacity={foco == null || foco === i ? 1 : 0.35}
+                strokeDasharray={`${Math.max(0.002, q / total - vao)} 1`} transform={`rotate(${ini * 360} 50 50)`} onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)} />
+            )
+          })}
+        </svg>
+        <div className="absolute inset-0 grid place-content-center text-center pointer-events-none">
+          <p className="font-display text-3xl leading-none"><Rolo rapido={foco != null} texto={String(foco == null ? total : dados[foco][1])} /></p>
+          <p className="text-[11px] text-fraco mt-1">{foco == null ? rotulo : `${Math.round((dados[foco][1] / total) * 100)}%`}</p>
+        </div>
+      </div>
+      <ul className="flex-1 min-w-0 text-[13px]">
+        {dados.map(([t, q], i) => (
+          <li key={t} onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)} className={`flex items-center gap-2 py-1 transition-opacity ${foco == null || foco === i ? '' : 'opacity-50'}`}>
+            <span className="size-2.5 rounded-[3px] shrink-0" style={{ background: `var(--r${(i % 6) + 1})` }} />
+            <span className="truncate text-fraco">{t}</span>
+            <span className="ml-auto tnum font-medium">{q}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Luz na borda dos painéis: guarda onde o mouse está dentro do painel. */
+export function useLuzNaBorda() {
+  useEffect(() => {
+    if (!matchMedia('(hover: hover)').matches) return
+    const f = (e: PointerEvent) => {
+      const p = (e.target as Element).closest?.<HTMLElement>('.painel')
+      if (!p) return
+      const r = p.getBoundingClientRect()
+      p.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      p.style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    addEventListener('pointermove', f, { passive: true })
+    return () => removeEventListener('pointermove', f)
+  }, [])
 }
 
 /** Cartões com data-item deslizam para o lugar novo quando a lista muda. */

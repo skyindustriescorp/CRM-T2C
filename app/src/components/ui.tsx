@@ -105,7 +105,7 @@ export function Pilulas<T extends string>({ opcoes, valor, onChange, rotulo }: {
 /* ---------- Superfícies ---------- */
 export function Cartao({ className, children, ...p }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div {...p} className={cx('rounded-cx bg-superficie border border-borda', className)}>
+    <div {...p} className={cx('painel rounded-cx bg-superficie border border-borda', className)}>
       {children}
     </div>
   )
@@ -139,7 +139,7 @@ export function Dinheiro({ valor, className, centavos = true, anima, rapido }: {
 }
 
 // Tons médios que leem bem com texto branco nos dois temas.
-const cores = ['#1a6b4c', '#4f6b84', '#2a7d8c', '#8a6a3a', '#5e6b7a', '#a24a43', '#3b7a5a']
+const cores = ['#2a6f8f', '#4f6b84', '#2a7d8c', '#8a6a3a', '#5e6b7a', '#9c5148', '#5a6aa0']
 export function Avatar({ nome, tamanho = 32 }: { nome: string; tamanho?: number }) {
   let h = 0
   for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) | 0
@@ -286,7 +286,7 @@ export function AvisosProvider({ children }: { children: ReactNode }) {
       <div aria-live="polite" className="fixed bottom-28 xl:bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 z-[70] flex flex-col items-center sm:items-end gap-2 pointer-events-none">
         {avisos.map((a) => (
           <Vidro key={a.id} className={cx('vidro-cheio anima-entra risca flex items-center gap-2.5 rounded-full pl-2 pr-5 h-11 text-sm font-medium', a.saindo && 'saindo')}>
-            <span className={cx('grid size-7 place-items-center rounded-full text-white', a.tom === 'ok' ? 'bg-acento' : 'bg-perigo')}>{a.tom === 'ok' ? <Check className="size-4" /> : <AlertTriangle className="size-4" />}</span>
+            <span className={cx('grid size-7 place-items-center rounded-full', a.tom === 'ok' ? 'bg-acento text-sobre-acento' : 'bg-perigo text-white')}>{a.tom === 'ok' ? <Check className="size-4" /> : <AlertTriangle className="size-4" />}</span>
             {a.texto}
           </Vidro>
         ))}
@@ -323,8 +323,8 @@ export function Cabecalho({ titulo, descricao, acoes }: { titulo: string; descri
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div className="min-w-0">
-        <h1 className="font-display text-[clamp(26px,3.2vw,40px)] leading-[0.95] tracking-[-0.02em]">{titulo}</h1>
-        {descricao && <p className="mt-2 text-sm text-fraco">{descricao}</p>}
+        <h1 className="font-display text-[clamp(28px,3vw,42px)] leading-none">{titulo}</h1>
+        {descricao && <p className="cabecalho-apoio mt-2 text-sm text-fraco">{descricao}</p>}
       </div>
       {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
     </div>

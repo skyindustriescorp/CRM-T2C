@@ -13,7 +13,7 @@ export type Trecho = [number, number] | null
  * Colunas que reagem: passar o mouse (ou o dedo) mostra o ponto, arrastar soma um trecho,
  * setas do teclado andam pelos pontos e Esc limpa.
  */
-export function Grafico({ dados, trecho, onTrecho, formato, rotulo, comparar, claro, valores }: { dados: Ponto[]; trecho: Trecho; onTrecho: (t: Trecho) => void; formato: (v: number) => string; rotulo: string; comparar?: boolean; claro?: boolean; valores?: boolean }) {
+export function Grafico({ dados, trecho, onTrecho, formato, rotulo, comparar, valores }: { dados: Ponto[]; trecho: Trecho; onTrecho: (t: Trecho) => void; formato: (v: number) => string; rotulo: string; comparar?: boolean; valores?: boolean }) {
   const area = useRef<HTMLDivElement>(null)
   const lente = useRef<HTMLDivElement>(null)
   const inicio = useRef<number | null>(null)
@@ -37,7 +37,7 @@ export function Grafico({ dados, trecho, onTrecho, formato, rotulo, comparar, cl
   const falado = trecho ? (de === ate ? `${dados[de]?.rotulo}: ${formato(dados[de]?.valor ?? 0)}` : `${dados[de]?.rotulo} a ${dados[ate]?.rotulo}: ${formato(dados.slice(de, ate + 1).reduce((s, d) => s + d.valor, 0))}`) : 'Use as setas para ver cada ponto'
 
   return (
-    <div className={cx('grafico h-full flex flex-col select-none', claro && 'grafico-claro')}>
+    <div className="grafico h-full flex flex-col select-none">
       <div
         ref={area}
         role="slider"
@@ -109,7 +109,7 @@ export function Grafico({ dados, trecho, onTrecho, formato, rotulo, comparar, cl
       <div aria-hidden className="grafico-rotulos relative h-5 mt-2 text-[11px]">
         {dados.map((d, i) =>
           (n - 1 - i) % passoRotulo === 0 ? (
-            <span key={i} className="absolute whitespace-nowrap" style={i === n - 1 && n > 8 ? { right: 0 } : { left: `${((i + 0.5) / n) * 100}%`, translate: '-50% 0' }}>
+            <span key={i} className={cx('absolute whitespace-nowrap', n > 8 && ((n - 1 - i) / passoRotulo) % 2 === 1 && 'max-sm:hidden')} style={i === n - 1 && n > 8 ? { right: 0 } : { left: `${((i + 0.5) / n) * 100}%`, translate: '-50% 0' }}>
               {d.rotulo}
             </span>
           ) : null,

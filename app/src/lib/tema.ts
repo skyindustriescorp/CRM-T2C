@@ -9,16 +9,16 @@ function atual(): Tema {
   return document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro'
 }
 
-/** Tema salvo; sem escolha salva, segue o sistema da pessoa (dia/noite do aparelho). */
+/** Tema salvo; sem escolha salva, abre no escuro, que é o visual principal. */
 export function temaInicial(): Tema {
   const salvo = localStorage.getItem(CHAVE)
   if (salvo === 'claro' || salvo === 'escuro') return salvo
-  return matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'
+  return 'escuro'
 }
 
 export function aplicarTema(t: Tema, salvar = true) {
   document.documentElement.dataset.tema = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#f2f5f7' : '#0b1013')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'claro' ? '#e6f0f4' : '#08151d')
   if (salvar) localStorage.setItem(CHAVE, t)
   ouvintes.forEach((f) => f())
 }

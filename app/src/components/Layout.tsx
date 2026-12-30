@@ -6,7 +6,8 @@ import { nomeCargo } from '../lib/perm'
 import { Avatar, BotaoTema, cx } from './ui'
 import { hoje } from '../lib/format'
 import { Lente, Vidro } from './vidro'
-import { usePresenca } from './movimento'
+import { useLuzNaBorda, usePresenca } from './movimento'
+import { Cenario } from './Cenario'
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -84,6 +85,7 @@ export function Layout({ destino, pagina, saindo, dir }: { destino: string; pagi
   const conversas = useTabela('conversas')
   const tarefas = useTabela('tarefas')
   const [mais, setMais] = useState(false)
+  useLuzNaBorda()
   const folha = usePresenca(mais, 200)
   useEffect(() => {
     setMais(false)
@@ -107,7 +109,8 @@ export function Layout({ destino, pagina, saindo, dir }: { destino: string; pagi
   const alvoBarra = mais || noResto ? 'mais' : destino
 
   return (
-    <div className="min-h-dvh flex flex-col">
+    <div className="relative min-h-dvh flex flex-col">
+      <Cenario lugar={destino} calma={destino === '/' ? 0 : 0.42} />
       {sessao?.suporte && (
         <div className="bg-acento text-sobre-acento text-[13px] font-medium">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 min-h-9 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

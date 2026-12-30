@@ -6,19 +6,23 @@ import type { Empresa } from '../lib/types'
 import { Botao, BotaoTema, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
 import { Logo } from '../components/Layout'
 import { Vidro } from '../components/vidro'
+import { Cenario } from '../components/Cenario'
+import { useLuzNaBorda } from '../components/movimento'
 import { data } from '../lib/format'
 
 /** Área da equipe T2C: lista as empresas clientes, cria contas e entra em modo suporte. */
 export function PainelT2C() {
   const { sessao, abrirEmpresa, sair, usuario } = useAuth()
   const { tentar } = useAvisos()
+  useLuzNaBorda()
   const empresas = useTabela('empresas')
   const usuarios = useTabela('usuarios')
   const [nova, setNova] = useState(false)
   const [editar, setEditar] = useState<Empresa | null>(null)
 
   return (
-    <div className="min-h-dvh">
+    <div className="relative min-h-dvh">
+      <Cenario lugar="/equipe" calma={0.2} />
       <header className="topo sticky top-0 z-30 pt-3 px-3 sm:px-6">
         <Vidro className="barra-vidro mx-auto max-w-[1160px] h-14 rounded-full pl-5 pr-3 flex items-center gap-3">
           <Logo className="h-5 w-auto" />

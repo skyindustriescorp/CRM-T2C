@@ -1,12 +1,6 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Archivo Expanded";
-  src: url("./assets/fonts/archivo-black-expanded.woff2") format("woff2");
-  font-weight: 900;
-  font-display: swap;
-}
-@font-face {
   font-family: "Inter";
   src: url("./assets/fonts/inter.woff2") format("woff2");
   font-weight: 100 900;
@@ -21,7 +15,7 @@
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Archivo Expanded", "Inter", sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --radius-cx: 14px;
 }
@@ -40,8 +34,8 @@
   --color-acento-hover: var(--acento-hover);
   --color-acento-texto: var(--acento-texto);
   --color-acento-suave: var(--acento-suave);
-  --color-sobre-acento: #ffffff;
-  --color-destaque: var(--destaque);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-solido: var(--solido);
   --color-azul: var(--azul);
   --color-grafico: var(--grafico);
   --color-positivo: var(--positivo);
@@ -55,87 +49,87 @@
   --color-perigo-suave: var(--perigo-suave);
 }
 
-/* Escuro (noite): azul-ardósia escuro com verde ftalo (phthalo) de destaque. Verde vivo, âmbar e vermelho só para estado. */
+/* Escuro (principal): azul petróleo com ciano de destaque. Verde só para o que está indo bem. */
 :root,
 [data-tema="escuro"] {
   color-scheme: dark;
-  --fundo: #0b1013;
-  --superficie: #11181c;
-  --elevado: #172026;
-  --suave: #1f2a31;
-  --borda: #22303a;
-  --texto: #e6edf0;
-  --fraco: #93a4b1;
-  --fraco2: #627482;
-  --acento: #1a6b4c;
-  --acento-hover: #217a58;
-  --acento-texto: #5fd3a2;
-  --acento-suave: #0f2a20;
-  --destaque: #123524;
-  --azul: #7d97ad;
+  --fundo: #08151d;
+  --superficie: rgba(13, 32, 43, 0.76);
+  --solido: #112733;
+  --elevado: rgba(148, 205, 226, 0.085);
+  --suave: rgba(148, 205, 226, 0.15);
+  --borda: rgba(168, 216, 234, 0.13);
+  --texto: #eaf5f9;
+  --fraco: #a3bcc8;
+  --fraco2: #7f9baa;
+  --acento: #62d0ee;
+  --acento-hover: #86def5;
+  --sobre-acento: #04212d;
+  --acento-texto: #79d9f3;
+  --acento-suave: rgba(98, 208, 238, 0.15);
+  --azul: #8fb4c6;
   --positivo: #2fb672;
-  --positivo-texto: #4fd890;
-  --positivo-suave: #10291d;
+  --positivo-texto: #5fe0a0;
+  --positivo-suave: rgba(47, 182, 114, 0.17);
   --aviso: #e5a320;
-  --aviso-texto: #f4bf4f;
-  --aviso-suave: #2c2210;
+  --aviso-texto: #f6c65f;
+  --aviso-suave: rgba(229, 163, 32, 0.17);
   --perigo: #e5484d;
-  --perigo-texto: #ff6b72;
-  --perigo-suave: #33151a;
-  --grafico-grade: #1e2a32;
-  --grafico: #3dbb8a;
-  --sombra: 0 16px 40px rgba(0, 0, 0, 0.5);
-  --vidro: rgba(17, 25, 30, 0.72);
-  --vidro-cheio: rgba(18, 26, 31, 0.86);
-  --vidro-borda: rgba(255, 255, 255, 0.1);
-  --vidro-luz: rgba(255, 255, 255, 0.2);
-  --vidro-sombra: 0 10px 34px rgba(0, 0, 0, 0.42);
-  --lente: rgba(255, 255, 255, 0.09);
-  --lente-luz: rgba(255, 255, 255, 0.34);
-  --lente-sombra: 0 3px 12px rgba(0, 0, 0, 0.4);
-  --aura-1: rgba(26, 107, 76, 0.2);
-  --aura-2: rgba(79, 107, 132, 0.16);
+  --perigo-texto: #ff8a8f;
+  --perigo-suave: rgba(229, 72, 77, 0.19);
+  --grafico: #62d0ee;
+  --coluna: linear-gradient(#b9dce9, #6f98ab);
+  --r1: #a5e7f8; --r2: #62d0ee; --r3: #2fa5c9; --r4: #2b7d9d; --r5: #35617a; --r6: #56707d;
+  --vidro: rgba(16, 40, 53, 0.6);
+  --vidro-cheio: rgba(13, 32, 43, 0.86);
+  --vidro-borda: rgba(190, 230, 244, 0.15);
+  --vidro-luz: rgba(214, 242, 252, 0.26);
+  --vidro-sombra: 0 14px 40px rgba(0, 10, 16, 0.42);
+  --lente: rgba(190, 232, 246, 0.15);
+  --lente-luz: rgba(220, 245, 253, 0.46);
+  --lente-sombra: 0 3px 12px rgba(0, 10, 16, 0.4);
+  --painel-sombra: 0 18px 44px rgba(0, 10, 16, 0.3), inset 0 1px 0 rgba(214, 242, 252, 0.09);
 }
 
-/* Claro (dia): cinza-azulado bem claro, cartões brancos, verde ftalo de destaque. */
+/* Claro: o mesmo mar, de dia. */
 [data-tema="claro"] {
   color-scheme: light;
-  --fundo: #f2f5f7;
-  --superficie: #ffffff;
-  --elevado: #eef2f5;
-  --suave: #e3e9ee;
-  --borda: #dbe2e8;
-  --texto: #0e1a22;
-  --fraco: #526577;
-  --fraco2: #8293a3;
-  --acento: #123524;
-  --acento-hover: #1a4a33;
-  --acento-texto: #1a5c43;
-  --acento-suave: #e2f0e9;
-  --destaque: #123524;
-  --azul: #4f6b84;
+  --fundo: #e6f0f4;
+  --superficie: rgba(255, 255, 255, 0.84);
+  --solido: #ffffff;
+  --elevado: rgba(21, 84, 110, 0.065);
+  --suave: rgba(21, 84, 110, 0.12);
+  --borda: rgba(16, 70, 94, 0.13);
+  --texto: #0a2430;
+  --fraco: #3f5d6b;
+  --fraco2: #597684;
+  --acento: #0b6c8c;
+  --acento-hover: #0a5a75;
+  --sobre-acento: #ffffff;
+  --acento-texto: #085f7c;
+  --acento-suave: rgba(11, 108, 140, 0.12);
+  --azul: #4d7f97;
   --positivo: #16a34a;
-  --positivo-texto: #15803d;
-  --positivo-suave: #dcfce7;
+  --positivo-texto: #11713a;
+  --positivo-suave: #d5f5e1;
   --aviso: #d97706;
-  --aviso-texto: #b45309;
-  --aviso-suave: #fef3c7;
+  --aviso-texto: #9a4a06;
+  --aviso-suave: #fdeec4;
   --perigo: #dc2626;
-  --perigo-texto: #c81e1e;
-  --perigo-suave: #fee2e2;
-  --grafico-grade: #e3e8ec;
-  --grafico: #1f6b4f;
-  --sombra: 0 16px 40px rgba(15, 23, 42, 0.12);
-  --vidro: rgba(255, 255, 255, 0.72);
-  --vidro-cheio: rgba(252, 253, 254, 0.88);
-  --vidro-borda: rgba(14, 26, 34, 0.08);
-  --vidro-luz: rgba(255, 255, 255, 0.95);
-  --vidro-sombra: 0 10px 30px rgba(15, 35, 45, 0.11);
-  --lente: rgba(14, 42, 56, 0.075);
-  --lente-luz: rgba(255, 255, 255, 0.95);
-  --lente-sombra: 0 2px 9px rgba(15, 35, 45, 0.16);
-  --aura-1: rgba(31, 107, 79, 0.1);
-  --aura-2: rgba(79, 107, 132, 0.13);
+  --perigo-texto: #b91c1c;
+  --perigo-suave: #fde0e0;
+  --grafico: #0b7ea4;
+  --coluna: linear-gradient(#8fc0d3, #b4d6e3);
+  --r1: #0a4f69; --r2: #0b7ea4; --r3: #3ba3c4; --r4: #7cc3da; --r5: #9db9c5; --r6: #c3d3da;
+  --vidro: rgba(255, 255, 255, 0.66);
+  --vidro-cheio: rgba(247, 252, 254, 0.9);
+  --vidro-borda: rgba(255, 255, 255, 0.7);
+  --vidro-luz: rgba(255, 255, 255, 0.98);
+  --vidro-sombra: 0 12px 34px rgba(12, 62, 84, 0.16);
+  --lente: rgba(11, 108, 140, 0.11);
+  --lente-luz: rgba(255, 255, 255, 0.98);
+  --lente-sombra: 0 2px 9px rgba(12, 62, 84, 0.2);
+  --painel-sombra: 0 14px 34px rgba(12, 62, 84, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 :root {
@@ -150,7 +144,7 @@ body { margin: 0; min-height: 100dvh; }
 
 .tnum { font-variant-numeric: tabular-nums; }
 
-::selection { background: var(--acento); color: #fff; }
+::selection { background: var(--acento); color: var(--sobre-acento); }
 
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 
@@ -158,8 +152,6 @@ body { margin: 0; min-height: 100dvh; }
 
 [data-tema="escuro"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 
-/* Cartões ganham uma sombra leve só no claro, onde a borda sozinha some. */
-[data-tema="claro"] .rounded-cx.bg-superficie { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
 
 /* ---------- Curvas de movimento ---------- */
 :root {
@@ -167,17 +159,17 @@ body { margin: 0; min-height: 100dvh; }
   --mola: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19%, 1.067 21.6%, 1.087 24.6%, 1.081 28.5%, 1.02 39.9%, 1 47.2%, 0.993 55%, 1);
 }
 
-/* Luz de fundo bem fraca, para o vidro ter o que entortar. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(max(60vw, 700px) 50vh at 8% -5%, var(--aura-1), transparent 70%),
-    radial-gradient(max(55vw, 700px) 60vh at 100% 25%, var(--aura-2), transparent 70%),
-    var(--fundo);
-}
+/* ---------- Cenário vivo atrás de tudo (ver Cenario.tsx) ---------- */
+.cenario { position: absolute; inset: 0 0 auto; height: min(100lvh, 1000px); z-index: -1; overflow: hidden; background: linear-gradient(#0c3446, var(--fundo)); mask-image: linear-gradient(#000 62%, transparent); -webkit-mask-image: linear-gradient(#000 62%, transparent); }
+[data-tema="claro"] .cenario { background: linear-gradient(#a8d3e0, var(--fundo)); }
+
+/* Títulos e números grandes: leves e limpos. */
+.font-display { font-weight: 560; letter-spacing: -.04em; font-feature-settings: "cv11", "ss01", "tnum"; }
+
+/* Painéis: vidro escuro, com uma luz na borda que acompanha o mouse. */
+.painel { position: relative; box-shadow: var(--painel-sombra); }
+.painel::after { content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; corner-shape: inherit; pointer-events: none; opacity: 0; transition: opacity 300ms; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), var(--acento), transparent 72%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) { .painel:hover::after { opacity: .85; } }
 
 /* ---------- Vidro líquido ---------- */
 .vidro {
@@ -257,14 +249,13 @@ body::before {
 @keyframes anel { from { stroke-dasharray: 0 1; } }
 
 /* ---------- Gráficos ---------- */
-.grafico { --col: var(--azul); --col-ativa: var(--grafico); --col-antes: var(--fraco2); color: var(--fraco); }
-.grafico-claro { --col: rgba(255, 255, 255, .82); --col-ativa: #5fd3a2; --col-antes: rgba(255, 255, 255, .75); --lente: rgba(255, 255, 255, .1); --lente-luz: rgba(255, 255, 255, .5); --lente-sombra: 0 4px 14px rgba(0, 0, 0, .25); color: rgba(255, 255, 255, .68); }
+.grafico { --col: var(--coluna); --col-ativa: var(--grafico); --col-antes: var(--fraco2); color: var(--fraco); }
 .coluna { width: calc(100% - clamp(3px, 28%, 18px)); max-width: 56px; border-radius: min(8px, 1vw); background: var(--col); transform-origin: bottom; transition: height 620ms var(--mola), background-color 160ms, opacity 160ms; animation: cresce 700ms var(--mola) backwards; animation-delay: calc(var(--i) * 320ms + 120ms); }
-.coluna-ativa { background: var(--col-ativa); }
+.coluna-ativa { background: linear-gradient(color-mix(in srgb, var(--col-ativa) 75%, #fff), var(--col-ativa)); box-shadow: 0 0 18px color-mix(in srgb, var(--col-ativa) 42%, transparent); }
 .coluna-fraca { opacity: .42; }
 @keyframes cresce { from { transform: scaleY(0); } }
 .lente-grafico { inset-block: -6px; top: -6px; height: auto; border-radius: 12px; transition: left 260ms var(--mola), width 260ms var(--mola), opacity 160ms; }
-.linha-antes { fill: none; stroke: var(--col-antes); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; stroke-linejoin: round; animation: fundo 300ms ease; }
+.linha-antes { fill: none; stroke: var(--col-antes); stroke-width: 2; stroke-dasharray: 2 5; animation: fundo 300ms ease; stroke-linecap: round; stroke-linejoin: round; }
 .barra { height: 100%; border-radius: inherit; transform-origin: left; transition: width 620ms var(--sai), filter 160ms; animation: estica 800ms var(--sai) backwards; animation-delay: calc(var(--i) * 60ms + 160ms); }
 @keyframes estica { from { transform: scaleX(0); } }
 
@@ -311,11 +302,30 @@ input[type="checkbox"]:hover { border-color: var(--acento-texto); }
 input[type="checkbox"]:active { scale: .85; }
 input[type="checkbox"]:checked { background: var(--acento); border-color: var(--acento); }
 input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
-input[type="checkbox"]::before { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); clip-path: inset(100% 0 0 0); transition: clip-path 220ms var(--sai); }
+input[type="checkbox"]::before { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid var(--sobre-acento); border-width: 0 2px 2px 0; transform: rotate(45deg); clip-path: inset(100% 0 0 0); transition: clip-path 220ms var(--sai); }
 input[type="checkbox"]:checked::before { clip-path: inset(-2px); }
 
 .riscado { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size 320ms var(--sai), color 200ms; }
 .riscado-sim { background-size: 100% 1.5px; color: var(--fraco2); }
+
+option, optgroup { background: var(--solido); color: var(--texto); }
+
+/* ---------- Mapa do funil ---------- */
+.rota { fill: none; stroke: var(--rota); stroke-width: 1.5; stroke-dasharray: 3 7; stroke-linecap: round; animation: rota 1.6s linear infinite; }
+:root { --rota: rgba(214, 242, 252, .5); }
+[data-tema="claro"] { --rota: rgba(8, 74, 98, .5); }
+@keyframes rota { to { stroke-dashoffset: -10; } }
+.barquinho { fill: #fff; filter: drop-shadow(0 0 5px var(--acento)); }
+[data-tema="claro"] .barquinho { fill: var(--acento); }
+.pino { transition: scale 320ms var(--mola); }
+.pino:hover, .pino:focus-visible { scale: 1.06; z-index: 5; }
+@keyframes boia { 50% { transform: translateY(-4px); } }
+.pino > * { animation: boia 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); }
+
+/* Medidor em meia-lua e rosca */
+.fatia { transition: stroke-width 220ms var(--sai), opacity 160ms; cursor: pointer; }
+.rosca { animation: varre 1100ms var(--sai) backwards 200ms; }
+@keyframes varre { from { stroke-dashoffset: 1; } }
 
 @keyframes bolha { from { opacity: 0; transform: translateY(10px) scale(.9); } }
 .bolha { animation: bolha 380ms var(--mola) backwards; }
@@ -329,20 +339,20 @@ input[type="checkbox"]:checked::before { clip-path: inset(-2px); }
 }
 
 /* Some com a lista por baixo da barra do topo. */
-.topo::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; z-index: -1; pointer-events: none; background: linear-gradient(var(--fundo) 25%, transparent); }
+.topo::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--fundo) 65%, transparent), transparent); }
 
 /* Texto mais forte sobre o vidro das barras: por trás pode passar qualquer cor. */
-.barra-vidro { --fraco: #b4c2cc; }
-[data-tema="claro"] .barra-vidro { --fraco: #364753; }
+.barra-vidro { --fraco: #c3d6df; }
+[data-tema="claro"] .barra-vidro { --fraco: #2c4754; }
 
-/* Peças dentro do cartão verde. */
-.em-destaque { --superficie: rgba(255, 255, 255, .08); --borda: rgba(255, 255, 255, .12); --texto: #fff; --fraco: rgba(255, 255, 255, .72); --lente: rgba(255, 255, 255, .14); --lente-luz: rgba(255, 255, 255, .5); --lente-sombra: 0 3px 10px rgba(0, 0, 0, .25); }
-input.no-destaque { border-color: rgba(255, 255, 255, .5); }
-input.no-destaque:checked { background: #5fd3a2; border-color: #5fd3a2; }
-input.no-destaque::before { border-color: #123524; }
-.etapa:hover .barra { filter: brightness(1.12); }
-.etapa:hover > :first-child { color: var(--texto); }
 
-.vidro-escuro { --vidro: rgba(255, 255, 255, .07); --vidro-borda: rgba(255, 255, 255, .14); --vidro-luz: rgba(255, 255, 255, .35); --vidro-sombra: 0 10px 30px rgba(0, 0, 0, .22); }
 /* Menu aberto de dentro da barra: vidro dentro de vidro não desfoca a página, então fica sólido. */
-.vidro .vidro { background: var(--superficie); }
+.vidro .vidro { background: var(--solido); }
+.cenario-cheio > .cenario { height: 100%; mask-image: none; -webkit-mask-image: none; }
+/* Rótulo da lagoa: fundo leve para ler sobre a água. */
+.pino-cartao { background: rgba(6, 28, 39, .52); border: 1px solid rgba(214, 242, 252, .2); color: #f2fbfe; }
+[data-tema="claro"] .pino-cartao { background: rgba(255, 255, 255, .74); border-color: #fff; color: var(--texto); }
+.kpi { transition: background-color 200ms; }
+.kpi:hover { background: var(--suave); }
+/* Texto solto sobre o cenário: mais forte que o texto de apoio dentro dos painéis. */
+.cabecalho-apoio { color: color-mix(in srgb, var(--texto) 84%, transparent); }

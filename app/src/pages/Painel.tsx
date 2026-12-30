@@ -4,7 +4,8 @@ import { Plus, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { Avatar, Botao, Cabecalho, Cartao, Dinheiro, Etiqueta, Pilulas, TituloCartao, cx } from '../components/ui'
 import { Barra, Grafico, type Trecho } from '../components/Grafico'
-import { Anel, Rolo, Tendencia } from '../components/movimento'
+import { Medidor, Rolo, Rosca, Tendencia } from '../components/movimento'
+import { MapaFunil } from '../components/MapaFunil'
 import { calcPA, compact, decimal, dinheiro, dinheiro0, hoje, numero, pct, pecasVenda, relativo, totalVenda } from '../lib/format'
 
 type Periodo = '7' | '30' | '90' | '180'
@@ -133,18 +134,18 @@ export function Painel() {
   }, [per, vendas, contatos, negocios, funis, usuarios, produtos, soMeu, usuario, medida])
 
   const funil = funis[0]
-  const porEtapa = funil
-    ? funil.etapas.map((e) => {
+  const etapas = useMemo(
+    () =>
+      (funil?.etapas ?? []).map((e) => {
         const l = negocios.filter((n) => n.funilId === funil.id && n.etapaId === e.id && (!soMeu || n.responsavelId === usuario?.id))
-        return { e, qtd: l.length, valor: l.reduce((s, n) => s + n.valor, 0) }
-      })
-    : []
-  const maxEtapa = Math.max(1, ...porEtapa.map((x) => x.valor))
+        return { id: e.id, nome: e.nome, tipo: e.tipo, qtd: l.length, valor: l.reduce((s, n) => s + n.valor, 0) }
+      }),
+    [funil, negocios, soMeu, usuario],
+  )
   const semEstoque = produtos.filter((p) => p.tipo === 'produto' && p.ativo && p.estoque <= p.estoqueMinimo).sort((a, b) => a.estoque - b.estoque)
   const aguardando = conversas.filter((c) => c.status === 'aguardando')
   const minhasTarefas = tarefas.filter((t) => !t.feita && t.vence <= hoje() && (!soMeu || t.responsavelId === usuario?.id)).sort((a, b) => a.vence.localeCompare(b.vence))
   const nomeContato = (id: string | null) => contatos.find((c) => c.id === id)?.nome ?? 'Sem contato'
-  const maxOrigem = Math.max(1, ...d.origens.map((o) => o[1]))
   const fmt = medida === 'fat' ? dinheiro : numero
   const de = trecho ? Math.min(...trecho) : 0
   const ate = trecho ? Math.max(...trecho) : 0
@@ -182,24 +183,23 @@ export function Painel() {
         }
       />
 
-      <div className="cascata grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[repeat(12,minmax(0,1fr))] gap-4">
-        {/* Destaque: número do período e gráfico que responde */}
-        <section className="md:col-span-2 xl:col-span-6 xl:row-span-2 rounded-cx bg-destaque text-white p-5 sm:p-6 flex flex-col min-h-[400px]">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="xl:col-span-8 flex flex-col gap-4 min-w-0">
+          {etapas.length > 0 && <MapaFunil etapas={etapas} />}
+          <Cartao className="flex-1 p-5 sm:p-6 flex flex-col min-h-[400px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="em-destaque">
-              <Pilulas<Medida> rotulo="O que ver no gráfico" valor={medida} onChange={setMedida} opcoes={[{ v: 'fat', t: 'Faturamento' }, { v: 'qtd', t: 'Vendas' }, { v: 'pecas', t: 'Peças' }]} />
-            </div>
-            <label className={cx('flex items-center gap-2 text-[13px] text-white/80', d.totAnt > 0 ? 'hover:text-white cursor-pointer' : 'opacity-50')} title={d.totAnt > 0 ? undefined : 'Não há vendas no período anterior'}>
-              <input type="checkbox" className="no-destaque" checked={comparar && d.totAnt > 0} disabled={!d.totAnt} onChange={(e) => setComparar(e.target.checked)} /> Comparar com antes
+            <Pilulas<Medida> rotulo="O que ver no gráfico" valor={medida} onChange={setMedida} opcoes={[{ v: 'fat', t: 'Faturamento' }, { v: 'qtd', t: 'Vendas' }, { v: 'pecas', t: 'Peças' }]} />
+            <label className={cx('flex items-center gap-2 text-[13px] text-fraco', d.totAnt > 0 ? 'hover:text-texto cursor-pointer' : 'opacity-50')} title={d.totAnt > 0 ? undefined : 'Não há vendas no período anterior'}>
+              <input type="checkbox" checked={comparar && d.totAnt > 0} disabled={!d.totAnt} onChange={(e) => setComparar(e.target.checked)} /> Comparar com antes
             </label>
           </div>
           <div className="@container mt-5">
-            <p className="font-display whitespace-nowrap text-[clamp(30px,10.4cqw,60px)] leading-none tracking-[-0.03em]">
+            <p className="font-display whitespace-nowrap text-[clamp(34px,8.6cqw,58px)] leading-none">
               {medida === 'fat' ? <Dinheiro valor={mostrado} anima rapido={!!trecho} /> : <Rolo texto={numero(mostrado)} rapido={!!trecho} />}
             </p>
-            <p className="mt-2 text-[13px] font-medium flex items-center gap-2 min-h-6">
+            <p className="mt-2 text-[13px] flex items-center gap-2 min-h-6">
               {trecho ? (
-                <span className="tnum text-white/85">
+                <span className="tnum text-fraco">
                   {de === ate ? (d.semanal ? `Semana até ${parte[0].rotulo}` : parte[0].rotulo) : `${parte[0].rotulo} a ${parte[parte.length - 1].rotulo}, média de ${fmt(medida === 'fat' ? mostrado / parte.length : Math.round(mostrado / parte.length))} por ${d.semanal ? 'semana' : 'dia'}`}
                   {comparar && d.totAnt > 0 && ` · antes: ${fmt(parte.reduce((s, x) => s + x.antes, 0))}`}
                 </span>
@@ -207,46 +207,52 @@ export function Painel() {
                 'Sem período anterior para comparar'
               ) : (
                 <>
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 text-white px-2 h-6 tnum">
+                  <span className={cx('inline-flex items-center gap-0.5 rounded-full px-2 h-6 tnum', varTotal >= 0 ? 'bg-positivo-suave text-positivo-texto' : 'bg-perigo-suave text-perigo-texto')}>
                     {varTotal >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
                     {pct(Math.abs(varTotal))}
                   </span>
-                  contra os {per} dias anteriores ({medida === 'fat' ? dinheiro0(d.totAnt) : numero(d.totAnt)})
+                  <span className="text-fraco">contra os {per} dias anteriores ({medida === 'fat' ? dinheiro0(d.totAnt) : numero(d.totAnt)})</span>
                 </>
               )}
             </p>
           </div>
-          <div className="flex-1 min-h-[200px] mt-6">
-            <Grafico claro key={per} dados={d.serie} trecho={trecho} onTrecho={setTrecho} formato={fmt} comparar={comparar && d.totAnt > 0} rotulo={`Gráfico dos últimos ${per} dias. Arraste para somar um trecho.`} />
+          <div className="flex-1 min-h-[190px] mt-5">
+            <Grafico key={per} dados={d.serie} trecho={trecho} onTrecho={setTrecho} formato={fmt} comparar={comparar && d.totAnt > 0} rotulo={`Gráfico dos últimos ${per} dias. Arraste para somar um trecho.`} />
           </div>
-        </section>
+          </Cartao>
+        </div>
 
-        <Kpi titulo="Vendas fechadas" valor={<Rolo texto={numero(d.qtd)} />} delta={variacao(d.qtd, d.qtdAnt)} linha={d.linhas.qtd} />
-        <Kpi titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} anima />} delta={variacao(d.ticket, d.ticketAnt)} linha={d.linhas.ticket} />
-        <Kpi titulo="Peças por atendimento (PA)" valor={<Rolo texto={decimal(d.pa, 2)} />} delta={variacao(d.pa, d.paAnt)} linha={d.linhas.pa} />
-        <Kpi titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} anima />} delta={variacao(d.pm, d.pmAnt)} linha={d.linhas.pm} />
-        <Kpi titulo="Novos contatos" valor={<Rolo texto={numero(d.novos)} />} delta={variacao(d.novos, d.novosAnt)} linha={d.linhas.novos} />
-        <Kpi titulo="Taxa de fechamento" valor={<Rolo texto={pct(conversao, 0)} />} rodape={`${d.ganhos} ganhos e ${d.perdidos} perdidos no funil`} extra={<Anel v={conversao} />} />
+        <div className="xl:col-span-4 flex flex-col gap-4 min-w-0">
+          <Cartao className="p-3">
+            <h2 className="px-2 pt-2 pb-3 text-[15px] font-semibold tracking-[-0.01em]">Visão geral</h2>
+            <div className="cascata grid grid-cols-2 gap-2">
+              <Kpi titulo="Vendas fechadas" valor={<Rolo texto={numero(d.qtd)} />} delta={variacao(d.qtd, d.qtdAnt)} linha={d.linhas.qtd} />
+              <Kpi titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} anima />} delta={variacao(d.ticket, d.ticketAnt)} linha={d.linhas.ticket} />
+              <Kpi titulo="Peças por atendimento (PA)" valor={<Rolo texto={decimal(d.pa, 2)} />} delta={variacao(d.pa, d.paAnt)} linha={d.linhas.pa} />
+              <Kpi titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} anima />} delta={variacao(d.pm, d.pmAnt)} linha={d.linhas.pm} />
+              <Kpi titulo="Novos contatos" valor={<Rolo texto={numero(d.novos)} />} delta={variacao(d.novos, d.novosAnt)} linha={d.linhas.novos} />
+              <Kpi titulo="Taxa de fechamento" valor={<Rolo texto={pct(conversao, 0)} />} rodape={`${d.ganhos} ${d.ganhos === 1 ? 'ganho' : 'ganhos'} e ${d.perdidos} ${d.perdidos === 1 ? 'perdido' : 'perdidos'} no funil`} extra={<Medidor v={conversao} />} />
+            </div>
+          </Cartao>
+          <Cartao className="flex-1">
+          <TituloCartao acao={<Atalho to="/conversas">Conversas</Atalho>}>Esperando atendente</TituloCartao>
+          <ul className="px-5 pb-4">
+            {aguardando.slice(0, 5).map((c, i) => (
+              <li key={c.id} className={cx('py-2', i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/conversas/${c.id}`} className="flex items-center gap-3 text-sm group">
+                  <Avatar nome={nomeContato(c.contatoId)} tamanho={28} />
+                  <span className="flex-1 truncate group-hover:text-acento-texto">{nomeContato(c.contatoId)}</span>
+                  <span className="text-xs text-fraco2 shrink-0">{relativo(c.atualizadaEm)}</span>
+                </Link>
+              </li>
+            ))}
+            {!aguardando.length && <li className="text-sm text-fraco py-2">Ninguém esperando agora.</li>}
+          </ul>
+          </Cartao>
+        </div>
       </div>
 
-      <div className="cascata grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
-        <Cartao className="xl:col-span-2">
-          <TituloCartao acao={<Atalho to="/funil">Abrir funil</Atalho>}>{funil ? `Funil: ${funil.nome}` : 'Funil'}</TituloCartao>
-          <div className="px-5 pb-5 flex flex-col gap-2.5">
-            {porEtapa.map(({ e, qtd, valor }, i) => (
-              <Link key={e.id} to="/funil" className="etapa grid grid-cols-[110px_1fr_92px] sm:grid-cols-[140px_1fr_110px] items-center gap-3 sm:gap-4 text-sm">
-                <span className="text-fraco truncate">{e.nome}</span>
-                <div className="h-7 rounded-lg bg-elevado overflow-hidden">
-                  <Barra v={Math.max(0.02, valor / maxEtapa)} atraso={i} className={e.tipo === 'perdido' ? 'bg-perigo/80' : e.tipo === 'ganho' ? 'bg-grafico' : 'bg-azul'} />
-                </div>
-                <span className="text-right tnum">
-                  <span className="font-medium">{compact(valor)}</span> <span className="text-fraco text-xs">· {qtd}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Cartao>
-
+      <div className="cascata grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
         <Cartao>
           <TituloCartao acao={<Atalho to="/equipe">{soMeu ? "Ver detalhes" : "Equipe"}</Atalho>}>{soMeu ? 'Sua meta' : 'Ranking de vendas'}</TituloCartao>
           <ol className="px-5 pb-4 flex flex-col">
@@ -262,15 +268,16 @@ export function Painel() {
                     </div>
                   )}
                 </div>
-                <span className="text-sm tnum font-medium">{compact(valor)}</span>
+                <span className="w-[70px] text-right text-sm tnum font-medium">{compact(valor)}</span>
               </li>
             ))}
           </ol>
         </Cartao>
-      </div>
-
-      <div className="cascata grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
         <Cartao>
+          <TituloCartao>De onde vieram os novos contatos</TituloCartao>
+          <div className="px-5 pb-5">{d.origens.length ? <Rosca dados={d.origens} rotulo="contatos" /> : <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}</div>
+        </Cartao>
+        <Cartao className="md:col-span-2 xl:col-span-1">
           <TituloCartao>Mais vendidos</TituloCartao>
           <ul className="px-5 pb-4">
             {d.top.map((x, i) => (
@@ -282,7 +289,9 @@ export function Painel() {
             {!d.top.length && <li className="text-sm text-fraco py-2">Nenhuma venda no período.</li>}
           </ul>
         </Cartao>
+      </div>
 
+      <div className="cascata grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
         <Cartao>
           <TituloCartao acao={<Atalho to="/produtos">Estoque</Atalho>}>Repor estoque</TituloCartao>
           <ul className="px-5 pb-4">
@@ -295,23 +304,6 @@ export function Painel() {
             {!semEstoque.length && <li className="text-sm text-fraco py-2">Estoque em dia.</li>}
           </ul>
         </Cartao>
-
-        <Cartao>
-          <TituloCartao acao={<Atalho to="/conversas">Conversas</Atalho>}>Esperando atendente</TituloCartao>
-          <ul className="px-5 pb-4">
-            {aguardando.slice(0, 5).map((c, i) => (
-              <li key={c.id} className={cx('py-2', i > 0 && 'border-t border-borda/60')}>
-                <Link to={`/conversas/${c.id}`} className="flex items-center gap-3 text-sm group">
-                  <Avatar nome={nomeContato(c.contatoId)} tamanho={28} />
-                  <span className="flex-1 truncate group-hover:text-acento-texto">{nomeContato(c.contatoId)}</span>
-                  <span className="text-xs text-fraco2 shrink-0">{relativo(c.atualizadaEm)}</span>
-                </Link>
-              </li>
-            ))}
-            {!aguardando.length && <li className="text-sm text-fraco py-2">Ninguém esperando agora.</li>}
-          </ul>
-        </Cartao>
-
         <Cartao>
           <TituloCartao acao={<Atalho to="/tarefas">Tarefas</Atalho>}>Para hoje</TituloCartao>
           <ul className="px-5 pb-4">
@@ -325,22 +317,6 @@ export function Painel() {
           </ul>
         </Cartao>
       </div>
-
-      <Cartao className="mt-4">
-        <TituloCartao>De onde vieram os novos contatos</TituloCartao>
-        <div className="px-5 pb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-          {d.origens.map(([o, q], i) => (
-            <div key={o}>
-              <p className="font-display text-3xl tnum"><Rolo texto={String(q)} /></p>
-              <p className="text-[13px] text-fraco mt-1">{o}</p>
-              <div className="mt-2 h-1 rounded-full bg-suave">
-                <Barra v={q / maxOrigem} atraso={i} className="bg-grafico" />
-              </div>
-            </div>
-          ))}
-          {!d.origens.length && <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}
-        </div>
-      </Cartao>
     </div>
   )
 }
@@ -355,13 +331,14 @@ function Atalho({ to, children }: { to: string; children: React.ReactNode }) {
 
 function Kpi({ titulo, valor, delta, rodape, linha, extra }: { titulo: string; valor: React.ReactNode; delta?: number | null; rodape?: string; linha?: number[]; extra?: React.ReactNode }) {
   return (
-    <Cartao className="xl:col-span-2 p-5 flex flex-col justify-between gap-3 min-h-[160px]">
-      <h2 className="text-[13px] leading-snug text-fraco">{titulo}</h2>
-      {linha ? <Tendencia valores={linha} className="h-9 my-1 mx-1" /> : <div className="h-11">{extra}</div>}
-      <div className="@container">
-        <p className="font-display text-[clamp(20px,13.5cqw,36px)] leading-none tracking-[-0.03em] whitespace-nowrap">{valor}</p>
-        <div className="mt-2">{rodape ? <p className="text-xs leading-snug text-fraco">{rodape}</p> : <Delta v={delta ?? null} />}</div>
+    <div className="kpi rounded-2xl bg-elevado p-3.5 flex flex-col gap-2 min-w-0">
+      <h3 className="text-[13px] leading-snug text-fraco">{titulo}</h3>
+      <div className="@container flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+        <p className="font-display text-[clamp(22px,15cqw,30px)] leading-none whitespace-nowrap">{valor}</p>
+        {!rodape && <Delta v={delta ?? null} />}
       </div>
-    </Cartao>
+      {linha ? <Tendencia valores={linha} className="h-9 mt-auto mx-1" /> : <div className="mt-auto flex flex-col items-center gap-1">{extra}</div>}
+      {rodape && <p className="text-[11px] leading-snug text-fraco text-center">{rodape}</p>}
+    </div>
   )
 }

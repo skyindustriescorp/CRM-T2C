@@ -5,7 +5,7 @@ const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
 const img = (n) => path.join(__dirname, 'img', n + '.jpg');
 const RECORTES = ['contato-editar','venda-aberta','produto-novo','venda-nova','contato-novo','tarefa-nova','estoque-ajuste','pessoa-nova','negocio-novo','negocio-aberto'];
 (async () => {
-  const b = await chromium.launch({args:['--lang=pt-BR']});
+  const b = await chromium.launch({args:['--lang=pt-BR','--enable-unsafe-swiftshader']});
   const ctx = await b.newContext({ viewport:{width:1280,height:800}, deviceScaleFactor:1.5, locale:'pt-BR' });
   const p = await ctx.newPage(); const erros=[]; p.on('pageerror',e=>erros.push(e.message));
   const shot = async (n, opts={}) => { await p.waitForTimeout(1500); await p.screenshot({ path: img(n), type:'jpeg', quality:82, ...opts }); if (RECORTES.includes(n)) await p.locator('[role=dialog]').last().screenshot({ path: img(n + '-g'), type:'jpeg', quality:82 }); console.log('ok',n); };
