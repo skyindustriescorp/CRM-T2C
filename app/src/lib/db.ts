@@ -3,6 +3,8 @@ import type { NomeTabela, Sessao, Tabelas, Usuario } from './types'
 import { cargoEfetivo, pode, type Acao } from './perm'
 import { gerarSeed } from './seed'
 import { hashSenha } from './hash'
+import { garantirEmpresaNova } from './empresaNova'
+import type { Lote } from './io/importar'
 export { hashSenha }
 
 /**
@@ -30,11 +32,16 @@ const ouvintes = new Set<() => void>()
 function carregar(): Banco {
   try {
     const bruto = localStorage.getItem(CHAVE)
-    if (bruto) return JSON.parse(bruto) as Banco
+    if (bruto) {
+      const b = JSON.parse(bruto) as Banco
+      if (garantirEmpresaNova(b)) salvarBanco(b)
+      return b
+    }
   } catch {
     /* dados corrompidos: recria */
   }
   const novo = gerarSeed()
+  garantirEmpresaNova(novo)
   salvarBanco(novo)
   return novo
 }
@@ -42,8 +49,9 @@ function carregar(): Banco {
 function salvarBanco(b: Banco) {
   try {
     localStorage.setItem(CHAVE, JSON.stringify(b))
+    return true
   } catch {
-    /* sem espaço ou modo privado: segue só em memória */
+    return false // sem espaço ou modo privado: segue só em memória
   }
 }
 
@@ -120,7 +128,7 @@ function checar(s: Sessao, acao: Acao, tabela: NomeTabela, row?: Record<string, 
   return u
 }
 
-function auditar(s: Sessao, acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'exportou' | 'restaurou', entidade: string, entidadeId: string | null, resumo: string) {
+function auditar(s: Sessao, acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'exportou' | 'importou' | 'restaurou', entidade: string, entidadeId: string | null, resumo: string) {
   banco.auditoria.unshift({
     id: novoId(),
     empresaId: s.empresaId,
@@ -217,12 +225,68 @@ export const db = {
     mudou()
   },
 
+  /**
+   * Grava uma importação inteira de uma vez, ou nada. Cada linha passa pela mesma permissão de um cadastro feito à mão.
+   * Devolve a função que desfaz. No banco real isto é uma função única no servidor, dentro de uma transação.
+   */
+  importar(s: Sessao, lote: Lote, resumo: string): () => void {
+    const empresaId = s.empresaId
+    if (!empresaId) throw new ErroPermissao()
+    checar(s, 'editar', 'configs', banco.configs.find((c) => c.empresaId === empresaId) as unknown as Record<string, unknown>) // só dono e gerente importam
+    const antes = { ...banco, auditoria: [...banco.auditoria] }
+    const T = ['contatos', 'produtos', 'vendas', 'negocios'] as const
+    const criados = new Set<string>()
+    const editados = new Map<string, Record<string, unknown>>()
+    try {
+      for (const t of T) {
+        const novos = lote.criar[t].map((r) => ({ ...r, empresaId }))
+        novos.forEach((r) => {
+          checar(s, 'criar', t, r as unknown as Record<string, unknown>)
+          criados.add(r.id)
+        })
+        ;(banco as unknown as Record<string, unknown[]>)[t] = [...novos, ...banco[t]]
+      }
+      for (const t of ['contatos', 'produtos'] as const) {
+        const patches = new Map(lote.editar[t].map((p) => [p.id, p]))
+        ;(banco as unknown as Record<string, unknown[]>)[t] = banco[t].map((r) => {
+          const p = patches.get(r.id)
+          if (!p || r.empresaId !== empresaId) return r
+          checar(s, 'editar', t, r as unknown as Record<string, unknown>)
+          editados.set(r.id, r as unknown as Record<string, unknown>)
+          return { ...r, ...p, id: r.id, empresaId }
+        })
+      }
+      if (Object.keys(lote.config).length)
+        banco.configs = banco.configs.map((c) => {
+          if (c.empresaId !== empresaId) return c
+          checar(s, 'editar', 'configs', c as unknown as Record<string, unknown>)
+          return { ...c, ...lote.config }
+        })
+      auditar(s, 'importou', 'importacao', null, resumo)
+      if (!salvarBanco(banco)) throw new ErroPermissao('Não coube na memória deste navegador. Nesta versão de demonstração, importe um arquivo menor.')
+    } catch (e) {
+      banco = antes
+      salvarBanco(banco)
+      throw e
+    }
+    mudou()
+    return () => {
+      for (const t of T) {
+        checar(s, 'apagar', t)
+        ;(banco as unknown as Record<string, unknown[]>)[t] = (banco[t] as { id: string }[]).filter((r) => !criados.has(r.id)).map((r) => editados.get(r.id) ?? r)
+      }
+      auditar(s, 'importou', 'importacao', null, `Desfez: ${resumo}`)
+      mudou()
+    }
+  },
+
   usuario(id: string) {
     return banco.usuarios.find((u) => u.id === id)
   },
 
   restaurarExemplo() {
     banco = gerarSeed()
+    garantirEmpresaNova(banco)
     mudou()
   },
 }

@@ -6,11 +6,11 @@ import { Avatar, Botao, Cabecalho, Cartao, Dinheiro, Etiqueta, Pilulas, TituloCa
 import { Barra, Grafico, type Trecho } from '../components/Grafico'
 import { Medidor, Rolo, Rosca, Tendencia } from '../components/movimento'
 import { MapaFunil } from '../components/MapaFunil'
-import { calcPA, compact, decimal, dinheiro, dinheiro0, hoje, numero, pct, pecasVenda, relativo, totalVenda } from '../lib/format'
+import { PrimeirosPassos } from '../components/PrimeirosPassos'
+import { calcPA, compact, data, decimal, diaLocal, diasEntre, dinheiro, dinheiro0, hoje, inicioPeriodo, numero, pct, pecasVenda, relativo, totalVenda } from '../lib/format'
 
 type Periodo = '7' | '30' | '90' | '180'
 type Medida = 'fat' | 'qtd' | 'pecas'
-const DIA = 86400000
 
 function variacao(atual: number, antes: number) {
   if (!antes) return null
@@ -49,61 +49,59 @@ export function Painel() {
 
   const d = useMemo(() => {
     const n = Number(per)
-    const agora = Date.now()
-    const ini = agora - n * DIA
-    const iniAnt = ini - n * DIA
-    const noPer = vendas.filter((v) => new Date(v.criadoEm).getTime() >= ini)
-    const ant = vendas.filter((v) => {
-      const t = new Date(v.criadoEm).getTime()
-      return t >= iniAnt && t < ini
-    })
+    const ini = inicioPeriodo(n), iniAnt = inicioPeriodo(n * 2)
+    const antesDe = (dia: string) => dia >= iniAnt && dia < ini
+    const noPer = vendas.filter((v) => v.data >= ini)
+    const ant = vendas.filter((v) => antesDe(v.data))
     const soma = (l: typeof vendas) => l.reduce((s, v) => s + totalVenda(v), 0)
+    const contar = (l: typeof vendas) => l.reduce((s, v) => s + pecasVenda(v), 0)
     const fat = soma(noPer)
     const fatAnt = soma(ant)
-    const pecas = noPer.reduce((s, v) => s + pecasVenda(v), 0)
-    const pecasAnt = ant.reduce((s, v) => s + pecasVenda(v), 0)
+    const pecas = contar(noPer)
+    const pecasAnt = contar(ant)
+    // cada posição é um dia do período
+    const porDia = <T,>(l: T[], dia: (x: T) => string, de: string) => {
+      const dias: T[][] = Array.from({ length: n }, () => [])
+      l.forEach((x) => dias[Math.min(n - 1, Math.max(0, diasEntre(de, dia(x))))].push(x))
+      return (i: number, f: number) => dias.slice(Math.max(0, i), Math.max(0, f)).flat()
+    }
+    const vDia = porDia(noPer, (v) => v.data, ini), aDia = porDia(ant, (v) => v.data, iniAnt)
 
     // série do gráfico
     const semanal = n > 30
     const passo = semanal ? 7 : 1
     const baldes = Math.ceil(n / passo)
-    const entre = <T extends { criadoEm: string }>(l: T[], de: number, ate: number) => l.filter((x) => {
-      const t = new Date(x.criadoEm).getTime()
-      return t > de && t <= ate
-    })
-    const medir = { fat: soma, qtd: (l: typeof vendas) => l.length, pecas: (l: typeof vendas) => l.reduce((s, v) => s + pecasVenda(v), 0) }[medida]
-    const curta = (t: number) => new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '')
+    const medir = { fat: soma, qtd: (l: typeof vendas) => l.length, pecas: contar }[medida]
     const serie = Array.from({ length: baldes }, (_, i) => {
-      const fim = agora - (baldes - 1 - i) * passo * DIA
-      const comeco = fim - passo * DIA
-      return { rotulo: curta(fim), valor: medir(entre(noPer, comeco, fim)), antes: medir(entre(ant, comeco - n * DIA, fim - n * DIA)) }
+      const fim = n - (baldes - 1 - i) * passo
+      const d = new Date()
+      d.setDate(d.getDate() - (n - fim))
+      return { rotulo: data(diaLocal(d)), valor: medir(vDia(fim - passo, fim)), antes: medir(aDia(fim - passo, fim)) }
     })
 
     // tendência de cada número, em 10 fatias (7 no período de 7 dias); fatia sem venda repete a anterior
-    const fatias = Math.min(10, n)
-    const tam = (n / fatias) * DIA
+    const fatias = Math.min(10, n), tam = n / fatias
     const linha = (f: (l: typeof vendas) => number | null) => {
       let ult = 0
-      return Array.from({ length: fatias }, (_, i) => (ult = f(entre(noPer, ini + i * tam, ini + (i + 1) * tam)) ?? ult))
+      return Array.from({ length: fatias }, (_, i) => (ult = f(vDia(i * tam, (i + 1) * tam)) ?? ult))
     }
-    const meusContatos = contatos.filter((c) => !soMeu || c.responsavelId === usuario?.id)
+    // cadastros trazidos de planilha não são gente nova chegando
+    const chegaram = contatos.filter((c) => !c.importado && (!soMeu || c.responsavelId === usuario?.id)).map((c) => ({ c, dia: diaLocal(c.criadoEm) }))
+    const novosL = chegaram.filter((x) => x.dia >= ini)
+    const cDia = porDia(novosL, (x) => x.dia, ini)
     const linhas = {
       qtd: linha((l) => l.length),
       ticket: linha((l) => (l.length ? soma(l) / l.length : null)),
       pa: linha((l) => (l.length ? calcPA(l) : null)),
-      pm: linha((l) => (l.length ? soma(l) / Math.max(1, l.reduce((s, v) => s + pecasVenda(v), 0)) : null)),
-      novos: Array.from({ length: fatias }, (_, i) => entre(meusContatos, ini + i * tam, ini + (i + 1) * tam).length),
+      pm: linha((l) => (l.length ? soma(l) / Math.max(1, contar(l)) : null)),
+      novos: Array.from({ length: fatias }, (_, i) => cDia(i * tam, (i + 1) * tam).length),
     }
+    const novos = novosL.length
+    const novosAnt = chegaram.filter((x) => antesDe(x.dia)).length
 
-    const novos = contatos.filter((c) => new Date(c.criadoEm).getTime() >= ini && (!soMeu || c.responsavelId === usuario?.id)).length
-    const novosAnt = contatos.filter((c) => {
-      const t = new Date(c.criadoEm).getTime()
-      return t >= iniAnt && t < ini && (!soMeu || c.responsavelId === usuario?.id)
-    }).length
-
-    // conversão do funil principal
+    // conversão do funil
     const etapasTipo = new Map(funis.flatMap((f) => f.etapas.map((e) => [e.id, e.tipo] as const)))
-    const negPer = negocios.filter((x) => new Date(x.atualizadoEm).getTime() >= ini && (!soMeu || x.responsavelId === usuario?.id))
+    const negPer = negocios.filter((x) => diaLocal(x.atualizadoEm) >= ini && (!soMeu || x.responsavelId === usuario?.id))
     const ganhos = negPer.filter((x) => etapasTipo.get(x.etapaId) === 'ganho').length
     const perdidos = negPer.filter((x) => etapasTipo.get(x.etapaId) === 'perdido').length
 
@@ -127,7 +125,7 @@ export function Painel() {
 
     // origem dos contatos
     const porOrigem = new Map<string, number>()
-    contatos.filter((c) => new Date(c.criadoEm).getTime() >= ini).forEach((c) => porOrigem.set(c.origem, (porOrigem.get(c.origem) ?? 0) + 1))
+    novosL.forEach(({ c }) => porOrigem.set(c.origem, (porOrigem.get(c.origem) ?? 0) + 1))
     const origens = [...porOrigem.entries()].sort((a, b) => b[1] - a[1])
 
     return { fat, fatAnt, serie, linhas, semanal, tot: medir(noPer), totAnt: medir(ant), qtd: noPer.length, qtdAnt: ant.length, ticket: noPer.length ? fat / noPer.length : 0, ticketAnt: ant.length ? fatAnt / ant.length : 0, pa: calcPA(noPer), paAnt: calcPA(ant), pm: pecas ? fat / pecas : 0, pmAnt: pecasAnt ? fatAnt / pecasAnt : 0, pecas, novos, novosAnt, ganhos, perdidos, ranking, top, origens }
@@ -158,6 +156,10 @@ export function Painel() {
   }
   const conversao = d.ganhos + d.perdidos ? d.ganhos / (d.ganhos + d.perdidos) : 0
 
+  // para onde cada número leva; o vendedor não tem Relatórios, então vai para as próprias listas
+  const rel = (ver: string) => (soMeu ? `/vendas?periodo=${per}` : `/relatorios?ver=${ver}&periodo=${per}`)
+  const linhaLink = 'flex items-center justify-between gap-3 py-2.5 text-sm hover:text-acento-texto transition-colors'
+
   return (
     <div>
       <Cabecalho
@@ -183,15 +185,20 @@ export function Painel() {
         }
       />
 
+      <PrimeirosPassos />
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <div className="xl:col-span-8 flex flex-col gap-4 min-w-0">
-          {etapas.length > 0 && <MapaFunil etapas={etapas} />}
+          {etapas.length > 0 && <MapaFunil etapas={etapas} para={(id) => `/funil?etapa=${id}`} />}
           <Cartao className="flex-1 p-5 sm:p-6 flex flex-col min-h-[400px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Pilulas<Medida> rotulo="O que ver no gráfico" valor={medida} onChange={setMedida} opcoes={[{ v: 'fat', t: 'Faturamento' }, { v: 'qtd', t: 'Vendas' }, { v: 'pecas', t: 'Peças' }]} />
+            <div className="flex items-center gap-4">
             <label className={cx('flex items-center gap-2 text-[13px] text-fraco', d.totAnt > 0 ? 'hover:text-texto cursor-pointer' : 'opacity-50')} title={d.totAnt > 0 ? undefined : 'Não há vendas no período anterior'}>
               <input type="checkbox" checked={comparar && d.totAnt > 0} disabled={!d.totAnt} onChange={(e) => setComparar(e.target.checked)} /> Comparar com antes
             </label>
+            <Atalho to={rel(medida === 'fat' ? 'receita' : medida === 'qtd' ? 'vendas' : 'pa')}>Detalhes</Atalho>
+            </div>
           </div>
           <div className="@container mt-5">
             <p className="font-display whitespace-nowrap text-[clamp(34px,8.6cqw,58px)] leading-none">
@@ -226,12 +233,12 @@ export function Painel() {
           <Cartao className="p-3">
             <h2 className="px-2 pt-2 pb-3 text-[15px] font-semibold tracking-[-0.01em]">Visão geral</h2>
             <div className="cascata grid grid-cols-2 gap-2">
-              <Kpi titulo="Vendas fechadas" valor={<Rolo texto={numero(d.qtd)} />} delta={variacao(d.qtd, d.qtdAnt)} linha={d.linhas.qtd} />
-              <Kpi titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} anima />} delta={variacao(d.ticket, d.ticketAnt)} linha={d.linhas.ticket} />
-              <Kpi titulo="Peças por atendimento (PA)" valor={<Rolo texto={decimal(d.pa, 2)} />} delta={variacao(d.pa, d.paAnt)} linha={d.linhas.pa} />
-              <Kpi titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} anima />} delta={variacao(d.pm, d.pmAnt)} linha={d.linhas.pm} />
-              <Kpi titulo="Novos contatos" valor={<Rolo texto={numero(d.novos)} />} delta={variacao(d.novos, d.novosAnt)} linha={d.linhas.novos} />
-              <Kpi titulo="Taxa de fechamento" valor={<Rolo texto={pct(conversao, 0)} />} rodape={`${d.ganhos} ${d.ganhos === 1 ? 'ganho' : 'ganhos'} e ${d.perdidos} ${d.perdidos === 1 ? 'perdido' : 'perdidos'} no funil`} extra={<Medidor v={conversao} />} />
+              <Kpi para={`/vendas?periodo=${per}`} titulo="Vendas fechadas" valor={<Rolo texto={numero(d.qtd)} />} delta={variacao(d.qtd, d.qtdAnt)} linha={d.linhas.qtd} />
+              <Kpi para={rel('ticket')} titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} anima />} delta={variacao(d.ticket, d.ticketAnt)} linha={d.linhas.ticket} />
+              <Kpi para={rel('pa')} titulo="Peças por atendimento (PA)" valor={<Rolo texto={decimal(d.pa, 2)} />} delta={variacao(d.pa, d.paAnt)} linha={d.linhas.pa} />
+              <Kpi para={rel('pm')} titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} anima />} delta={variacao(d.pm, d.pmAnt)} linha={d.linhas.pm} />
+              <Kpi para={`/contatos?periodo=${per}`} titulo="Novos contatos" valor={<Rolo texto={numero(d.novos)} />} delta={variacao(d.novos, d.novosAnt)} linha={d.linhas.novos} />
+              <Kpi para={soMeu ? '/funil' : rel('fechamento')} titulo="Taxa de fechamento" valor={<Rolo texto={pct(conversao, 0)} />} rodape={`${d.ganhos} ${d.ganhos === 1 ? 'ganho' : 'ganhos'} e ${d.perdidos} ${d.perdidos === 1 ? 'perdido' : 'perdidos'} no funil`} extra={<Medidor v={conversao} />} />
             </div>
           </Cartao>
           <Cartao className="flex-1">
@@ -257,7 +264,8 @@ export function Painel() {
           <TituloCartao acao={<Atalho to="/equipe">{soMeu ? "Ver detalhes" : "Equipe"}</Atalho>}>{soMeu ? 'Sua meta' : 'Ranking de vendas'}</TituloCartao>
           <ol className="px-5 pb-4 flex flex-col">
             {d.ranking.slice(0, 5).map(({ u, valor, meta }, i) => (
-              <li key={u.id} className={cx('flex items-center gap-3 py-2.5', i > 0 && 'border-t border-borda/60')}>
+              <li key={u.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/vendas?vendedor=${u.id}&periodo=${per}`} className="flex items-center gap-3 py-2.5 hover:text-acento-texto transition-colors">
                 <span className="w-4 text-xs text-fraco2 tnum">{i + 1}</span>
                 <Avatar nome={u.nome} />
                 <div className="flex-1 min-w-0">
@@ -269,21 +277,25 @@ export function Painel() {
                   )}
                 </div>
                 <span className="w-[70px] text-right text-sm tnum font-medium">{compact(valor)}</span>
+                </Link>
               </li>
             ))}
+            {!d.ranking.length && <li className="text-sm text-fraco py-2">Cadastre os vendedores para ver quem vende mais.</li>}
           </ol>
         </Cartao>
         <Cartao>
           <TituloCartao>De onde vieram os novos contatos</TituloCartao>
-          <div className="px-5 pb-5">{d.origens.length ? <Rosca dados={d.origens} rotulo="contatos" /> : <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}</div>
+          <div className="px-5 pb-5">{d.origens.length ? <Rosca dados={d.origens} rotulo="contatos" para={(o) => `/contatos?origem=${encodeURIComponent(o)}&periodo=${per}`} /> : <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}</div>
         </Cartao>
         <Cartao className="md:col-span-2 xl:col-span-1">
           <TituloCartao>Mais vendidos</TituloCartao>
           <ul className="px-5 pb-4">
             {d.top.map((x, i) => (
-              <li key={x.p!.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
-                <span className="truncate">{x.p!.nome}</span>
-                <span className="tnum text-fraco shrink-0">{compact(x.valor)}</span>
+              <li key={x.p!.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/vendas?produto=${x.p!.id}&periodo=${per}`} className={linhaLink}>
+                  <span className="truncate">{x.p!.nome}</span>
+                  <span className="tnum text-fraco shrink-0">{compact(x.valor)}</span>
+                </Link>
               </li>
             ))}
             {!d.top.length && <li className="text-sm text-fraco py-2">Nenhuma venda no período.</li>}
@@ -296,9 +308,11 @@ export function Painel() {
           <TituloCartao acao={<Atalho to="/produtos">Estoque</Atalho>}>Repor estoque</TituloCartao>
           <ul className="px-5 pb-4">
             {semEstoque.slice(0, 5).map((p, i) => (
-              <li key={p.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
+              <li key={p.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/produtos?repor=${p.id}`} className={linhaLink}>
                 <span className="truncate">{p.nome}</span>
                 {p.estoque === 0 ? <Etiqueta tom="perigo">Sem estoque</Etiqueta> : <Etiqueta tom="aviso">{p.estoque} un.</Etiqueta>}
+                </Link>
               </li>
             ))}
             {!semEstoque.length && <li className="text-sm text-fraco py-2">Estoque em dia.</li>}
@@ -308,9 +322,11 @@ export function Painel() {
           <TituloCartao acao={<Atalho to="/tarefas">Tarefas</Atalho>}>Para hoje</TituloCartao>
           <ul className="px-5 pb-4">
             {minhasTarefas.slice(0, 5).map((t, i) => (
-              <li key={t.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
+              <li key={t.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/tarefas?tarefa=${t.id}`} className={linhaLink}>
                 <span className="truncate">{t.titulo}</span>
                 {t.vence < hoje() ? <Etiqueta tom="perigo">Atrasada</Etiqueta> : <Etiqueta tom="aviso">Hoje</Etiqueta>}
+                </Link>
               </li>
             ))}
             {!minhasTarefas.length && <li className="text-sm text-fraco py-2">Nada pendente para hoje.</li>}
@@ -329,16 +345,16 @@ function Atalho({ to, children }: { to: string; children: React.ReactNode }) {
   )
 }
 
-function Kpi({ titulo, valor, delta, rodape, linha, extra }: { titulo: string; valor: React.ReactNode; delta?: number | null; rodape?: string; linha?: number[]; extra?: React.ReactNode }) {
+function Kpi({ para, titulo, valor, delta, rodape, linha, extra }: { para: string; titulo: string; valor: React.ReactNode; delta?: number | null; rodape?: string; linha?: number[]; extra?: React.ReactNode }) {
   return (
-    <div className="kpi rounded-2xl bg-elevado p-3.5 flex flex-col gap-2 min-w-0">
-      <h3 className="text-[13px] leading-snug text-fraco">{titulo}</h3>
+    <Link to={para} className="kpi group rounded-2xl bg-elevado p-3.5 flex flex-col gap-2 min-w-0">
+      <h3 className="text-[13px] leading-snug text-fraco flex justify-between gap-1">{titulo}<ArrowUpRight className="kpi-seta size-4 shrink-0" /></h3>
       <div className="@container flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
         <p className="font-display text-[clamp(22px,15cqw,30px)] leading-none whitespace-nowrap">{valor}</p>
         {!rodape && <Delta v={delta ?? null} />}
       </div>
       {linha ? <Tendencia valores={linha} className="h-9 mt-auto mx-1" /> : <div className="mt-auto flex flex-col items-center gap-1">{extra}</div>}
       {rodape && <p className="text-[11px] leading-snug text-fraco text-center">{rodape}</p>}
-    </div>
+    </Link>
   )
 }

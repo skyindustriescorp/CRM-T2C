@@ -8,6 +8,7 @@ import { Cenario } from '../components/Cenario'
 const DEMO = [
   { grupo: 'Casa Aurora Móveis', contas: [['Marina', 'Dono', 'marina@aurora.demo'], ['Rafael', 'Gerente', 'rafael@aurora.demo'], ['Bianca', 'Vendedor', 'bianca@aurora.demo']] },
   { grupo: 'Vértice Academia', contas: [['Carlos', 'Dono', 'carlos@vertice.demo'], ['Thiago', 'Vendedor', 'thiago@vertice.demo']] },
+  { grupo: 'Empresa nova, do zero', contas: [['Você', 'Dono', 'conta@nova.demo']] },
   { grupo: 'T2C', contas: [['Equipe T2C', 'Admin', 'admin@t2c.demo']] },
 ]
 
@@ -32,7 +33,7 @@ export function Login() {
           <span className="text-sm font-semibold">Sistema CRM T2C</span>
         </div>
         <h1 className="relative font-display text-[clamp(40px,5.6vw,84px)] leading-[0.98] max-w-[11ch] my-8">Tudo da sua empresa num lugar só.</h1>
-        <Vidro className="max-w-md rounded-[22px] px-5 py-4 text-[15px] font-medium">Conversas do WhatsApp, clientes, funil, vendas, estoque e equipe. Cada empresa vê só os próprios dados.</Vidro>
+        <Vidro className="max-w-md rounded-2xl px-5 py-4 text-[15px] font-medium">Conversas do WhatsApp, clientes, funil, vendas, estoque e equipe. Cada empresa vê só os próprios dados.</Vidro>
       </section>
 
       <section className="relative flex items-center justify-center p-6 lg:py-8">

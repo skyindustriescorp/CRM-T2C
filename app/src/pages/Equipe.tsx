@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db, hashSenha } from '../lib/db'
@@ -7,7 +7,13 @@ import { nomeCargo } from '../lib/perm'
 import type { Cargo, Usuario } from '../lib/types'
 import { Avatar, Botao, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Selecao, cx, useAvisos } from '../components/ui'
 import { Barra } from '../components/Grafico'
-import { calcPA, compact, decimal, pct, totalVenda } from '../lib/format'
+import { calcPA, compact, decimal, hoje, pct, totalVenda } from '../lib/format'
+
+/** Número pequeno do cartão. Com `para`, abre a lista que explica o número. */
+function Dado({ t, v, para }: { t: string; v: string | number; para?: string }) {
+  const c = <><dt className="text-[11px] text-fraco2">{t}</dt><dd className="tnum">{v}</dd></>
+  return para ? <Link to={para} className="-m-1.5 p-1.5 rounded-lg hover:bg-elevado transition-colors">{c}</Link> : <div>{c}</div>
+}
 
 export function Equipe() {
   const { sessao, usuario, cargo, pode } = useAuth()
@@ -24,7 +30,7 @@ export function Equipe() {
     if (params.get('perfil') && usuario) setForm({ u: usuario })
   }, [params, usuario])
 
-  const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10)
+  const inicioMes = hoje().slice(0, 8) + '01'
   const linhas = useMemo(
     () =>
       usuarios
@@ -71,12 +77,12 @@ export function Equipe() {
                   </>
                 )}
               </div>
-              <dl className="grid grid-cols-5 gap-2 text-sm pt-3 border-t border-borda">
-                <div><dt className="text-[11px] text-fraco2">Vendas</dt><dd className="tnum">{qtd}</dd></div>
-                <div><dt className="text-[11px] text-fraco2" title="Peças por atendimento">PA</dt><dd className="tnum">{qtd ? decimal(pa, 1) : '—'}</dd></div>
-                <div><dt className="text-[11px] text-fraco2">Comissão</dt><dd className="tnum">{u.comissao ? compact((total * u.comissao) / 100) : '—'}</dd></div>
-                <div><dt className="text-[11px] text-fraco2">Contatos</dt><dd className="tnum">{nc}</dd></div>
-                <div><dt className="text-[11px] text-fraco2">Negócios</dt><dd className="tnum">{abertos}</dd></div>
+              <dl className="grid grid-cols-5 gap-2 text-sm pt-4 border-t border-borda">
+                <Dado t="Vendas" v={qtd} para={`/vendas?vendedor=${u.id}&periodo=mes`} />
+                <Dado t="PA" v={qtd ? decimal(pa, 1) : '—'} para={soEu ? undefined : '/relatorios?ver=pa&periodo=30'} />
+                <Dado t="Comissão" v={u.comissao ? compact((total * u.comissao) / 100) : '—'} />
+                <Dado t="Contatos" v={nc} para={`/contatos?responsavel=${u.id}`} />
+                <Dado t="Negócios" v={abertos} para={`/funil?responsavel=${u.id}`} />
               </dl>
               {(pode('editar', 'usuarios', u) || u.id === usuario?.id) && (
                 <Botao tamanho="sm" onClick={() => setForm({ u })}>{u.id === usuario?.id ? 'Editar meu perfil' : 'Editar'}</Botao>

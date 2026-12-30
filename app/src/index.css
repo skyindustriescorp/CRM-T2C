@@ -17,7 +17,12 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Inter", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
-  --radius-cx: 14px;
+  /* Raios. Onde existe o canto squircle eles crescem (ver mais abaixo), porque a curva dele é mais cheia. */
+  --radius-cx: 20px;
+  --radius-2xl: 16px;
+  --radius-campo: 12px;
+  --radius-lg: 10px;
+  --radius-md: 7px;
 }
 
 /* Cores por papel. Os valores mudam com o tema (claro/escuro) logo abaixo. */
@@ -203,7 +208,10 @@ body { margin: 0; min-height: 100dvh; }
 
 /* Cantos no formato dos ícones da Apple, onde o navegador já sabe fazer. */
 @supports (corner-shape: squircle) {
-  .rounded-cx { border-radius: 24px; corner-shape: squircle; }
+  :root { --radius-cx: 36px; --radius-2xl: 26px; --radius-campo: 18px; --radius-lg: 16px; --radius-md: 10px; }
+  *, ::before, ::after { corner-shape: squircle; }
+  /* pontinhos continuam redondos */
+  .size-1\.5, .size-2, .size-2\.5, .tendencia-ponto { corner-shape: round; }
 }
 
 /* ---------- Troca de página ---------- */
@@ -242,19 +250,19 @@ body { margin: 0; min-height: 100dvh; }
 .rolo-rapido .rolo-fita { transition-duration: 220ms; }
 @keyframes rolar { from { transform: none; } }
 
-.tendencia { fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: desenha 1100ms var(--sai) backwards 200ms; }
+.tendencia { fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linecap: round; animation: desenha 1100ms var(--sai) backwards 200ms; }
 .tendencia-ponto { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 9px; background: var(--grafico); box-shadow: 0 0 0 2px var(--superficie); animation: fundo 200ms ease backwards 1100ms; }
-@keyframes desenha { from { stroke-dashoffset: 1; } }
+@keyframes desenha { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 .anel { stroke-dasharray: var(--v) 1; transition: stroke-dasharray 700ms var(--sai); animation: anel 1100ms var(--sai) backwards 200ms; }
 @keyframes anel { from { stroke-dasharray: 0 1; } }
 
 /* ---------- Gráficos ---------- */
 .grafico { --col: var(--coluna); --col-ativa: var(--grafico); --col-antes: var(--fraco2); color: var(--fraco); }
-.coluna { width: calc(100% - clamp(3px, 28%, 18px)); max-width: 56px; border-radius: min(8px, 1vw); background: var(--col); transform-origin: bottom; transition: height 620ms var(--mola), background-color 160ms, opacity 160ms; animation: cresce 700ms var(--mola) backwards; animation-delay: calc(var(--i) * 320ms + 120ms); }
+.coluna { width: calc(100% - clamp(3px, 28%, 18px)); max-width: 56px; border-radius: var(--radius-lg); background: var(--col); transform-origin: bottom; transition: height 620ms var(--mola), background-color 160ms, opacity 160ms; animation: cresce 700ms var(--mola) backwards; animation-delay: calc(var(--i) * 320ms + 120ms); }
 .coluna-ativa { background: linear-gradient(color-mix(in srgb, var(--col-ativa) 75%, #fff), var(--col-ativa)); box-shadow: 0 0 18px color-mix(in srgb, var(--col-ativa) 42%, transparent); }
 .coluna-fraca { opacity: .42; }
 @keyframes cresce { from { transform: scaleY(0); } }
-.lente-grafico { inset-block: -6px; top: -6px; height: auto; border-radius: 12px; transition: left 260ms var(--mola), width 260ms var(--mola), opacity 160ms; }
+.lente-grafico { inset-block: -6px; top: -6px; height: auto; border-radius: var(--radius-campo); transition: left 260ms var(--mola), width 260ms var(--mola), opacity 160ms; }
 .linha-antes { fill: none; stroke: var(--col-antes); stroke-width: 2; stroke-dasharray: 2 5; animation: fundo 300ms ease; stroke-linecap: round; stroke-linejoin: round; }
 .barra { height: 100%; border-radius: inherit; transform-origin: left; transition: width 620ms var(--sai), filter 160ms; animation: estica 800ms var(--sai) backwards; animation-delay: calc(var(--i) * 60ms + 160ms); }
 @keyframes estica { from { transform: scaleX(0); } }
@@ -297,7 +305,7 @@ body { margin: 0; min-height: 100dvh; }
 select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8d9b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 
 /* Caixinha de marcar que se desenha. */
-input[type="checkbox"] { appearance: none; width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid var(--fraco2); border-radius: 6px; background: transparent; cursor: pointer; transition: background-color 160ms, border-color 160ms, scale 320ms var(--mola); }
+input[type="checkbox"] { appearance: none; width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid var(--fraco2); border-radius: var(--radius-md); background: transparent; cursor: pointer; transition: background-color 160ms, border-color 160ms, scale 320ms var(--mola); }
 input[type="checkbox"]:hover { border-color: var(--acento-texto); }
 input[type="checkbox"]:active { scale: .85; }
 input[type="checkbox"]:checked { background: var(--acento); border-color: var(--acento); }
@@ -310,17 +318,15 @@ input[type="checkbox"]:checked::before { clip-path: inset(-2px); }
 
 option, optgroup { background: var(--solido); color: var(--texto); }
 
-/* ---------- Mapa do funil ---------- */
-.rota { fill: none; stroke: var(--rota); stroke-width: 1.5; stroke-dasharray: 3 7; stroke-linecap: round; animation: rota 1.6s linear infinite; }
-:root { --rota: rgba(214, 242, 252, .5); }
-[data-tema="claro"] { --rota: rgba(8, 74, 98, .5); }
-@keyframes rota { to { stroke-dashoffset: -10; } }
-.barquinho { fill: #fff; filter: drop-shadow(0 0 5px var(--acento)); }
-[data-tema="claro"] .barquinho { fill: var(--acento); }
-.pino { transition: scale 320ms var(--mola); }
-.pino:hover, .pino:focus-visible { scale: 1.06; z-index: 5; }
-@keyframes boia { 50% { transform: translateY(-4px); } }
-.pino > * { animation: boia 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); }
+/* ---------- Maquete 3D do funil ---------- */
+.maquete { height: 350px; margin-top: -16px; }
+@media (max-width: 767px) { .maquete { height: 450px; } }
+.maquete-tela { position: absolute; z-index: -1; left: -32px; top: -110px; width: calc(100% + 32px + min(260px, 20vw)); height: calc(100% + 190px); pointer-events: none; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); mask-composite: intersect; }
+.placa { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; padding: 6px 13px 7px; border-radius: var(--radius-campo); white-space: nowrap; background: rgba(8, 32, 43, .74); border: 1px solid rgba(214, 242, 252, .18); color: #f2fbfe; will-change: transform; transition: background-color 200ms, border-color 200ms, color 200ms; }
+@media (max-width: 767px) { .placa { padding: 4px 9px 5px; } .placa > :first-child { font-size: 10px; gap: 4px; } .placa > :last-child { font-size: 14px; } }
+[data-tema="claro"] .placa { background: rgba(255, 255, 255, .88); border-color: rgba(16, 70, 94, .12); color: var(--texto); }
+.placa[data-foco="true"], .placa:hover { background: var(--acento); border-color: transparent; color: var(--sobre-acento); z-index: 2; }
+.placa[data-foco="true"] .bg-acento, .placa:hover .bg-acento { background: currentColor; }
 
 /* Medidor em meia-lua e rosca */
 .fatia { transition: stroke-width 220ms var(--sai), opacity 160ms; cursor: pointer; }
@@ -349,10 +355,12 @@ option, optgroup { background: var(--solido); color: var(--texto); }
 /* Menu aberto de dentro da barra: vidro dentro de vidro não desfoca a página, então fica sólido. */
 .vidro .vidro { background: var(--solido); }
 .cenario-cheio > .cenario { height: 100%; mask-image: none; -webkit-mask-image: none; }
-/* Rótulo da lagoa: fundo leve para ler sobre a água. */
-.pino-cartao { background: rgba(6, 28, 39, .52); border: 1px solid rgba(214, 242, 252, .2); color: #f2fbfe; }
-[data-tema="claro"] .pino-cartao { background: rgba(255, 255, 255, .74); border-color: #fff; color: var(--texto); }
-.kpi { transition: background-color 200ms; }
+.kpi { transition: background-color 200ms, scale 300ms var(--mola); }
 .kpi:hover { background: var(--suave); }
 /* Texto solto sobre o cenário: mais forte que o texto de apoio dentro dos painéis. */
 .cabecalho-apoio { color: color-mix(in srgb, var(--texto) 84%, transparent); }
+
+/* Quadros que levam a outra tela: a setinha só aparece com o mouse. */
+.kpi-seta { opacity: 0; translate: -4px 4px; transition: opacity 180ms, translate 300ms var(--sai); }
+.kpi:hover .kpi-seta, .kpi:focus-visible .kpi-seta { opacity: .8; translate: 0; }
+.kpi:active { scale: .985; }

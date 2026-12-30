@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
+import { useFiltro } from '../lib/filtro'
 import type { Tarefa } from '../lib/types'
 import { Botao, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Pilulas, Selecao, cx, useAvisos } from '../components/ui'
 import { data, hoje } from '../lib/format'
@@ -17,6 +18,14 @@ export function Tarefas() {
   const [resp, setResp] = useState(cargo === 'vendedor' ? usuario?.id ?? '' : '')
   const [ver, setVer] = useState<'abertas' | 'feitas'>('abertas')
   const [form, setForm] = useState<{ t: Tarefa | null } | null>(null)
+
+  const { pega, muda } = useFiltro()
+  const pedida = pega('tarefa')
+  useEffect(() => {
+    const t = tarefas.find((x) => x.id === pedida)
+    if (t) setForm({ t })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedida])
 
   const lista = useMemo(() => tarefas.filter((t) => (!resp || t.responsavelId === resp) && (ver === 'feitas' ? t.feita : !t.feita)).sort((a, b) => a.vence.localeCompare(b.vence)), [tarefas, resp, ver])
   const h = hoje()
@@ -67,7 +76,7 @@ export function Tarefas() {
               {g.l.map((t) => {
                 const podeEditar = pode('editar', 'tarefas', t)
                 return (
-                  <li key={t.id} className="linha flex items-start gap-3 rounded-[10px] px-3 py-2.5 hover:bg-elevado">
+                  <li key={t.id} className="linha flex items-start gap-3 rounded-campo px-3 py-2.5 hover:bg-elevado">
                     <input type="checkbox" aria-label={`Concluir ${t.titulo}`} className="mt-0.5 size-4 accent-acento shrink-0" checked={t.feita !== riscando.includes(t.id)} disabled={!podeEditar} onChange={() => alternar(t)} />
                     <button className="flex-1 min-w-0 text-left" onClick={() => setForm({ t })}>
                       <p className="text-sm"><span className={cx('riscado', t.feita !== riscando.includes(t.id) && 'riscado-sim')}>{t.titulo}</span></p>
@@ -88,7 +97,10 @@ export function Tarefas() {
       <FormTarefa
         aberta={!!form}
         tarefa={form?.t ?? null}
-        onFechar={() => setForm(null)}
+        onFechar={() => {
+          setForm(null)
+          if (pedida) muda({ tarefa: null })
+        }}
         onApagar={async (t) => {
           if (await confirmar('Apagar tarefa?', `"${t.titulo}" será apagada.`)) if (tentar(() => db.apagar('tarefas', sessao!, t.id), 'Tarefa apagada')) setForm(null)
         }}

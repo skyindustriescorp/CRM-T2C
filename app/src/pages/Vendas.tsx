@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Plus, Trash2, Download, X } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, Trash2, Upload, X } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
+import { PERIODOS, desde, useFiltro } from '../lib/filtro'
+import { Exportar, type DocExportar } from '../components/Exportar'
 import type { ItemVenda, StatusVenda, Venda } from '../lib/types'
-import { Avatar, Botao, BotaoIcone, Busca, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Pilulas, Selecao, Tabela, Vazio, useAvisos, type Tom } from '../components/ui'
-import { baixarCSV, calcPA, data, decimal, dinheiro, hoje, pecasVenda, totalVenda } from '../lib/format'
+import { Avatar, Botao, BotaoIcone, Busca, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Filtro, Gaveta, Pilulas, Selecao, Tabela, Vazio, useAvisos, type Tom } from '../components/ui'
+import { diaMes, numero, calcPA, data, decimal, dinheiro, hoje, pecasVenda, totalVenda } from '../lib/format'
 
 export const statusVenda: Record<StatusVenda, { t: string; tom: Tom }> = {
   paga: { t: 'Paga', tom: 'positivo' },
@@ -34,41 +36,45 @@ export function Vendas() {
   const vendas = useTabela('vendas')
   const contatos = useTabela('contatos')
   const usuarios = useTabela('usuarios')
-  const [params, setParams] = useSearchParams()
+  const produtos = useTabela('produtos')
+  const nav = useNavigate()
+  const { pega, muda } = useFiltro()
   const [q, setQ] = useState('')
   const [st, setSt] = useState<'todas' | StatusVenda>('todas')
-  const [vend, setVend] = useState(cargo === 'vendedor' ? usuario?.id ?? '' : '')
-  const [dias, setDias] = useState('30')
+  const vend = cargo === 'vendedor' ? usuario?.id ?? '' : pega('vendedor')
+  const de = pega('de'), ate = pega('ate'), produto = pega('produto'), canal = pega('canal')
+  const dias = de ? 'datas' : pega('periodo', '30')
+  const novaAberta = pega('nova'), vendaAberta = pega('venda')
   const [aberta, setAberta] = useState<{ v: Venda | null } | null>(null)
 
   useEffect(() => {
-    if (params.get('nova')) setAberta({ v: null })
-    const vid = params.get('venda')
-    if (vid) {
-      const v = vendas.find((x) => x.id === vid)
+    if (novaAberta) setAberta({ v: null })
+    if (vendaAberta) {
+      const v = vendas.find((x) => x.id === vendaAberta)
       if (v) setAberta({ v })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params])
+  }, [novaAberta, vendaAberta])
 
   const nomeC = (id: string | null) => contatos.find((c) => c.id === id)?.nome ?? 'Consumidor'
   const nomeU = (id: string | null) => usuarios.find((u) => u.id === id)?.nome ?? '—'
   const lista = useMemo(() => {
-    const limite = dias === 'tudo' ? '' : new Date(Date.now() - Number(dias) * 86400000).toISOString().slice(0, 10)
+    const limite = de || desde(dias)
     const t = q.trim().toLowerCase()
     return vendas
-      .filter((v) => (st === 'todas' || v.status === st) && (!vend || v.vendedorId === vend) && v.data >= limite)
+      .filter((v) => (st === 'todas' || v.status === st) && (!vend || v.vendedorId === vend) && v.data >= limite && (!ate || v.data <= ate))
+      .filter((v) => (!produto || v.itens.some((i) => i.produtoId === produto)) && (!canal || v.canal === canal))
       .filter((v) => !t || String(v.numero).includes(t) || nomeC(v.contatoId).toLowerCase().includes(t))
-      .sort((a, b) => b.criadoEm.localeCompare(a.criadoEm))
+      .sort((a, b) => b.data.localeCompare(a.data) || b.numero - a.numero)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vendas, q, st, vend, dias, contatos])
+  }, [vendas, q, st, vend, dias, contatos, de, ate, produto, canal])
   const validas = lista.filter((v) => v.status !== 'cancelada')
   const total = validas.reduce((s, v) => s + totalVenda(v), 0)
   const pendente = lista.filter((v) => v.status === 'pendente').reduce((s, v) => s + totalVenda(v), 0)
 
   const fechar = () => {
     setAberta(null)
-    if (params.toString()) setParams({})
+    if (pega('nova') || pega('venda') || pega('contato')) muda({ nova: null, venda: null, contato: null })
   }
 
   const apagar = async (v: Venda) => {
@@ -80,10 +86,25 @@ export function Vendas() {
     }
   }
 
-  const exportar = () => {
-    baixarCSV('vendas.csv', [['Número', 'Data', 'Cliente', 'Vendedor', 'Peças', 'Canal', 'Pagamento', 'Situação', 'Desconto', 'Total'], ...lista.map((v) => [v.numero, data(v.data), nomeC(v.contatoId), nomeU(v.vendedorId), pecasVenda(v), v.canal, v.pagamento, statusVenda[v.status].t, v.desconto, totalVenda(v).toFixed(2).replace('.', ',')])])
-    db.registrar(sessao!, 'exportou', 'vendas', `${lista.length} vendas exportadas`)
-  }
+  const exportar = (): DocExportar => ({
+    titulo: 'Vendas',
+    sub: [
+      de ? `${diaMes(de)}${ate && ate !== de ? ` a ${diaMes(ate)}` : ''}` : PERIODOS[dias],
+      st !== 'todas' && { paga: 'pagas', pendente: 'pendentes', cancelada: 'canceladas' }[st],
+      vend && nomeU(vend),
+      produto && produtos.find((p) => p.id === produto)?.nome,
+      canal && `canal ${canal}`,
+      q && `busca "${q}"`,
+    ].filter(Boolean).join(', '),
+    blocos: [{
+      titulo: `${numero(lista.length)} vendas`,
+      nota: lista.length > validas.length ? 'As canceladas aparecem na lista, mas não entram no total.' : undefined,
+      resumo: [['Total', dinheiro(total)], ['Ticket médio', dinheiro(validas.length ? total / validas.length : 0)], ['Peças por atendimento', decimal(calcPA(validas), 2)], ['A receber', dinheiro(pendente)]],
+      colunas: [{ t: 'Venda' }, { t: 'Data' }, { t: 'Cliente' }, { t: 'Vendedor' }, { t: 'Produtos', extra: true }, { t: 'Peças', num: true }, { t: 'Canal', extra: true }, { t: 'Pagamento' }, { t: 'Situação' }, { t: 'Desconto', dinheiro: true, extra: true }, { t: 'Total', dinheiro: true }],
+      linhas: lista.map((v) => [`#${v.numero}`, diaMes(v.data), nomeC(v.contatoId), nomeU(v.vendedorId), v.itens.map((i) => `${i.quantidade}x ${produtos.find((p) => p.id === i.produtoId)?.nome ?? 'Produto apagado'}`).join(', '), pecasVenda(v), v.canal, v.pagamento, statusVenda[v.status].t, v.desconto, totalVenda(v)]),
+      total: ['Total', '', '', '', '', validas.reduce((s, v) => s + pecasVenda(v), 0), '', '', '', validas.reduce((s, v) => s + v.desconto, 0), total],
+    }],
+  })
 
   return (
     <div>
@@ -98,7 +119,8 @@ export function Vendas() {
         }
         acoes={
           <>
-            {pode('apagar', 'vendas') && <Botao icone={<Download className="size-4" />} onClick={exportar}>Exportar</Botao>}
+            {pode('apagar', 'vendas') && vendas.length > 0 && <Exportar doc={exportar} />}
+            {pode('editar', 'configs') && <Botao icone={<Upload className="size-4" />} onClick={() => nav('/importar?tipo=vendas')}>Importar</Botao>}
             {pode('criar', 'vendas') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setAberta({ v: null })}>Nova venda</Botao>}
           </>
         }
@@ -106,22 +128,22 @@ export function Vendas() {
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <Busca valor={q} onChange={setQ} placeholder="Número ou cliente" className="w-full sm:w-64" />
         <Pilulas rotulo="Situação" valor={st} onChange={setSt} opcoes={[{ v: 'todas', t: 'Todas' }, { v: 'paga', t: 'Pagas' }, { v: 'pendente', t: 'Pendentes' }, { v: 'cancelada', t: 'Canceladas' }]} />
-        <Selecao aria-label="Período" value={dias} onChange={(e) => setDias(e.target.value)} className="w-auto rounded-full bg-superficie">
-          <option value="7">Últimos 7 dias</option>
-          <option value="30">Últimos 30 dias</option>
-          <option value="90">Últimos 90 dias</option>
-          <option value="tudo">Tudo</option>
+        <Selecao aria-label="Período" value={dias} onChange={(e) => muda({ periodo: e.target.value, de: null, ate: null })} className="w-auto rounded-full bg-superficie">
+          {de && <option value="datas">{data(de)}{ate && ate !== de ? ` a ${data(ate)}` : ''}</option>}
+          {Object.entries(PERIODOS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </Selecao>
-        <Selecao aria-label="Vendedor" value={vend} onChange={(e) => setVend(e.target.value)} className="w-auto rounded-full bg-superficie">
+        <Selecao aria-label="Vendedor" value={vend} onChange={(e) => muda({ vendedor: e.target.value })} className="w-auto rounded-full bg-superficie">
           <option value="">Todos os vendedores</option>
           {usuarios.filter((u) => cargo !== 'vendedor' || u.id === usuario?.id).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
         </Selecao>
+        {produto && <Filtro onTirar={() => muda({ produto: null })}>{produtos.find((p) => p.id === produto)?.nome ?? 'Produto apagado'}</Filtro>}
+        {canal && <Filtro onTirar={() => muda({ canal: null })}>{canal}</Filtro>}
       </div>
       <Cartao>
         <Tabela
           dados={lista}
           onLinha={(v) => setAberta({ v })}
-          vazio={<Vazio titulo="Nenhuma venda" texto="Nada com esses filtros. Mude o período ou registre uma venda nova." />}
+          vazio={<Vazio titulo="Nenhuma venda" texto={vendas.length ? 'Nada com esses filtros. Mude o período ou registre uma venda nova.' : 'Registre a primeira ou traga as antigas de uma planilha.'} acao={!vendas.length && pode('editar', 'configs') ? <Botao variante="primario" onClick={() => nav('/importar?tipo=vendas')}>Importar vendas</Botao> : undefined} />}
           colunas={[
             { t: 'Venda', ordenar: (v) => v.numero, r: (v) => <span className="tnum font-medium">#{v.numero}</span> },
             { t: 'Data', ordenar: (v) => v.data, r: (v) => <span className="text-fraco whitespace-nowrap">{data(v.data)}</span> },
@@ -135,7 +157,7 @@ export function Vendas() {
           ]}
         />
       </Cartao>
-      <FormVenda aberta={!!aberta} venda={aberta?.v ?? null} contatoInicial={params.get('contato')} onFechar={fechar} onApagar={apagar} />
+      <FormVenda aberta={!!aberta} venda={aberta?.v ?? null} contatoInicial={pega('contato') || null} onFechar={fechar} onApagar={apagar} />
     </div>
   )
 }
@@ -261,7 +283,7 @@ function FormVenda({ aberta, venda, contatoInicial, onFechar, onApagar }: { aber
               )
             })}
             {!f.itens.length && (
-              <button type="button" onClick={() => set('itens', [{ produtoId: '', quantidade: 1, preco: 0 }])} className="rounded-[10px] border border-dashed border-borda h-14 text-sm text-fraco hover:text-texto hover:border-fraco2">
+              <button type="button" onClick={() => set('itens', [{ produtoId: '', quantidade: 1, preco: 0 }])} className="rounded-campo border border-dashed border-borda h-14 text-sm text-fraco hover:text-texto hover:border-fraco2">
                 Adicione o primeiro produto
               </button>
             )}

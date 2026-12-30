@@ -225,7 +225,7 @@ export function Conversas() {
               <p className="font-semibold">{contato.nome}</p>
               <Etiqueta tom={statusContato[contato.status].tom}>{statusContato[contato.status].t}</Etiqueta>
             </div>
-            <div className="rounded-[10px] bg-fundo border border-borda p-3">
+            <div className="rounded-campo bg-fundo border border-borda p-3">
               <p className="text-xs text-fraco2 mb-1">Resumo do chatbot</p>
               <p className="text-sm leading-relaxed">{contato.resumoIA || 'Sem resumo ainda.'}</p>
             </div>

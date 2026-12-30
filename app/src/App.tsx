@@ -15,6 +15,7 @@ import { Tarefas } from './pages/Tarefas'
 import { Equipe } from './pages/Equipe'
 import { Relatorios } from './pages/Relatorios'
 import { Ajustes } from './pages/Ajustes'
+import { Importar } from './pages/Importar'
 import { PainelT2C } from './pages/PainelT2C'
 
 const parte = (l: Location) => '/' + (l.pathname.split('/')[1] ?? '')
@@ -53,6 +54,7 @@ function Rotas() {
         <Route path="tarefas" element={<Tarefas />} />
         <Route path="equipe" element={<Equipe />} />
         <Route path="relatorios" element={cargo === "vendedor" ? <Navigate to="/" replace /> : <Relatorios />} />
+        <Route path="importar" element={<Importar />} />
         <Route path="ajustes" element={<Ajustes />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

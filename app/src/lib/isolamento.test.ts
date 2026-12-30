@@ -127,7 +127,7 @@ describe('permissões por cargo', () => {
     const { db, login, ErroPermissao } = await setup()
     const admin = login('admin@t2c.demo')
     expect(() => db.listar('contatos', admin)).toThrow(ErroPermissao)
-    expect(db.listar('empresas', admin).length).toBe(2)
+    expect(db.listar('empresas', admin).length).toBe(3) // Aurora, Vértice e a Empresa Nova (do zero)
   })
 
   it('senha errada não entra', async () => {

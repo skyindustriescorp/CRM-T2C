@@ -9,6 +9,7 @@ import { Vidro } from '../components/vidro'
 import { Cenario } from '../components/Cenario'
 import { useLuzNaBorda } from '../components/movimento'
 import { data } from '../lib/format'
+import { etapasPadrao, listasPadrao } from '../lib/empresaNova'
 
 /** Área da equipe T2C: lista as empresas clientes, cria contas e entra em modo suporte. */
 export function PainelT2C() {
@@ -107,8 +108,8 @@ function NovaEmpresa({ aberta, onFechar }: { aberta: boolean; onFechar: () => vo
       // empresa nova já nasce com funil e listas padrão
       const s = { ...sessao!, empresaId: e.id }
       const id = () => Math.random().toString(36).slice(2, 10)
-      db.criar('funis', s, { empresaId: e.id, nome: 'Vendas', etapas: [{ id: id(), nome: 'Novo lead', tipo: 'aberta' }, { id: id(), nome: 'Qualificado', tipo: 'aberta' }, { id: id(), nome: 'Proposta', tipo: 'aberta' }, { id: id(), nome: 'Ganho', tipo: 'ganho' }, { id: id(), nome: 'Perdido', tipo: 'perdido' }] })
-      db.criar('configs', s, { empresaId: e.id, origens: ['WhatsApp', 'Instagram', 'Indicação', 'Site'], tags: ['VIP', 'Recompra'], categorias: ['Geral'], pagamentos: ['Pix', 'Cartão de crédito', 'Boleto', 'Dinheiro'], motivosPerda: ['Preço', 'Prazo', 'Concorrente', 'Desistiu', 'Sem resposta'] })
+      db.criar('funis', s, { empresaId: e.id, nome: 'Vendas', etapas: etapasPadrao(id) })
+      db.criar('configs', s, { empresaId: e.id, ...listasPadrao() })
     }, 'Empresa criada')
     if (ok) {
       setF({ nome: '', segmento: '', cidade: '', whatsapp: '', plano: 'Essencial', dono: '', email: '', senha: '' })

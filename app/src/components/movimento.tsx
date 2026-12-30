@@ -1,3 +1,4 @@
+import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 
 export const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -76,8 +77,9 @@ export function Medidor({ v }: { v: number }) {
 }
 
 /** Rosca com legenda. Passar o mouse em uma fatia mostra o valor no meio. */
-export function Rosca({ dados, rotulo }: { dados: [string, number][]; rotulo: string }) {
+export function Rosca({ dados, rotulo, para }: { dados: [string, number][]; rotulo: string; para: (t: string) => string }) {
   const [foco, setFoco] = useState<number | null>(null)
+  const nav = useNavigate()
   const total = dados.reduce((s, d) => s + d[1], 0) || 1
   let acum = 0
   return (
@@ -89,7 +91,7 @@ export function Rosca({ dados, rotulo }: { dados: [string, number][]; rotulo: st
             acum += q
             const vao = dados.length > 1 ? 0.012 : 0
             return (
-              <circle key={t} cx="50" cy="50" r="40" fill="none" stroke={`var(--r${(i % 6) + 1})`} strokeWidth={foco === i ? 16 : 11} pathLength={1} className="fatia" opacity={foco == null || foco === i ? 1 : 0.35}
+              <circle key={t} cx="50" cy="50" r="40" fill="none" stroke={`var(--r${(i % 6) + 1})`} strokeWidth={foco === i ? 16 : 11} pathLength={1} className="fatia cursor-pointer" onClick={() => nav(para(t))} opacity={foco == null || foco === i ? 1 : 0.35}
                 strokeDasharray={`${Math.max(0.002, q / total - vao)} 1`} transform={`rotate(${ini * 360} 50 50)`} onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)} />
             )
           })}
@@ -101,10 +103,12 @@ export function Rosca({ dados, rotulo }: { dados: [string, number][]; rotulo: st
       </div>
       <ul className="flex-1 min-w-0 text-[13px]">
         {dados.map(([t, q], i) => (
-          <li key={t} onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)} className={`flex items-center gap-2 py-1 transition-opacity ${foco == null || foco === i ? '' : 'opacity-50'}`}>
-            <span className="size-2.5 rounded-[3px] shrink-0" style={{ background: `var(--r${(i % 6) + 1})` }} />
+          <li key={t} onPointerEnter={() => setFoco(i)} onPointerLeave={() => setFoco(null)} className={`transition-opacity ${foco == null || foco === i ? '' : 'opacity-50'}`}>
+            <Link to={para(t)} className="flex items-center gap-2 py-1 hover:text-acento-texto">
+            <span className="size-2.5 rounded-full shrink-0" style={{ background: `var(--r${(i % 6) + 1})` }} />
             <span className="truncate text-fraco">{t}</span>
             <span className="ml-auto tnum font-medium">{q}</span>
+            </Link>
           </li>
         ))}
       </ul>

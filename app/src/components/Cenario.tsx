@@ -5,35 +5,15 @@ import { semMovimento } from './movimento'
 /**
  * Fundo vivo: mar visto de cima, com ilhas e lagoas, desenhado na placa de vídeo (WebGL).
  * Cada tela olha para um lugar diferente do mapa, e a câmera desliza ao trocar de página.
- * No Painel, as lagoas são as etapas do funil (ver MapaFunil).
+ * No Painel ele fica liso, para a maquete 3D aparecer (ver cena.ts).
  */
-export interface Lagoa {
-  /** centro e raio em pixels, a partir do canto do cenário */
-  x: number
-  y: number
-  r: number
-  /** 0 = em aberto, 1 = ganho, 2 = perdido */
-  tipo: number
-}
-const MAX = 8
-let lagoas: Lagoa[] = []
-let foco = -1
 /** Pede um quadro novo quando o cenário está parado (movimento reduzido ou computador sem placa de vídeo). */
 let avisar = () => {}
-export const porLagoas = (l: Lagoa[]) => {
-  lagoas = l.slice(0, MAX)
-  avisar()
-}
-export const focarLagoa = (i: number) => {
-  foco = i
-  avisar()
-}
 
 const VERTICE = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
 const FRAGMENTO = `
 precision highp float;
 uniform vec2 tam, cam; uniform vec3 mou; uniform float t, esc, claro, calma, veuS;
-uniform vec4 lag[${MAX}]; uniform float luz[${MAX}];
 vec2 h2(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy)*2.-1.;}
 float h(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 // ruído de gradiente, de -1 a 1
@@ -48,21 +28,7 @@ void main(){
   float dobra=fbm(p*1.3+5.);
   // "margem": distância até a beira da água. Negativa dentro, positiva em terra (em pixels).
   float natural=(fbm(p*.62+dobra*.55)+.02)*620.;
-  float perto=0., beira=1e4, fundura=0.; vec3 marca=vec3(0.); float foc=0.;
-  float tremor=n(px/95.+cam)*.13+n(px/38.+cam*3.)*.045;
-  for(int i=0;i<${MAX};i++){
-    float r=lag[i].z; if(r<1.) continue;
-    float d=length((px-lag[i].xy)*vec2(1.,1.3));
-    float m=(d/r-1.+tremor)*r;
-    if(m<beira){beira=m;fundura=clamp(-m/r,0.,1.);}
-    perto=max(perto,smoothstep(2.3,1.3,d/r));
-    float dentro=smoothstep(2.,-14.,m);
-    foc=max(foc,luz[i]*dentro);
-    if(lag[i].w>1.5) marca+=vec3(.26,-.13,-.15)*dentro;
-    else if(lag[i].w>.5) marca+=vec3(-.03,.15,-.03)*dentro;
-  }
-  float mar=mix(natural,max(natural,34.),perto);
-  if(mar<beira){beira=mar;fundura=clamp(-mar/190.,0.,1.);}
+  float beira=natural, fundura=clamp(-natural/190.,0.,1.);
   float agua=smoothstep(1.2,-1.2,beira);
 
   // terra: chão claro de salina com relevo iluminado de lado
@@ -90,8 +56,6 @@ void main(){
   mel+=teia*mix(vec3(.06,.11,.12),vec3(.10),claro)*(1.-smoothstep(.0,.5,fundura));
   // reflexo do sol
   mel+=pow(clamp(onda*.9+.52,0.,1.),9.)*mix(vec3(.55,.75,.8),vec3(.8),claro);
-  mel+=marca*mix(1.,.8,claro)*(.75+onda*.4);
-  mel+=foc*mix(vec3(.05,.17,.21),vec3(.10,.12,.12),claro);
   // anéis na água onde o mouse passa
   float dm=length(px-mou.xy);
   mel+=mou.z*exp(-dm/75.)*(.07+.10*sin(dm*.16-t*5.))*mix(vec3(.6,1.,1.1),vec3(.8),claro);
@@ -106,7 +70,7 @@ void main(){
   // véu atrás do título, para ele sempre ser fácil de ler
   float veu=smoothstep(200.,60.,px.y)*smoothstep(760.,180.,px.x)*veuS;
   c=mix(c,mix(vec3(.030,.090,.125),vec3(.90,.955,.97),claro),veu*mix(.5,.8,claro));
-  c=mix(c,mix(vec3(.034,.100,.138),vec3(.84,.92,.945),claro),calma);
+  c=mix(c,mix(mix(vec3(.034,.100,.138),vec3(.052,.175,.232),smoothstep(620.,0.,length((px-vec2(tam.x/esc*.36,300.))*vec2(.75,1.)))),vec3(.84,.92,.945),claro),calma);
   c+=(h(gl_FragCoord.xy)-.5)*.012;
   gl_FragColor=vec4(c,1.);
 }`
@@ -144,14 +108,13 @@ export function Cenario({ lugar, calma = 0 }: { lugar: string; calma?: number })
     gl.bindAttribLocation(prog, 0, 'p')
     gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0)
     const u = (n: string) => gl.getUniformLocation(prog, n)
-    const U = { veu: u('veuS'), mou: u('mou'), tam: u('tam'), cam: u('cam'), t: u('t'), esc: u('esc'), claro: u('claro'), calma: u('calma'), lag: u('lag'), luz: u('luz') }
+    const U = { veu: u('veuS'), mou: u('mou'), tam: u('tam'), cam: u('cam'), t: u('t'), esc: u('esc'), claro: u('claro'), calma: u('calma') }
 
     let calmo = semMovimento()
     // Resolução um pouco menor basta para água, e poupa a placa de vídeo.
     let esc = Math.min(devicePixelRatio, 1.5) * 0.75
     const [cx, cy] = LUGAR[alvo.current.lugar] ?? [0, 0]
     const e = { x: cx, y: cy, calma: alvo.current.calma, claro: document.documentElement.dataset.tema === 'claro' ? 1 : 0 }
-    const lag = new Float32Array(MAX * 4), luz = new Float32Array(MAX)
     // mouse sobre a água
     const mou = { x: 0, y: 0, v: 0, alvo: 0 }
     const mexeu = (ev: PointerEvent) => {
@@ -174,17 +137,6 @@ export function Cenario({ lugar, calma = 0 }: { lugar: string; calma?: number })
       if (tudo) [e.x, e.y] = [ax, ay]
       e.calma += (alvo.current.calma - e.calma) * k
       e.claro = document.documentElement.dataset.tema === 'claro' ? 1 : 0
-      for (let i = 0; i < MAX; i++) {
-        const l = lagoas[i], j = i * 4
-        if (l) {
-          if (lag[j + 2] < 2) [lag[j], lag[j + 1]] = [l.x, l.y]
-          lag[j] += (l.x - lag[j]) * (tudo ? 1 : 0.2)
-          lag[j + 1] += (l.y - lag[j + 1]) * (tudo ? 1 : 0.2)
-          lag[j + 3] = l.tipo
-        }
-        lag[j + 2] += ((l?.r ?? 0) - lag[j + 2]) * k
-        luz[i] += ((i === foco ? 1 : 0) - luz[i]) * (tudo ? 1 : 0.16)
-      }
       mou.v += (mou.alvo - mou.v) * 0.08
       mou.alvo *= 0.95
       gl.uniform3f(U.mou, mou.x, mou.y, mou.v)
@@ -195,11 +147,9 @@ export function Cenario({ lugar, calma = 0 }: { lugar: string; calma?: number })
       gl.uniform1f(U.esc, esc)
       gl.uniform1f(U.claro, e.claro)
       gl.uniform1f(U.calma, e.calma)
-      gl.uniform4fv(U.lag, lag)
-      gl.uniform1fv(U.luz, luz)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
-    let pedido = 0
+    let pedido = 0, tema0: string | undefined
     const parado = () => {
       cancelAnimationFrame(pedido)
       pedido = requestAnimationFrame((a) => pintar(a, true))
@@ -208,7 +158,7 @@ export function Cenario({ lugar, calma = 0 }: { lugar: string; calma?: number })
       quadro = requestAnimationFrame(laco)
       const passo = agora - ultimo
       // 30 quadros por segundo bastam; com janela aberta por cima, para.
-      if (passo < 30 || !visivel || document.hidden || document.querySelector('[aria-modal]')) return
+      if (passo < 30 || (e.calma > 0.97 && alvo.current.calma === 1 && tema0 === document.documentElement.dataset.tema) || !visivel || document.hidden || document.querySelector('[aria-modal]')) return
       // Computador lento: baixa a resolução até caber no tempo.
       if (passo < 1000) {
         lentos = passo > 48 ? lentos + 1 : Math.max(0, lentos - 1)
@@ -227,6 +177,7 @@ export function Cenario({ lugar, calma = 0 }: { lugar: string; calma?: number })
         }
       }
       ultimo = agora
+      tema0 = document.documentElement.dataset.tema
       pintar(agora)
     }
     medir()

@@ -8,6 +8,8 @@ import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode
 const SVG = 'http://www.w3.org/2000/svg'
 export const curvaVidro = typeof navigator !== 'undefined' && 'userAgentData' in navigator
 
+const POT = typeof CSS !== 'undefined' && CSS.supports('corner-shape', 'squircle') ? 4 : 2
+
 let defs: SVGDefsElement | null = null
 function pegarDefs() {
   if (defs?.isConnected) return defs
@@ -36,9 +38,11 @@ function mapa(w: number, h: number, raio: number, aro: number) {
       const qy = Math.abs(py) - (h / 2 - r)
       let nx = 0, ny = 0, dentro: number
       if (qx > 0 && qy > 0) {
-        const l = Math.hypot(qx, qy) || 1
-        nx = (qx / l) * Math.sign(px)
-        ny = (qy / l) * Math.sign(py)
+        // canto redondo (potência 2) ou squircle (potência 4), igual ao recorte do CSS
+        const l = (qx ** POT + qy ** POT) ** (1 / POT) || 1
+        const ax = qx ** (POT - 1), ay = qy ** (POT - 1), k = Math.hypot(ax, ay) || 1
+        nx = (ax / k) * Math.sign(px)
+        ny = (ay / k) * Math.sign(py)
         dentro = r - l
       } else if (qx > qy) {
         nx = Math.sign(px)

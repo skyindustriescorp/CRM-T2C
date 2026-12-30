@@ -42,7 +42,7 @@ export function BotaoIcone({ rotulo, className, children, ...p }: ButtonHTMLAttr
 }
 
 /* ---------- Formulário ---------- */
-const baseCampo = 'rounded-[10px] bg-fundo border border-borda px-3 text-sm text-texto placeholder:text-fraco2 outline-none transition-colors focus:border-acento disabled:opacity-50'
+const baseCampo = 'rounded-campo bg-fundo border border-borda px-3 text-sm text-texto placeholder:text-fraco2 outline-none transition-colors focus:border-acento disabled:opacity-50'
 
 export function Campo({ rotulo, dica, erro, children, className }: { rotulo: string; dica?: string; erro?: string; children: (id: string) => ReactNode; className?: string }) {
   const id = useId()
@@ -328,6 +328,16 @@ export function Cabecalho({ titulo, descricao, acoes }: { titulo: string; descri
       </div>
       {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
     </div>
+  )
+}
+
+/** Filtro que veio de outra tela, com botão de tirar. */
+export function Filtro({ children, onTirar }: { children: ReactNode; onTirar: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1 h-9 rounded-full bg-acento-suave text-acento-texto pl-3.5 pr-1.5 text-[13px]">
+      <span className="truncate max-w-[220px]">{children}</span>
+      <button aria-label="Tirar este filtro" onClick={onTirar} className="grid place-items-center size-6 rounded-full hover:bg-acento hover:text-sobre-acento transition-colors"><X className="size-3.5" /></button>
+    </span>
   )
 }
 
