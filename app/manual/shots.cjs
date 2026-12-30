@@ -10,7 +10,7 @@ const RECORTES = ['contato-editar','venda-aberta','produto-novo','venda-nova','c
   const p = await ctx.newPage(); const erros=[]; p.on('pageerror',e=>erros.push(e.message));
   const shot = async (n, opts={}) => { await p.waitForTimeout(1500); await p.screenshot({ path: img(n), type:'jpeg', quality:82, ...opts }); if (RECORTES.includes(n)) await p.locator('[role=dialog]').last().screenshot({ path: img(n + '-g'), type:'jpeg', quality:82 }); console.log('ok',n); };
   const tenta = async (n, f) => { try { await f(); } catch(e) { console.log('FALHOU', n, e.message.split('\n')[0]); } };
-  await p.goto(url); await p.evaluate(()=>{localStorage.clear(); localStorage.setItem('crm-t2c:tema','claro')}); await p.reload();
+  await p.goto(url); await p.evaluate(()=>{localStorage.clear(); localStorage.setItem('crm-t2c:tema','claro')}); await p.waitForTimeout(800); await p.reload(); if (await p.evaluate(()=>document.documentElement.dataset.tema)!=='claro') throw new Error('tema errado');
   await shot('login');
   await p.fill('input[type=email]','marina@aurora.demo'); await p.fill('input[type=password]','demo123'); await p.click('button[type=submit]');
   await shot('painel');
@@ -39,8 +39,8 @@ const RECORTES = ['contato-editar','venda-aberta','produto-novo','venda-nova','c
   await p.goto(url+'#/relatorios'); await shot('relatorios'); await shot('relatorios-full',{fullPage:true});
   await p.goto(url+'#/ajustes'); await shot('ajustes-empresa');
   for (const [n,t] of [['ajustes-funis','Funis'],['ajustes-listas','Listas'],['ajustes-integracoes','Integrações'],['ajustes-historico','Histórico']]) await tenta(n, async()=>{ await p.getByRole('radio',{name:t}).or(p.getByRole('button',{name:t,exact:true})).first().click(); await shot(n); });
-  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','escuro')); await p.goto(url+'#/'); await p.reload(); await shot('painel-escuro');
-  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','claro'));
+  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','escuro'));  await p.waitForTimeout(800); await p.goto(url+'#/'); await p.reload(); await shot('painel-escuro');
+  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','claro')); await p.waitForTimeout(800);
   // celular
   const m = await b.newContext({ viewport:{width:390,height:780}, deviceScaleFactor:2, isMobile:true, hasTouch:true, locale:'pt-BR' });
   const q = await m.newPage(); await q.goto(url); await q.evaluate(()=>{localStorage.setItem('crm-t2c:tema','claro')}); await q.reload();
