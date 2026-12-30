@@ -85,6 +85,16 @@
   --grafico-grade: #1e2a32;
   --grafico: #3dbb8a;
   --sombra: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --vidro: rgba(17, 25, 30, 0.72);
+  --vidro-cheio: rgba(18, 26, 31, 0.86);
+  --vidro-borda: rgba(255, 255, 255, 0.1);
+  --vidro-luz: rgba(255, 255, 255, 0.2);
+  --vidro-sombra: 0 10px 34px rgba(0, 0, 0, 0.42);
+  --lente: rgba(255, 255, 255, 0.09);
+  --lente-luz: rgba(255, 255, 255, 0.34);
+  --lente-sombra: 0 3px 12px rgba(0, 0, 0, 0.4);
+  --aura-1: rgba(26, 107, 76, 0.2);
+  --aura-2: rgba(79, 107, 132, 0.16);
 }
 
 /* Claro (dia): cinza-azulado bem claro, cartões brancos, verde ftalo de destaque. */
@@ -116,6 +126,16 @@
   --grafico-grade: #e3e8ec;
   --grafico: #1f6b4f;
   --sombra: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --vidro: rgba(255, 255, 255, 0.72);
+  --vidro-cheio: rgba(252, 253, 254, 0.88);
+  --vidro-borda: rgba(14, 26, 34, 0.08);
+  --vidro-luz: rgba(255, 255, 255, 0.95);
+  --vidro-sombra: 0 10px 30px rgba(15, 35, 45, 0.11);
+  --lente: rgba(14, 42, 56, 0.075);
+  --lente-luz: rgba(255, 255, 255, 0.95);
+  --lente-sombra: 0 2px 9px rgba(15, 35, 45, 0.16);
+  --aura-1: rgba(31, 107, 79, 0.1);
+  --aura-2: rgba(79, 107, 132, 0.13);
 }
 
 :root {
@@ -125,9 +145,8 @@
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
-html { transition: background-color 200ms ease; }
 
-body { margin: 0; min-height: 100dvh; background: var(--fundo); }
+body { margin: 0; min-height: 100dvh; }
 
 .tnum { font-variant-numeric: tabular-nums; }
 
@@ -142,13 +161,188 @@ body { margin: 0; min-height: 100dvh; background: var(--fundo); }
 /* Cartões ganham uma sombra leve só no claro, onde a borda sozinha some. */
 [data-tema="claro"] .rounded-cx.bg-superficie { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+/* ---------- Curvas de movimento ---------- */
+:root {
+  --sai: cubic-bezier(.2, .8, .2, 1);
+  --mola: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19%, 1.067 21.6%, 1.087 24.6%, 1.081 28.5%, 1.02 39.9%, 1 47.2%, 0.993 55%, 1);
 }
 
-@keyframes entra { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
-@keyframes gaveta { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes fundo { from { opacity: 0; } to { opacity: 1; } }
-.anima-entra { animation: entra 180ms cubic-bezier(.2,.8,.2,1); }
-.anima-gaveta { animation: gaveta 220ms cubic-bezier(.2,.8,.2,1); }
-.anima-fundo { animation: fundo 160ms ease-out; }
+/* Luz de fundo bem fraca, para o vidro ter o que entortar. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(max(60vw, 700px) 50vh at 8% -5%, var(--aura-1), transparent 70%),
+    radial-gradient(max(55vw, 700px) 60vh at 100% 25%, var(--aura-2), transparent 70%),
+    var(--fundo);
+}
+
+/* ---------- Vidro líquido ---------- */
+.vidro {
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: var(--vidro-sombra), inset 0 1px 0 var(--vidro-luz), inset 0 -1px 0 color-mix(in srgb, var(--vidro-luz) 35%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+/* Janelas com texto e formulário: vidro mais cheio, para ler bem. */
+.vidro-cheio {
+  background: var(--vidro-cheio);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+.lente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--lente);
+  box-shadow: var(--lente-sombra), inset 0 1px 1px var(--lente-luz), inset 0 -1px 1px color-mix(in srgb, var(--lente-luz) 45%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--lente-luz) 28%, transparent);
+  transition: translate 620ms var(--mola), width 620ms var(--mola), height 620ms var(--mola), scale 300ms var(--sai), opacity 160ms ease;
+}
+.lente-anda { scale: 1.07 1.16; }
+@media (prefers-reduced-transparency: reduce) {
+  .vidro { background: var(--superficie); }
+}
+
+/* Cantos no formato dos ícones da Apple, onde o navegador já sabe fazer. */
+@supports (corner-shape: squircle) {
+  .rounded-cx { border-radius: 24px; corner-shape: squircle; }
+}
+
+/* ---------- Troca de página ---------- */
+.pagina-sai { opacity: 0; transform: translateX(calc(var(--dir, 1) * -14px)); transition: opacity 100ms ease-in, transform 100ms ease-in; }
+@keyframes chega { from { opacity: 0; transform: translate3d(calc(var(--dir, 0) * 26px), 10px, 0); } }
+.pagina > * > *, .cascata > * { animation: chega 520ms var(--sai) backwards; }
+.pagina > * > :nth-child(2), .cascata > :nth-child(2) { animation-delay: 40ms; }
+.pagina > * > :nth-child(3), .cascata > :nth-child(3) { animation-delay: 80ms; }
+.pagina > * > :nth-child(4), .cascata > :nth-child(4) { animation-delay: 120ms; }
+.pagina > * > :nth-child(5), .cascata > :nth-child(5) { animation-delay: 160ms; }
+.pagina > * > :nth-child(n + 6), .cascata > :nth-child(n + 6) { animation-delay: 200ms; }
+.pagina > * > .cascata { animation: none; }
+@keyframes linha { from { opacity: 0; transform: translateY(6px); } }
+.linha { animation: linha 360ms var(--sai) backwards; animation-delay: calc(var(--i, 0) * 18ms + 80ms); }
+
+/* ---------- Janelas ---------- */
+@keyframes entra { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+@keyframes some { to { opacity: 0; transform: translateY(4px) scale(0.97); } }
+@keyframes gaveta { from { transform: translateX(calc(100% + 24px)); } }
+@keyframes gaveta-sai { to { transform: translateX(calc(100% + 24px)); } }
+@keyframes fundo { from { opacity: 0; } }
+@keyframes fundo-sai { to { opacity: 0; } }
+.anima-entra { animation: entra 340ms var(--mola) backwards; }
+.anima-gaveta { animation: gaveta 420ms cubic-bezier(.22, 1, .3, 1); }
+.anima-fundo { animation: fundo 200ms ease-out; }
+.saindo .anima-entra, .anima-entra.saindo { animation: some 200ms ease-in forwards; }
+.saindo .anima-gaveta { animation: gaveta-sai 240ms cubic-bezier(.5, 0, .9, .5) forwards; }
+.saindo .anima-fundo { animation: fundo-sai 240ms ease-in forwards; }
+.saindo { pointer-events: none; }
+
+/* ---------- Números ---------- */
+.rolo { position: relative; display: inline-block; line-height: 1.12; }
+.rolo-casa { display: inline-block; height: 1.12em; overflow: hidden; }
+.rolo-fita { display: flex; flex-direction: column; align-items: center; transform: translateY(calc(var(--d) * -10%)); transition: transform 700ms cubic-bezier(.2, .9, .2, 1); animation: rolar 1000ms cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: calc(var(--i) * 35ms); }
+.rolo-fita > span { height: 1.12em; }
+.rolo-rapido .rolo-fita { transition-duration: 220ms; }
+@keyframes rolar { from { transform: none; } }
+
+.tendencia { fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; animation: desenha 1100ms var(--sai) backwards 200ms; }
+.tendencia-ponto { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 9px; background: var(--grafico); box-shadow: 0 0 0 2px var(--superficie); animation: fundo 200ms ease backwards 1100ms; }
+@keyframes desenha { from { stroke-dashoffset: 1; } }
+.anel { stroke-dasharray: var(--v) 1; transition: stroke-dasharray 700ms var(--sai); animation: anel 1100ms var(--sai) backwards 200ms; }
+@keyframes anel { from { stroke-dasharray: 0 1; } }
+
+/* ---------- Gráficos ---------- */
+.grafico { --col: var(--azul); --col-ativa: var(--grafico); --col-antes: var(--fraco2); color: var(--fraco); }
+.grafico-claro { --col: rgba(255, 255, 255, .82); --col-ativa: #5fd3a2; --col-antes: rgba(255, 255, 255, .75); --lente: rgba(255, 255, 255, .1); --lente-luz: rgba(255, 255, 255, .5); --lente-sombra: 0 4px 14px rgba(0, 0, 0, .25); color: rgba(255, 255, 255, .68); }
+.coluna { width: calc(100% - clamp(3px, 28%, 18px)); max-width: 56px; border-radius: min(8px, 1vw); background: var(--col); transform-origin: bottom; transition: height 620ms var(--mola), background-color 160ms, opacity 160ms; animation: cresce 700ms var(--mola) backwards; animation-delay: calc(var(--i) * 320ms + 120ms); }
+.coluna-ativa { background: var(--col-ativa); }
+.coluna-fraca { opacity: .42; }
+@keyframes cresce { from { transform: scaleY(0); } }
+.lente-grafico { inset-block: -6px; top: -6px; height: auto; border-radius: 12px; transition: left 260ms var(--mola), width 260ms var(--mola), opacity 160ms; }
+.linha-antes { fill: none; stroke: var(--col-antes); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; stroke-linejoin: round; animation: fundo 300ms ease; }
+.barra { height: 100%; border-radius: inherit; transform-origin: left; transition: width 620ms var(--sai), filter 160ms; animation: estica 800ms var(--sai) backwards; animation-delay: calc(var(--i) * 60ms + 160ms); }
+@keyframes estica { from { transform: scaleX(0); } }
+
+/* ---------- Botões e ícones ---------- */
+.botao { transition: background-color 160ms, color 160ms, border-color 160ms, scale 320ms var(--mola), box-shadow 200ms; }
+.botao:active { scale: .95; transition-duration: 160ms, 160ms, 160ms, 90ms, 200ms; }
+.botao-primario { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 1px 2px rgba(0, 0, 0, .14); }
+.botao-primario:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 18px color-mix(in srgb, var(--acento) 34%, transparent); }
+
+.lucide, .lucide > * { transition: transform 420ms var(--mola); }
+.lucide > * { transform-box: view-box; transform-origin: center; }
+@media (hover: hover) {
+  :is(button, a):hover .lucide-plus, :is(button, a):hover .lucide-x { transform: rotate(90deg); }
+  :is(button, a):hover .lucide-trash-2 > :nth-child(n + 4) { transform: translateY(-2.5px) rotate(-14deg); }
+  :is(button, a):hover .lucide-download > :not(:nth-child(2)) { animation: desce 520ms var(--sai); }
+  :is(button, a):hover .lucide-send { transform: translate(2px, -2px) rotate(8deg); }
+  :is(button, a):hover .lucide-moon { transform: rotate(-22deg) scale(1.08); }
+  :is(button, a):hover .lucide-sun { transform: rotate(60deg); }
+  :is(button, a):hover .lucide-settings { transform: rotate(60deg); }
+  :is(button, a):hover .lucide-log-out > :not(:last-child) { transform: translateX(2.5px); }
+  :is(button, a):hover .lucide-arrow-left { transform: translateX(-3px); }
+  :is(button, a):hover .lucide-undo-2 { transform: rotate(-30deg); }
+  :is(button, a):hover :is(.lucide-package, .lucide-package-plus, .lucide-shopping-bag) { transform: translateY(-2px) rotate(-6deg); }
+  :is(button, a):hover :is(.lucide-bot, .lucide-message-circle, .lucide-users, .lucide-user-check, .lucide-user-round) { animation: acena 520ms ease; }
+  :is(button, a):hover .lucide-check-check > * { animation: risca 480ms var(--sai); }
+}
+@keyframes desce { 0% { transform: translateY(-5px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes acena { 30% { transform: rotate(-12deg); } 65% { transform: rotate(8deg); } }
+@keyframes risca { from { stroke-dasharray: 24; stroke-dashoffset: 24; } to { stroke-dasharray: 24; stroke-dashoffset: 0; } }
+.risca .lucide-check > * { animation: risca 420ms var(--sai) 140ms backwards; }
+@keyframes gira-tema { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+.botao-tema > .lucide { animation: gira-tema 480ms var(--mola); }
+
+/* Seta que desliza nos atalhos dos cartões. */
+.atalho { display: inline-flex; align-items: center; gap: 2px; }
+.atalho .lucide { opacity: .55; }
+.atalho:hover .lucide { transform: translate(2px, -2px); opacity: 1; }
+
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8d9b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+/* Caixinha de marcar que se desenha. */
+input[type="checkbox"] { appearance: none; width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid var(--fraco2); border-radius: 6px; background: transparent; cursor: pointer; transition: background-color 160ms, border-color 160ms, scale 320ms var(--mola); }
+input[type="checkbox"]:hover { border-color: var(--acento-texto); }
+input[type="checkbox"]:active { scale: .85; }
+input[type="checkbox"]:checked { background: var(--acento); border-color: var(--acento); }
+input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
+input[type="checkbox"]::before { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); clip-path: inset(100% 0 0 0); transition: clip-path 220ms var(--sai); }
+input[type="checkbox"]:checked::before { clip-path: inset(-2px); }
+
+.riscado { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size 320ms var(--sai), color 200ms; }
+.riscado-sim { background-size: 100% 1.5px; color: var(--fraco2); }
+
+@keyframes bolha { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+.bolha { animation: bolha 380ms var(--mola) backwards; }
+
+/* ---------- Dia e noite: a cor abre em círculo a partir do botão ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+[data-trocando] *, [data-trocando] *::before { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+}
+
+/* Some com a lista por baixo da barra do topo. */
+.topo::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; z-index: -1; pointer-events: none; background: linear-gradient(var(--fundo) 25%, transparent); }
+
+/* Texto mais forte sobre o vidro das barras: por trás pode passar qualquer cor. */
+.barra-vidro { --fraco: #b4c2cc; }
+[data-tema="claro"] .barra-vidro { --fraco: #364753; }
+
+/* Peças dentro do cartão verde. */
+.em-destaque { --superficie: rgba(255, 255, 255, .08); --borda: rgba(255, 255, 255, .12); --texto: #fff; --fraco: rgba(255, 255, 255, .72); --lente: rgba(255, 255, 255, .14); --lente-luz: rgba(255, 255, 255, .5); --lente-sombra: 0 3px 10px rgba(0, 0, 0, .25); }
+input.no-destaque { border-color: rgba(255, 255, 255, .5); }
+input.no-destaque:checked { background: #5fd3a2; border-color: #5fd3a2; }
+input.no-destaque::before { border-color: #123524; }
+.etapa:hover .barra { filter: brightness(1.12); }
+.etapa:hover > :first-child { color: var(--texto); }
+
+.vidro-escuro { --vidro: rgba(255, 255, 255, .07); --vidro-borda: rgba(255, 255, 255, .14); --vidro-luz: rgba(255, 255, 255, .35); --vidro-sombra: 0 10px 30px rgba(0, 0, 0, .22); }
+/* Menu aberto de dentro da barra: vidro dentro de vidro não desfoca a página, então fica quase sólido. */
+.vidro .vidro { background: color-mix(in srgb, var(--superficie) 96%, transparent); }

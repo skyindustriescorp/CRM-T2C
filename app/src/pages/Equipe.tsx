@@ -6,6 +6,7 @@ import { db, hashSenha } from '../lib/db'
 import { nomeCargo } from '../lib/perm'
 import type { Cargo, Usuario } from '../lib/types'
 import { Avatar, Botao, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Selecao, cx, useAvisos } from '../components/ui'
+import { Barra } from '../components/Grafico'
 import { calcPA, compact, decimal, pct, totalVenda } from '../lib/format'
 
 export function Equipe() {
@@ -45,8 +46,8 @@ export function Equipe() {
         descricao={soEu ? `Suas vendas, sua meta e sua comissão de ${mes}.` : `${usuarios.filter((u) => u.ativo).length} pessoas ativas. Vendas, metas e comissões de ${mes}.`}
         acoes={pode('criar', 'usuarios') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm({ u: null })}>Adicionar pessoa</Botao>}
       />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {linhas.map(({ u, total, qtd, pa, contatos: nc, abertos }) => {
+      <div className="cascata grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {linhas.map(({ u, total, qtd, pa, contatos: nc, abertos }, i) => {
           const meta = u.metaMensal ? total / u.metaMensal : null
           return (
             <Cartao key={u.id} className={cx('p-5 flex flex-col gap-4', !u.ativo && 'opacity-55')}>
@@ -60,11 +61,11 @@ export function Equipe() {
               </div>
               <div>
                 <p className="text-xs text-fraco2">Vendido em {mes}</p>
-                <p className="font-display text-3xl tracking-[-0.03em] mt-1"><Dinheiro valor={total} /></p>
+                <p className="font-display text-3xl tracking-[-0.03em] mt-1"><Dinheiro valor={total} anima /></p>
                 {meta != null && (
                   <>
                     <div className="mt-2 h-1.5 rounded-full bg-suave overflow-hidden">
-                      <div className="h-full bg-grafico rounded-full" style={{ width: `${Math.min(100, meta * 100)}%` }} />
+                      <Barra v={meta} atraso={i} className="bg-grafico" />
                     </div>
                     <p className="text-xs text-fraco mt-1.5 tnum">{pct(meta, 0)} da meta de {compact(u.metaMensal)}</p>
                   </>

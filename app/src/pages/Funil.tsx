@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, Trash2, CalendarDays } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
 import type { Negocio } from '../lib/types'
 import { Avatar, Botao, Cabecalho, Campo, Dinheiro, Entrada, Gaveta, Pilulas, Selecao, cx, useAvisos } from '../components/ui'
+import { useAssentar } from '../components/movimento'
 import { compact, data, hoje } from '../lib/format'
 
 type FormNeg = Omit<Negocio, 'id' | 'criadoEm' | 'empresaId'>
@@ -38,6 +39,8 @@ export function Funil() {
 
   const funil = funis.find((f) => f.id === funilId) ?? funis[0]
   const lista = useMemo(() => negocios.filter((n) => n.funilId === funil?.id && (!resp || n.responsavelId === resp)), [negocios, funil, resp])
+  const quadro = useRef<HTMLDivElement>(null)
+  useAssentar(quadro, lista)
   if (!funil) return <Cabecalho titulo="Funil" descricao="Crie um funil em Ajustes para começar." />
 
   const nomeC = (id: string | null) => contatos.find((c) => c.id === id)?.nome ?? 'Sem contato'
@@ -81,7 +84,7 @@ export function Funil() {
       />
 
       <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 overflow-x-auto pb-4">
-        <div className="flex gap-3 min-w-max">
+        <div ref={quadro} className="cascata flex gap-3 min-w-max">
           {funil.etapas.map((e) => {
             const cards = lista.filter((n) => n.etapaId === e.id).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
             const total = cards.reduce((s, n) => s + n.valor, 0)
@@ -101,7 +104,7 @@ export function Funil() {
                   setArrastando(null)
                   if (n) mover(n, e.id)
                 }}
-                className={cx('w-[288px] shrink-0 rounded-cx border flex flex-col max-h-[calc(100dvh-240px)] transition-colors', sobre === e.id ? 'border-acento bg-acento-suave/40' : 'border-borda bg-superficie')}
+                className={cx('w-[288px] shrink-0 rounded-cx border flex flex-col overflow-hidden max-h-[calc(100dvh-240px)] transition-colors', sobre === e.id ? 'border-acento bg-acento-suave/40' : 'border-borda bg-superficie')}
               >
                 <header className="px-4 pt-4 pb-3 border-b border-borda">
                   <div className="flex items-center justify-between gap-2">
@@ -117,6 +120,8 @@ export function Funil() {
                   {cards.map((n) => (
                     <article
                       key={n.id}
+                      data-item={n.id}
+                      data-col={e.id}
                       draggable={pode('editar', 'negocios', n)}
                       onDragStart={(ev) => {
                         ev.dataTransfer.setData('text/plain', n.id)
@@ -126,7 +131,7 @@ export function Funil() {
                       onClick={() => setAberto({ neg: n })}
                       onKeyDown={(ev) => ev.key === 'Enter' && setAberto({ neg: n })}
                       tabIndex={0}
-                      className={cx('rounded-[10px] bg-elevado border border-borda p-3 cursor-pointer hover:border-fraco2 transition-[border,opacity,transform]', arrastando === n.id && 'opacity-40 scale-[0.98]')}
+                      className={cx('rounded-[10px] bg-elevado border border-borda p-3 cursor-pointer hover:border-fraco2 hover:shadow-[0_6px_18px_rgba(15,35,45,.1)] transition-[border,opacity,box-shadow]', arrastando === n.id && 'opacity-40')}
                     >
                       <p className="text-sm font-medium leading-snug line-clamp-2">{n.titulo}</p>
                       <p className="text-xs text-fraco mt-1 truncate">{nomeC(n.contatoId)}</p>

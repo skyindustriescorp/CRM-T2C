@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useCores } from '../lib/tema'
+import { Barra, Grafico, type Trecho } from '../components/Grafico'
 import { Download } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
@@ -18,7 +17,7 @@ export function Relatorios() {
   const negocios = useTabela('negocios')
   const funis = useTabela('funis')
   const [per, setPer] = useState<Per>('180')
-  const cor = useCores()
+  const [trecho, setTrecho] = useState<Trecho>(null)
 
   const r = useMemo(() => {
     const limite = new Date(Date.now() - Number(per) * 86400000).toISOString().slice(0, 10)
@@ -86,25 +85,25 @@ export function Relatorios() {
       <Cabecalho
         titulo="Relatórios"
         descricao={<>Receita de <Dinheiro valor={r.receita} className="text-texto" /> em {r.qtd} vendas, com lucro bruto estimado de {dinheiro(r.lucro)} ({r.receita ? pct(r.lucro / r.receita, 0) : '0%'}).</>}
-        acoes={<Pilulas rotulo="Período" valor={per} onChange={setPer} opcoes={[{ v: '30', t: '30 dias' }, { v: '90', t: '90 dias' }, { v: '180', t: '6 meses' }]} />}
+        acoes={<Pilulas rotulo="Período" valor={per} onChange={(p) => { setTrecho(null); setPer(p) }} opcoes={[{ v: '30', t: '30 dias' }, { v: '90', t: '90 dias' }, { v: '180', t: '6 meses' }]} />}
       />
 
       <Cartao>
         <TituloCartao acao={<BotaoCsv f={() => exportar('receita-por-mes.csv', [['Mês', 'Vendas', 'Receita'], ...r.porMes.map((m) => [m.mes, m.qtd, m.valor.toFixed(2)])])} />}>Receita por mês</TituloCartao>
-        <div className="h-72 px-3 pb-4">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={r.porMes} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke={cor.grade} />
-              <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fill: cor.fraco, fontSize: 12 }} />
-              <YAxis tickLine={false} axisLine={false} tick={{ fill: cor.fraco2, fontSize: 11 }} tickFormatter={(v) => compact(v)} width={48} />
-              <Tooltip cursor={{ fill: cor.grade }} content={({ active, payload, label }) => (active && payload?.length ? <div className="rounded-lg bg-elevado border border-borda px-3 py-2 text-xs"><p className="text-fraco">{label}</p><p className="font-semibold tnum">{dinheiro(Number(payload[0].value))}</p></div> : null)} />
-              <Bar dataKey="valor" fill={cor.grafico} radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
+        <p className="px-5 -mt-2 text-[13px] text-fraco tnum min-h-5">
+          {(() => {
+            if (!trecho) return 'Passe o mouse em um mês ou arraste para somar vários.'
+            const l = r.porMes.slice(Math.min(...trecho), Math.max(...trecho) + 1)
+            const qtd = l.reduce((s, m) => s + m.qtd, 0)
+            return <><span className="text-texto font-semibold">{dinheiro(l.reduce((s, m) => s + m.valor, 0))}</span> em {qtd} vendas, {l.length > 1 ? `${l[0].mes} a ${l[l.length - 1].mes}` : l[0].mes}</>
+          })()}
+        </p>
+        <div className="h-72 px-5 pb-4 pt-3">
+          <Grafico key={per} valores dados={r.porMes.map((m) => ({ rotulo: m.mes, valor: m.valor }))} trecho={trecho} onTrecho={setTrecho} formato={compact} rotulo="Receita por mês" />
         </div>
       </Cartao>
 
-      <div className="grid gap-4 xl:grid-cols-2 mt-4">
+      <div className="cascata grid gap-4 xl:grid-cols-2 mt-4">
         <Cartao>
           <TituloCartao acao={<BotaoCsv f={() => exportar('vendedores.csv', [['Vendedor', 'Vendas', 'Receita', 'Ticket médio', 'Peças por atendimento (PA)', 'Comissão'], ...r.vend.map((v) => [v.nome, v.qtd, v.total.toFixed(2), v.ticket.toFixed(2), v.pa.toFixed(2), v.comissao.toFixed(2)])])} />}>Vendedores e comissões</TituloCartao>
           <TabelaSimples cab={['Vendedor', 'Vendas', 'Receita', 'Ticket', 'PA', 'Comissão']} linhas={r.vend.map((v) => [v.nome, v.qtd, compact(v.total), compact(v.ticket), v.qtd ? decimal(v.pa, 1) : '—', dinheiro(v.comissao)])} />
@@ -157,10 +156,10 @@ function Barras({ dados, formato, vermelho }: { dados: [string, number][]; forma
   const max = Math.max(1, ...dados.map((d) => d[1]))
   return (
     <div className="px-5 pb-5 flex flex-col gap-2">
-      {dados.map(([t, v]) => (
+      {dados.map(([t, v], i) => (
         <div key={t} className="grid grid-cols-[120px_1fr_64px] items-center gap-3 text-sm">
           <span className="text-fraco truncate">{t}</span>
-          <div className="h-5 rounded bg-elevado overflow-hidden"><div className={vermelho ? 'h-full bg-perigo/85' : 'h-full bg-grafico'} style={{ width: `${(v / max) * 100}%` }} /></div>
+          <div className="h-5 rounded-md bg-elevado overflow-hidden"><Barra v={v / max} atraso={i} className={vermelho ? 'bg-perigo/85' : 'bg-grafico'} /></div>
           <span className="text-right tnum">{formato(v)}</span>
         </div>
       ))}

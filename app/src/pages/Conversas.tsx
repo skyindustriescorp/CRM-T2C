@@ -66,7 +66,7 @@ export function Conversas() {
   const contadores = (s: StatusConversa) => conversas.filter((c) => c.status === s).length
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[360px_1fr_300px] gap-4 h-[calc(100dvh-128px)] min-h-[560px]">
+    <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[360px_1fr_300px] gap-4 h-[calc(100dvh-228px)] xl:h-[calc(100dvh-128px)] min-h-[440px] xl:min-h-[560px]">
       {/* Lista */}
       <Cartao className={cx('flex flex-col overflow-hidden', id && 'hidden lg:flex')}>
         <div className="p-4 border-b border-borda flex flex-col gap-3">
@@ -141,16 +141,16 @@ export function Conversas() {
                 )}
                 {atual.status === 'humano' && (
                   <Botao tamanho="sm" variante="fantasma" icone={<Bot className="size-3.5" />} onClick={() => mudar(atual, { status: 'bot', atendenteId: null }, 'Conversa devolvida ao bot')}>
-                    Devolver ao bot
+                    <span className="sr-only sm:not-sr-only">Devolver ao bot</span>
                   </Botao>
                 )}
                 {atual.status !== 'encerrada' ? (
                   <Botao tamanho="sm" variante="secundario" icone={<CheckCheck className="size-3.5" />} onClick={() => mudar(atual, { status: 'encerrada' }, 'Conversa encerrada')}>
-                    Encerrar
+                    <span className="sr-only sm:not-sr-only">Encerrar</span>
                   </Botao>
                 ) : (
                   <Botao tamanho="sm" variante="secundario" icone={<Undo2 className="size-3.5" />} onClick={() => mudar(atual, { status: 'humano', atendenteId: usuario!.id }, 'Conversa reaberta')}>
-                    Reabrir
+                    <span className="sr-only sm:not-sr-only">Reabrir</span>
                   </Botao>
                 )}
                 {pode('apagar', 'conversas', atual) && (
@@ -174,7 +174,7 @@ export function Conversas() {
                 const autor = m.de === 'bot' ? 'Chatbot' : m.de === 'atendente' ? usuarios.find((u) => u.id === m.autorId)?.nome.split(' ')[0] : null
                 const mostrarAutor = minha && atual.mensagens[i - 1]?.de !== m.de
                 return (
-                  <div key={m.id} className={cx('flex flex-col max-w-[78%]', minha ? 'self-end items-end' : 'self-start items-start')}>
+                  <div key={m.id} className={cx('bolha flex flex-col max-w-[78%]', minha ? 'self-end items-end' : 'self-start items-start')}>
                     {mostrarAutor && <span className="text-[11px] text-fraco2 mb-1 flex items-center gap-1">{m.de === 'bot' && <Bot className="size-3" />}{autor}</span>}
                     <div
                       className={cx(

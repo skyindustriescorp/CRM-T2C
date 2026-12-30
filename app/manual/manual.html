@@ -13,7 +13,7 @@
     <h1>Manual do Sistema CRM T2C</h1>
     <p>Um guia passo a passo para usar o sistema, mesmo para quem tem pouca prática com computador ou celular.</p>
   </div>
-  <div class="rodape">Versão de 21 de dezembro de 2026 (com PA)<br>Este manual é atualizado sempre que o sistema muda.</div>
+  <div class="rodape">Versão de 29 de dezembro de 2026 (visual novo)<br>Este manual é atualizado sempre que o sistema muda.</div>
 </section>
 
 <h2>Como usar este manual</h2>
@@ -128,7 +128,7 @@
 <p>Da esquerda para a direita, você encontra:</p>
 <ol>
   <li><b>O nome da sua empresa</b>, com o símbolo da T2C.</li>
-  <li><b>O menu</b>, com o nome de cada parte do sistema: Painel, Conversas, Contatos, Funil, Vendas, Produtos, Tarefas, Equipe, Relatórios e Ajustes. Clique em um nome para abrir aquela parte. A parte aberta fica destacada com um fundo escuro.</li>
+  <li><b>O menu</b>, com o nome de cada parte do sistema: Painel, Conversas, Contatos, Funil, Vendas, Produtos, Tarefas, Equipe, Relatórios e Ajustes. Clique em um nome para abrir aquela parte. A parte aberta fica dentro de uma bolha de vidro, que desliza até o nome em que você clicou.</li>
   <li><b>O botão do sol e da lua</b>, para trocar entre modo claro e escuro.</li>
   <li><b>O seu nome e o seu cargo</b>. Clicando aqui você abre <span class="tela">Meu perfil</span> e <span class="tela">Sair</span>.</li>
 </ol>
@@ -141,7 +141,7 @@
 <h3>Coisas que aparecem em várias telas</h3>
 <dl>
   <dt>Campo de busca (com uma lupa)</dt><dd>Digite parte de um nome, telefone ou código, e a lista mostra só o que combina com o que você escreveu.</dd>
-  <dt>Botões em formato de pílula</dt><dd>Botões arredondados lado a lado, como <span class="tela">7 dias</span> <span class="tela">30 dias</span> <span class="tela">90 dias</span>. Eles filtram o que aparece. O que está escuro é o que está escolhido.</dd>
+  <dt>Botões em formato de pílula</dt><dd>Botões arredondados lado a lado, como <span class="tela">7 dias</span> <span class="tela">30 dias</span> <span class="tela">90 dias</span>. Eles filtram o que aparece. O que está dentro da bolha de vidro é o que está escolhido.</dd>
   <dt>Gaveta</dt><dd>Quando você clica para criar ou editar algo, abre um painel pelo lado direito da tela, como uma gaveta. Preencha e clique no botão verde do rodapé para salvar. Para desistir, clique em <span class="tela">Cancelar</span> ou no <b>X</b> do canto.</dd>
   <dt>Avisos no canto da tela</dt><dd>Depois de salvar, aparece por alguns segundos uma mensagem confirmando, como "Venda registrada". Se algo der errado, a mensagem explica o motivo.</dd>
   <dt>Pergunta de confirmação</dt><dd>Antes de apagar qualquer coisa, o sistema pergunta se você tem certeza. Nada é apagado sem você confirmar.</dd>
@@ -174,7 +174,7 @@
 <figure><img src="img/painel.jpg"><figcaption>Painel visto pelo dono da empresa.</figcaption></figure>
 <h3>O que cada parte mostra</h3>
 <ul>
-  <li><b>Faturamento</b> (o quadro verde grande): quanto a empresa vendeu no período escolhido. Embaixo do valor aparece se subiu ou caiu em comparação com o período anterior, e um gráfico de barras com as vendas de cada dia.</li>
+  <li><b>Faturamento</b> (o quadro verde grande): quanto a empresa vendeu no período escolhido. Embaixo do valor aparece se subiu ou caiu em comparação com o período anterior, e um gráfico com uma coluna para cada dia (nos períodos de 90 dias e 6 meses, uma coluna para cada semana). Veja logo abaixo como usar o gráfico.</li>
   <li><b>Vendas fechadas</b>: quantas vendas foram feitas.</li>
   <li><b>Ticket médio</b>: quanto, em média, cada venda rendeu.</li>
   <li><b>Peças por atendimento (PA)</b>: quantas peças, em média, cada cliente levou por compra.</li>
@@ -185,6 +185,14 @@
   <li><b>Ranking de vendas</b>: quem mais vendeu, com uma barrinha mostrando quanto da meta já foi alcançado.</li>
   <li>Mais abaixo: os produtos mais vendidos, de onde vieram os novos contatos, as conversas que estão esperando resposta e as tarefas para hoje.</li>
 </ul>
+<h3>Como usar o gráfico</h3>
+<ul>
+  <li><b>Ver um dia</b>: passe o mouse em cima de uma coluna (no celular, toque nela). O valor grande passa a mostrar só aquele dia.</li>
+  <li><b>Somar vários dias</b>: clique em uma coluna, segure e arraste até outra. O sistema soma o trecho e mostra a média. Para voltar ao total, clique fora do gráfico.</li>
+  <li><b>Trocar o que aparece</b>: use <span class="tela">Faturamento</span>, <span class="tela">Vendas</span> ou <span class="tela">Peças</span>, no alto do quadro verde.</li>
+  <li><b>Comparar com antes</b>: marque a caixinha para ver uma linha pontilhada com o período anterior. Se não houver vendas no período anterior, a caixinha fica apagada.</li>
+</ul>
+<p>A linha pequena em cada quadro branco mostra se o número vem subindo ou descendo dentro do período.</p>
 <h3>Como usar a PA no dia a dia</h3>
 <p>A PA mostra se a equipe está aproveitando cada cliente que já decidiu comprar. Três números andam juntos:</p>
 <ul>
@@ -437,7 +445,7 @@
 <figure><img src="img/relatorios.jpg"><figcaption>Relatórios.</figcaption></figure>
 <p>Escolha o <b>Período</b> no alto e veja:</p>
 <ul>
-  <li><b>Receita por mês</b>: quanto a empresa vendeu em cada mês.</li>
+  <li><b>Receita por mês</b>: quanto a empresa vendeu em cada mês. Passe o mouse em um mês para ver o valor exato, ou clique e arraste para somar vários meses.</li>
   <li><b>Vendedores e comissões</b>: quanto cada um vendeu, o ticket médio, a PA (peças por atendimento) e quanto deve receber de comissão.</li>
   <li><b>Produtos que mais faturam</b>.</li>
   <li><b>Origem dos contatos e quanto vira cliente</b>: de onde vêm os contatos e quais canais trazem mais clientes de verdade.</li>
@@ -482,9 +490,9 @@
 <h2>16. Usando no celular</h2>
 <p class="intro">O sistema se ajusta sozinho à tela do celular. Tudo o que dá para fazer no computador também dá para fazer no celular.</p>
 <figure class="cc"><img src="img/celular.jpg"><img src="img/celular-menu.jpg"></figure>
-<figcaption>À esquerda, o Painel no celular. À direita, o menu aberto.</figcaption>
+<figcaption>À esquerda, o Painel no celular. À direita, as outras partes do sistema, depois de tocar em Mais.</figcaption>
 <ul>
-  <li>O menu fica escondido para sobrar espaço. Toque no botão de <b>três risquinhos</b>, no canto de cima, para abrir a lista com todas as partes do sistema.</li>
+  <li>O menu fica em uma barra <b>embaixo da tela</b>, com Painel, Conversas, Funil e Vendas. Toque em <b>Mais</b> (três pontinhos) para abrir as outras partes: Contatos, Produtos, Tarefas, Equipe, Relatórios e Ajustes.</li>
   <li>As tabelas largas podem ser arrastadas de lado com o dedo.</li>
   <li>No Funil, para mudar a etapa de um negócio, toque no cartão, troque a <b>Etapa</b> e salve.</li>
   <li>Nas Conversas, toque na conversa para abri-la e na setinha do canto para voltar para a lista.</li>
