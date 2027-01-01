@@ -1,12 +1,12 @@
 // Publicação na Cloudflare (Workers, plano grátis), igual ao site da EFFE.
-// Na Cloudflare: Workers > Criar > Importar repositório CRM-T2C
-//   pasta raiz: app | comando de build: npm run build | comando de deploy: npx wrangler deploy
-//   variáveis de build: VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY (as duas são públicas por natureza)
+// Na Cloudflare: Workers > Criar > Importar repositório CRM-T2C, Path: app. Nada mais para preencher.
 // "single-page-application": qualquer endereço (dominio.com/nome-da-empresa/vendas) abre o sistema,
 // e o próprio sistema decide qual empresa e qual tela mostrar.
 {
   "name": "crm-t2c",
   "compatibility_date": "2026-12-01",
+  // gera o sistema antes de publicar (o endereço do banco vem de .env.production)
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"

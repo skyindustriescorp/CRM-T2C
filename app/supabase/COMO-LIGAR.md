@@ -17,9 +17,10 @@ Leva uns 20 minutos. Tudo no plano grátis.
 ## 2. Cloudflare (site no ar com o seu domínio)
 
 1. **Workers & Pages > Create > Import a repository**: escolher `CRM-T2C`.
-2. Pasta raiz `app`, build `npm run build`, deploy `npx wrangler deploy`.
-3. Em **Variables**, criar `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os valores do passo 1.8.
-4. Em **Domains**, ligar o domínio comprado. Os links das empresas ficam `dominio.com/nome-da-empresa`.
+2. Em **Path**, escrever `app`. Não precisa preencher variáveis: o endereço do banco e a chave pública já estão em `app/.env.production`, e o comando de build está em `app/wrangler.jsonc`.
+3. Depois do primeiro deploy, em **Settings > Domains & Routes**, ligar o domínio comprado. Os links das empresas ficam `dominio.com/nome-da-empresa`.
+
+Para a versão de demonstração (GitHub Pages e arquivo de dois cliques), gerar com `npm run build:demo`.
 
 ## 3. Conferir antes de dar o link aos clientes
 
