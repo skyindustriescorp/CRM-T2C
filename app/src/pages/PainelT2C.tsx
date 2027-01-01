@@ -23,7 +23,7 @@ export function PainelT2C() {
 
   return (
     <div className="relative min-h-dvh">
-      <Cenario lugar="/equipe" calma={0.2} />
+      <Cenario lugar="/equipe" />
       <header className="topo sticky top-0 z-30 pt-3 px-3 sm:px-6">
         <Vidro className="barra-vidro mx-auto max-w-[1160px] h-14 rounded-full pl-5 pr-3 flex items-center gap-3">
           <Logo className="h-5 w-auto" />

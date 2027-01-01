@@ -110,7 +110,7 @@ export function Layout({ destino, pagina, saindo, dir }: { destino: string; pagi
 
   return (
     <div className="relative min-h-dvh flex flex-col">
-      <Cenario lugar={destino} calma={destino === '/' ? 1 : 0.42} />
+      <Cenario lugar={destino} calma={destino === '/' ? 1 : 0.25} />
       {sessao?.suporte && (
         <div className="bg-acento text-sobre-acento text-[13px] font-medium">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 min-h-9 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
