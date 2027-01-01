@@ -1,8 +1,8 @@
 // Teste de segurança do banco de verdade. Rodar contra um projeto de TESTE (ele cria empresas e pessoas):
-//   SUPABASE_URL=... SUPABASE_ANON_KEY=... ADMIN_EMAIL=... ADMIN_SENHA=... node supabase/teste-seguranca.mjs
+//   SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... ADMIN_EMAIL=... ADMIN_SENHA=... node supabase/teste-seguranca.mjs
 // Se qualquer linha sair FALHA, não publique.
 import { createClient } from '@supabase/supabase-js'
-const URL = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321', AN = process.env.SUPABASE_ANON_KEY
+const URL = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321', AN = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY
 let falhas = 0
 const ok = (c, m) => { if (!c) falhas++; console.log((c ? 'OK  ' : 'FALHA ') + m) }
 const cli = async (email, senha) => { const c = createClient(URL, AN, { auth: { persistSession: false } }); const { error } = await c.auth.signInWithPassword({ email, password: senha }); if (error) throw new Error(email + ': ' + error.message); return c }

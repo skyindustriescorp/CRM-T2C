@@ -3,7 +3,7 @@ import type { Empresa, NomeTabela, Tabelas } from './types'
 
 /**
  * Ligação com o banco de verdade (Supabase). Só liga se o endereço e a chave pública
- * forem informados na hora de gerar o sistema (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY).
+ * forem informados na hora de gerar o sistema (VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY).
  * Sem eles, o CRM roda como demonstração, com os dados no navegador.
  *
  * Como funciona: ao entrar, baixa tudo o que a pessoa pode ver (o banco já filtra por empresa e cargo).
@@ -12,7 +12,8 @@ import type { Empresa, NomeTabela, Tabelas } from './types'
  */
 
 const URL_SB = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const CHAVE_SB = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// chave pública: a nova (sb_publishable_...) ou a antiga (anon)
+const CHAVE_SB = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined
 export const REMOTO = !!(URL_SB && CHAVE_SB)
 export const sb: SupabaseClient | null = REMOTO ? createClient(URL_SB!, CHAVE_SB!, { auth: { storageKey: 'crm-t2c:login' } }) : null
 

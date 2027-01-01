@@ -23,8 +23,16 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return erro('Use POST', 405)
 
   const url = Deno.env.get('SUPABASE_URL')!
-  const chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  const cab = { apikey: chave, Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' }
+  // Chave nova (secret, sb_secret_...) se existir; senão a antiga (service_role). A nova não é JWT: vai só no apikey.
+  let chave = ''
+  try {
+    chave = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default ?? ''
+  } catch {
+    /* sem chaves novas */
+  }
+  if (!chave) chave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  if (!chave) return erro('Servidor sem chave configurada.', 500)
+  const cab: Record<string, string> = { apikey: chave, 'Content-Type': 'application/json', ...(chave.startsWith('sb_') ? {} : { Authorization: `Bearer ${chave}` }) }
   const auth = async (caminho: string, metodo = 'GET', corpo?: unknown) => {
     const r = await fetch(`${url}/auth/v1${caminho}`, { method: metodo, headers: cab, body: corpo ? JSON.stringify(corpo) : undefined })
     const j = await r.json().catch(() => ({}))
@@ -42,7 +50,7 @@ Deno.serve(async (req) => {
 
   // quem está pedindo
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-  const quem = await fetch(`${url}/auth/v1/user`, { headers: { apikey: chave, Authorization: `Bearer ${token}` } })
+  const quem = await fetch(`${url}/auth/v1/user`, { headers: { apikey: chave, Authorization: `Bearer ${token}` } }) // confere o login de quem pediu
   const quemJ = quem.ok ? await quem.json() : null
   if (!quemJ?.id) return erro('Entre de novo.', 401)
   const eu = await adm.usuario(quemJ.id)

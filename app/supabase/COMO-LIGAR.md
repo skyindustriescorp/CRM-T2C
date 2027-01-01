@@ -10,21 +10,22 @@ Leva uns 20 minutos. Tudo no plano grátis.
 3. **Authentication > Users > Add user > Create new user**: seu e-mail e uma senha forte, marcar **Auto Confirm User**.
 4. **SQL Editor**: colar `primeiro-admin.sql`, trocar o e-mail pelo seu e rodar. Essa é a conta da equipe T2C.
 5. **Authentication > Sign In / Providers**: desligar **Allow new users to sign up**. Só a T2C e as empresas cadastram pessoas, pelo próprio CRM.
-6. **Edge Functions > Deploy a new function > Via Editor**: nome `usuarios`, colar `functions/usuarios/index.ts` e clicar em **Deploy**.
-7. **Project Settings > API**: copiar o **Project URL** e a chave **anon / publishable**. As duas são públicas (vão dentro do site). A chave **service_role / secret** NUNCA sai do Supabase.
+6. **Project Settings > API Keys**, aba **Publishable and secret API keys**: se aparecer **Create new API keys**, clicar. Isso cria a chave pública nova (`sb_publishable_...`) e a secreta (`sb_secret_...`). As antigas (anon e service_role) vão ser aposentadas pelo Supabase; o CRM já usa as novas.
+7. **Edge Functions > Deploy a new function > Via Editor**: nome `usuarios`, colar `functions/usuarios/index.ts` e clicar em **Deploy**. Depois, nos detalhes da função, **desligar "Verify JWT"** (a própria função confere quem está logado; com as chaves novas essa opção precisa ficar desligada). A função acha a chave secreta sozinha: não precisa copiar nada.
+8. Copiar o **Project URL** (em Project Settings > Data API) e a **publishable key** (`sb_publishable_...`). As duas são públicas (vão dentro do site). A **secret key** NUNCA sai do Supabase.
 
 ## 2. Cloudflare (site no ar com o seu domínio)
 
 1. **Workers & Pages > Create > Import a repository**: escolher `CRM-T2C`.
 2. Pasta raiz `app`, build `npm run build`, deploy `npx wrangler deploy`.
-3. Em **Variables**, criar `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com os valores do passo 1.7.
+3. Em **Variables**, criar `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os valores do passo 1.8.
 4. Em **Domains**, ligar o domínio comprado. Os links das empresas ficam `dominio.com/nome-da-empresa`.
 
 ## 3. Conferir antes de dar o link aos clientes
 
 Num projeto de teste (não no de verdade), rodar:
 
-    SUPABASE_URL=... SUPABASE_ANON_KEY=... ADMIN_EMAIL=... ADMIN_SENHA=... node supabase/teste-seguranca.mjs
+    SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... ADMIN_EMAIL=... ADMIN_SENHA=... node supabase/teste-seguranca.mjs
 
 Tem que sair tudo OK (36 linhas). Se sair FALHA, não publique.
 
