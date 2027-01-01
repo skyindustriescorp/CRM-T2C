@@ -92,7 +92,9 @@ export function Cenario({ lugar, calma = 0 }: { lugar: string; calma?: number })
       mou.y = ev.clientY + scrollY
       mou.alvo = 1
     }
-    if (!calmo && matchMedia('(hover: hover)').matches) addEventListener('pointermove', mexeu, { passive: true })
+    // Felipe (01/01): sem ondas saindo do cursor. Para voltar, descomente a linha abaixo.
+    // if (!calmo && matchMedia('(hover: hover)').matches) addEventListener('pointermove', mexeu, { passive: true })
+    void mexeu
     let quadro = 0, ultimo = 0, visivel = true, lentos = 0
     const medir = () => {
       cv.width = Math.max(1, Math.round(cv.clientWidth * esc))
