@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
-import type { NomeTabela, Sessao, Tabelas, Usuario } from './types'
+import type { Empresa, NomeTabela, Sessao, Tabelas, Usuario } from './types'
 import { cargoEfetivo, pode, type Acao } from './perm'
 import { gerarSeed } from './seed'
 import { hashSenha } from './hash'
 import { garantirEmpresaNova } from './empresaNova'
 import type { Lote } from './io/importar'
+import { erroSlug, slugLivre } from './endereco'
 export { hashSenha }
 
 /**
@@ -34,7 +35,8 @@ function carregar(): Banco {
     const bruto = localStorage.getItem(CHAVE)
     if (bruto) {
       const b = JSON.parse(bruto) as Banco
-      if (garantirEmpresaNova(b)) salvarBanco(b)
+      const faltaSlug = garantirSlugs(b)
+      if (garantirEmpresaNova(b) || faltaSlug) salvarBanco(b)
       return b
     }
   } catch {
@@ -44,6 +46,32 @@ function carregar(): Banco {
   garantirEmpresaNova(novo)
   salvarBanco(novo)
   return novo
+}
+
+/** Dados salvos antes de existir o endereço por empresa: cria o apelido a partir do nome. */
+function garantirSlugs(b: Banco) {
+  let mudou = false
+  b.empresas.forEach((e) => {
+    if (e.slug) return
+    e.slug = slugLivre(e.nome, b.empresas.map((x) => x.slug).filter(Boolean))
+    mudou = true
+  })
+  return mudou
+}
+
+/** Regras que o banco real também aplica (restrições únicas e trigger). */
+function validar(tabela: NomeTabela, row: Record<string, unknown>, id: string | null) {
+  if (tabela === 'empresas') {
+    const slug = String(row.slug ?? '')
+    const erro = erroSlug(slug, banco.empresas.filter((e) => e.id !== id).map((e) => e.slug))
+    if (erro) throw new ErroPermissao(`Endereço da empresa: ${erro}`)
+    if (!String(row.nome ?? '').trim()) throw new ErroPermissao('Informe o nome da empresa.')
+  }
+  if (tabela === 'usuarios') {
+    const email = String(row.email ?? '').trim().toLowerCase()
+    if (!/^\S+@\S+\.\S+$/.test(email)) throw new ErroPermissao('E-mail inválido.')
+    if (banco.usuarios.some((u) => u.id !== id && u.email.toLowerCase() === email)) throw new ErroPermissao('Esse e-mail já tem conta no sistema.')
+  }
 }
 
 function salvarBanco(b: Banco) {
@@ -161,6 +189,7 @@ export const db = {
     if (comEmpresa.includes(tabela)) row.empresaId = s.empresaId // "with check": nunca grava em outra empresa
     if (tabela === 'usuarios' && s.empresaId) row.empresaId = s.empresaId
     checar(s, 'criar', tabela, row)
+    validar(tabela, row, null)
     ;(banco[tabela] as unknown[]).unshift(row)
     auditar(s, 'criou', tabela, row.id as string, rotulo(row))
     mudou()
@@ -176,6 +205,14 @@ export const db = {
     delete limpo.id
     delete limpo.empresaId // não dá para mover registro para outra empresa
     delete limpo.criadoEm
+    if (tabela === 'empresas' && usuarioDa(s).cargo !== 'admin') {
+      // plano, suspensão e endereço só a T2C muda
+      delete limpo.plano
+      delete limpo.ativo
+      delete limpo.slug
+    }
+    if (tabela === 'usuarios' && usuarioDa(s).cargo !== 'admin') delete limpo.empresaId
+    validar(tabela, { ...lista[i], ...limpo }, id)
     lista[i] = { ...lista[i], ...limpo }
     if (!opts.silencioso) auditar(s, 'editou', tabela, id, rotulo(lista[i]))
     mudou()
@@ -194,6 +231,32 @@ export const db = {
 
   registrar(s: Sessao, acao: 'entrou' | 'exportou', entidade: string, resumo: string) {
     auditar(s, acao, entidade, null, resumo)
+    mudou()
+  },
+
+  /**
+   * O que a página de login de uma empresa pode saber antes de alguém entrar: só nome e se está ativa.
+   * No banco real é uma função pública que devolve apenas esses campos.
+   */
+  empresaPublica(slug: string): Pick<Empresa, 'id' | 'nome' | 'slug' | 'ativo'> | null {
+    const e = banco.empresas.find((x) => x.slug === slug.toLowerCase())
+    return e ? { id: e.id, nome: e.nome, slug: e.slug, ativo: e.ativo } : null
+  },
+
+  /**
+   * Apaga a empresa e TUDO dela (equipe, clientes, vendas, conversas...). Só a equipe T2C.
+   * No banco real: "on delete cascade" nas tabelas da empresa e remoção das contas de acesso.
+   */
+  apagarEmpresa(s: Sessao, id: string) {
+    const u = usuarioDa(s)
+    if (u.cargo !== 'admin' || s.empresaId) throw new ErroPermissao()
+    const e = banco.empresas.find((x) => x.id === id)
+    if (!e) throw new ErroPermissao('Empresa não encontrada.')
+    const tabelas = banco as unknown as Record<string, { empresaId: string | null }[]>
+    for (const t of comEmpresa) tabelas[t] = tabelas[t].filter((r) => r.empresaId !== id)
+    banco.usuarios = banco.usuarios.filter((x) => x.empresaId !== id)
+    banco.empresas = banco.empresas.filter((x) => x.id !== id)
+    auditar(s, 'apagou', 'empresas', id, e.nome)
     mudou()
   },
 

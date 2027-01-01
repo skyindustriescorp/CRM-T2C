@@ -1,20 +1,20 @@
 import { useState } from 'react'
-import { Plus, LogOut } from 'lucide-react'
+import { Plus, LogOut, Copy, Trash2 } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db, hashSenha } from '../lib/db'
 import type { Empresa } from '../lib/types'
-import { Botao, BotaoTema, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
+import { Botao, BotaoIcone, BotaoTema, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
 import { Logo } from '../components/Layout'
 import { Vidro } from '../components/vidro'
 import { Cenario } from '../components/Cenario'
 import { useLuzNaBorda } from '../components/movimento'
 import { data } from '../lib/format'
 import { etapasPadrao, listasPadrao } from '../lib/empresaNova'
+import { erroSlug, linkEmpresa, slugLivre } from '../lib/endereco'
 
 /** Área da equipe T2C: lista as empresas clientes, cria contas e entra em modo suporte. */
 export function PainelT2C() {
-  const { sessao, abrirEmpresa, sair, usuario } = useAuth()
-  const { tentar } = useAvisos()
+  const { abrirEmpresa, sair, usuario } = useAuth()
   useLuzNaBorda()
   const empresas = useTabela('empresas')
   const usuarios = useTabela('usuarios')
@@ -53,6 +53,7 @@ export function PainelT2C() {
                   </div>
                   <Etiqueta tom={e.ativo ? 'acento' : 'perigo'}>{e.ativo ? e.plano : 'Suspensa'}</Etiqueta>
                 </div>
+                <CopiarLink slug={e.slug} />
                 <dl className="grid grid-cols-3 gap-3 text-sm">
                   <div><dt className="text-xs text-fraco2">Dono</dt><dd className="truncate">{dono?.nome ?? '—'}</dd></div>
                   <div><dt className="text-xs text-fraco2">Usuários</dt><dd className="tnum">{equipe.length}</dd></div>
@@ -60,7 +61,7 @@ export function PainelT2C() {
                 </dl>
                 <div className="flex gap-2">
                   <Botao variante="primario" tamanho="sm" disabled={!e.ativo} onClick={() => abrirEmpresa(e.id)}>Entrar em modo suporte</Botao>
-                  <Botao tamanho="sm" onClick={() => setEditar(e)}>Plano e acesso</Botao>
+                  <Botao tamanho="sm" onClick={() => setEditar(e)}>Editar</Botao>
                 </div>
               </Cartao>
             )
@@ -68,26 +69,136 @@ export function PainelT2C() {
         </div>
       </div></div></main>
       <NovaEmpresa aberta={nova} onFechar={() => setNova(false)} />
-      {editar && (
-        <Gaveta aberta titulo={editar.nome} onFechar={() => setEditar(null)} largura={420} rodape={<Botao variante="primario" onClick={() => setEditar(null)}>Fechar</Botao>}>
-          <div className="flex flex-col gap-4">
-            <Campo rotulo="Plano">
-              {(id) => (
-                <Selecao id={id} value={editar.plano} onChange={(ev) => tentar(() => setEditar(db.editar('empresas', sessao!, editar.id, { plano: ev.target.value as Empresa['plano'] })), 'Plano alterado')}>
-                  <option>Essencial</option>
-                  <option>Profissional</option>
-                  <option>Completo</option>
-                </Selecao>
-              )}
-            </Campo>
-            <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-4 accent-acento" checked={editar.ativo} onChange={(ev) => tentar(() => setEditar(db.editar('empresas', sessao!, editar.id, { ativo: ev.target.checked })), ev.target.checked ? 'Empresa reativada' : 'Empresa suspensa')} />
-              Acesso liberado (desmarque para suspender a empresa inteira)
-            </label>
-          </div>
-        </Gaveta>
-      )}
+      {editar && <EditarEmpresa alvo={editar} onFechar={() => setEditar(null)} />}
     </div>
+  )
+}
+
+/** Campo do endereço: mostra o link completo enquanto digita. */
+function CampoEndereco({ valor, onChange, erro }: { valor: string; onChange: (v: string) => void; erro?: string }) {
+  return (
+    <Campo rotulo="Endereço da empresa" dica={`Link de acesso: ${linkEmpresa(valor || 'nome-da-empresa')}`} erro={erro}>
+      {(id) => <Entrada id={id} value={valor} spellCheck={false} autoCapitalize="none" onChange={(e) => onChange(e.target.value.toLowerCase().replace(/\s+/g, '-'))} />}
+    </Campo>
+  )
+}
+
+function CopiarLink({ slug }: { slug: string }) {
+  const { avisar } = useAvisos()
+  const link = linkEmpresa(slug)
+  return (
+    <div className="flex items-center gap-2 min-w-0">
+      <a href={link} className="text-sm text-fraco hover:text-texto underline-offset-2 hover:underline truncate">{link.replace(/^https?:\/\//, '')}</a>
+      <BotaoIcone
+        rotulo="Copiar link"
+        onClick={() => {
+          navigator.clipboard?.writeText(link).then(() => avisar('Link copiado'), () => avisar('Não deu para copiar. Selecione o link e copie.', 'erro'))
+        }}
+      >
+        <Copy className="size-4" />
+      </BotaoIcone>
+    </div>
+  )
+}
+
+function EditarEmpresa({ alvo, onFechar }: { alvo: Empresa; onFechar: () => void }) {
+  const { sessao } = useAuth()
+  const { tentar } = useAvisos()
+  const empresas = useTabela('empresas')
+  const usuarios = useTabela('usuarios')
+  const [f, setF] = useState({ nome: alvo.nome, slug: alvo.slug, segmento: alvo.segmento, cidade: alvo.cidade, whatsapp: alvo.whatsapp, plano: alvo.plano, ativo: alvo.ativo })
+  const [erro, setErro] = useState<Record<string, string>>({})
+  const [apagando, setApagando] = useState(false)
+  const [confirma, setConfirma] = useState('')
+  const donos = usuarios.filter((u) => u.empresaId === alvo.id && u.cargo === 'dono')
+  const [senhas, setSenhas] = useState<Record<string, string>>({})
+  const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }))
+
+  const salvar = () => {
+    const e: Record<string, string> = {}
+    if (!f.nome.trim()) e.nome = 'Informe o nome.'
+    const es = erroSlug(f.slug, empresas.filter((x) => x.id !== alvo.id).map((x) => x.slug))
+    if (es) e.slug = es
+    setErro(e)
+    if (Object.keys(e).length) return
+    if (tentar(() => db.editar('empresas', sessao!, alvo.id, { ...f, nome: f.nome.trim() }), 'Empresa salva')) onFechar()
+  }
+  const trocarSenha = (id: string) => {
+    const nova = senhas[id] ?? ''
+    if (nova.length < 6) return setErro({ ...erro, [id]: 'Mínimo de 6 caracteres.' })
+    if (tentar(() => db.editar('usuarios', sessao!, id, { senhaHash: hashSenha(nova) }), 'Senha trocada. Avise o dono.')) setSenhas({ ...senhas, [id]: '' })
+  }
+  const apagar = () => {
+    if (confirma.trim().toLowerCase() !== alvo.slug) return setErro({ ...erro, apagar: `Digite ${alvo.slug} para confirmar.` })
+    if (tentar(() => db.apagarEmpresa(sessao!, alvo.id), 'Empresa apagada')) onFechar()
+  }
+
+  return (
+    <Gaveta
+      aberta
+      titulo={alvo.nome}
+      onFechar={onFechar}
+      largura={480}
+      rodape={
+        <>
+          <Botao variante="fantasma" className="mr-auto" icone={<Trash2 className="size-4" />} onClick={() => setApagando(true)}>Apagar empresa</Botao>
+          <Botao variante="fantasma" onClick={onFechar}>Cancelar</Botao>
+          <Botao variante="primario" onClick={salvar}>Salvar</Botao>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <Campo rotulo="Nome da empresa" erro={erro.nome}>{(id) => <Entrada id={id} value={f.nome} onChange={(e) => set('nome', e.target.value)} />}</Campo>
+        <CampoEndereco valor={f.slug} onChange={(v) => set('slug', v)} erro={erro.slug} />
+        {f.slug !== alvo.slug && <p className="text-xs text-fraco -mt-2">O link antigo para de funcionar. Mande o novo para a empresa.</p>}
+        <div className="grid grid-cols-2 gap-4">
+          <Campo rotulo="Segmento">{(id) => <Entrada id={id} value={f.segmento} onChange={(e) => set('segmento', e.target.value)} />}</Campo>
+          <Campo rotulo="Cidade">{(id) => <Entrada id={id} value={f.cidade} onChange={(e) => set('cidade', e.target.value)} />}</Campo>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <Campo rotulo="WhatsApp">{(id) => <Entrada id={id} value={f.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} />}</Campo>
+          <Campo rotulo="Plano">
+            {(id) => (
+              <Selecao id={id} value={f.plano} onChange={(e) => set('plano', e.target.value as Empresa['plano'])}>
+                <option>Essencial</option>
+                <option>Profissional</option>
+                <option>Completo</option>
+              </Selecao>
+            )}
+          </Campo>
+        </div>
+        <label className="flex items-center gap-3 text-sm">
+          <input type="checkbox" className="size-4 accent-acento" checked={f.ativo} onChange={(e) => set('ativo', e.target.checked)} />
+          Acesso liberado (desmarque para suspender a empresa inteira)
+        </label>
+
+        <p className="text-sm font-semibold pt-3 border-t border-borda">Acesso do dono</p>
+        {donos.length === 0 && <p className="text-sm text-fraco">Esta empresa está sem dono cadastrado.</p>}
+        {donos.map((d) => (
+          <div key={d.id} className="flex flex-col gap-2">
+            <p className="text-sm">{d.nome} <span className="text-fraco">{d.email}</span></p>
+            <div className="flex gap-2 items-start">
+              <Campo rotulo={`Nova senha de ${d.nome.split(' ')[0]}`} erro={erro[d.id]} className="flex-1">
+                {(id) => <Entrada id={id} type="password" autoComplete="new-password" value={senhas[d.id] ?? ''} onChange={(e) => setSenhas({ ...senhas, [d.id]: e.target.value })} />}
+              </Campo>
+              <Botao className="mt-[26px]" onClick={() => trocarSenha(d.id)}>Trocar</Botao>
+            </div>
+          </div>
+        ))}
+
+        {apagando && (
+          <div className="rounded-cx border border-perigo-texto/40 p-4 flex flex-col gap-3">
+            <p className="text-sm font-semibold text-perigo-texto">Apagar {alvo.nome} para sempre?</p>
+            <p className="text-sm text-fraco">Some tudo: equipe, clientes, vendas, conversas, produtos e histórico. Não tem como desfazer. Para só bloquear, desmarque "Acesso liberado".</p>
+            <Campo rotulo={`Digite ${alvo.slug} para confirmar`} erro={erro.apagar}>{(id) => <Entrada id={id} value={confirma} spellCheck={false} onChange={(e) => setConfirma(e.target.value)} />}</Campo>
+            <div className="flex gap-2">
+              <Botao variante="fantasma" onClick={() => { setApagando(false); setConfirma('') }}>Não apagar</Botao>
+              <Botao variante="perigo" onClick={apagar}>Apagar para sempre</Botao>
+            </div>
+          </div>
+        )}
+      </div>
+    </Gaveta>
   )
 }
 
@@ -95,15 +206,20 @@ function NovaEmpresa({ aberta, onFechar }: { aberta: boolean; onFechar: () => vo
   const { sessao } = useAuth()
   const { tentar } = useAvisos()
   const usuarios = useTabela('usuarios')
-  const [f, setF] = useState({ nome: '', segmento: '', cidade: '', whatsapp: '', plano: 'Essencial' as Empresa['plano'], dono: '', email: '', senha: '' })
+  const empresas = useTabela('empresas')
+  const usados = empresas.map((e) => e.slug)
+  const [f, setF] = useState({ nome: '', slug: '', segmento: '', cidade: '', whatsapp: '', plano: 'Essencial' as Empresa['plano'], dono: '', email: '', senha: '' })
+  const [slugMexido, setSlugMexido] = useState(false)
   const [erro, setErro] = useState('')
   const salvar = () => {
     if (!f.nome.trim() || !f.dono.trim()) return setErro('Preencha o nome da empresa e do dono.')
+    const es = erroSlug(f.slug, usados)
+    if (es) return setErro(`Endereço: ${es}`)
     if (!/^\S+@\S+\.\S+$/.test(f.email)) return setErro('E-mail do dono inválido.')
     if (usuarios.some((u) => u.email.toLowerCase() === f.email.toLowerCase())) return setErro('Esse e-mail já tem conta.')
     if (f.senha.length < 6) return setErro('Senha inicial com no mínimo 6 caracteres.')
     const ok = tentar(() => {
-      const e = db.criar('empresas', sessao!, { nome: f.nome, segmento: f.segmento, cidade: f.cidade, whatsapp: f.whatsapp, plano: f.plano, ativo: true })
+      const e = db.criar('empresas', sessao!, { nome: f.nome.trim(), slug: f.slug, segmento: f.segmento, cidade: f.cidade, whatsapp: f.whatsapp, plano: f.plano, ativo: true })
       db.criar('usuarios', sessao!, { empresaId: e.id, nome: f.dono, email: f.email.toLowerCase(), senhaHash: hashSenha(f.senha), cargo: 'dono', telefone: '', metaMensal: 0, comissao: 0, ativo: true })
       // empresa nova já nasce com funil e listas padrão
       const s = { ...sessao!, empresaId: e.id }
@@ -112,7 +228,8 @@ function NovaEmpresa({ aberta, onFechar }: { aberta: boolean; onFechar: () => vo
       db.criar('configs', s, { empresaId: e.id, ...listasPadrao() })
     }, 'Empresa criada')
     if (ok) {
-      setF({ nome: '', segmento: '', cidade: '', whatsapp: '', plano: 'Essencial', dono: '', email: '', senha: '' })
+      setF({ nome: '', slug: '', segmento: '', cidade: '', whatsapp: '', plano: 'Essencial', dono: '', email: '', senha: '' })
+      setSlugMexido(false)
       setErro('')
       onFechar()
     }
@@ -120,7 +237,8 @@ function NovaEmpresa({ aberta, onFechar }: { aberta: boolean; onFechar: () => vo
   return (
     <Gaveta aberta={aberta} titulo="Nova empresa cliente" onFechar={onFechar} rodape={<><Botao variante="fantasma" onClick={onFechar}>Cancelar</Botao><Botao variante="primario" onClick={salvar}>Criar empresa</Botao></>}>
       <div className="flex flex-col gap-4">
-        <Campo rotulo="Nome da empresa">{(id) => <Entrada id={id} value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} />}</Campo>
+        <Campo rotulo="Nome da empresa">{(id) => <Entrada id={id} value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value, slug: slugMexido ? f.slug : e.target.value.trim() ? slugLivre(e.target.value, usados) : '' })} />}</Campo>
+        <CampoEndereco valor={f.slug} onChange={(v) => { setSlugMexido(true); setF({ ...f, slug: v }) }} />
         <div className="grid grid-cols-2 gap-4">
           <Campo rotulo="Segmento">{(id) => <Entrada id={id} value={f.segmento} onChange={(e) => setF({ ...f, segmento: e.target.value })} />}</Campo>
           <Campo rotulo="Cidade">{(id) => <Entrada id={id} value={f.cidade} onChange={(e) => setF({ ...f, cidade: e.target.value })} />}</Campo>

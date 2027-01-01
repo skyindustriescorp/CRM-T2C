@@ -16,7 +16,7 @@ export function garantirEmpresaNova(b: { [K in NomeTabela]: Tabelas[K][] }) {
   if (b.empresas.some((e) => e.id === EMPRESA_NOVA)) return false
   const criadoEm = new Date().toISOString()
   let n = 0
-  b.empresas.push({ id: EMPRESA_NOVA, nome: 'Empresa Nova', segmento: '', cidade: '', plano: 'Essencial', ativo: true, whatsapp: '', criadoEm })
+  b.empresas.push({ id: EMPRESA_NOVA, nome: 'Empresa Nova', slug: 'empresa-nova', segmento: '', cidade: '', plano: 'Essencial', ativo: true, whatsapp: '', criadoEm })
   b.usuarios.push({ id: 'usr-nova', empresaId: EMPRESA_NOVA, nome: 'Você', email: 'conta@nova.demo', senhaHash: hashSenha('demo123'), cargo: 'dono', telefone: '', metaMensal: 0, comissao: 0, ativo: true, criadoEm })
   b.funis.push({ id: 'fun-nova', empresaId: EMPRESA_NOVA, nome: 'Vendas', etapas: etapasPadrao(() => `et-nova-${++n}`) })
   b.configs.push({ id: 'cfg-nova', empresaId: EMPRESA_NOVA, ...listasPadrao() })

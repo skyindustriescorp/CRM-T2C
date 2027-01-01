@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { db, useVersao } from './db'
+import { irPara } from './endereco'
 import { cargoEfetivo, pode as podeRegra, type Acao } from './perm'
 import type { Cargo, Empresa, NomeTabela, Sessao, Tabelas, Usuario } from './types'
 
@@ -10,7 +11,8 @@ interface Ctx {
   usuario: Usuario | null
   empresa: Empresa | null
   cargo: Cargo | null
-  entrar(email: string, senha: string): string | null
+  /** Com empresaId, só aceita quem é daquela empresa (ou a equipe T2C, que entra em modo suporte). */
+  entrar(email: string, senha: string, empresaId?: string | null): string | null
   sair(): void
   abrirEmpresa(id: string | null): void
   pode(acao: Acao, tabela: NomeTabela, row?: object): boolean
@@ -42,9 +44,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const ativo = usuario?.ativo ? sessao : null
   const empresa = ativo?.empresaId ? (db.obter('empresas', ativo, ativo.empresaId) ?? null) : null
 
-  const entrar = useCallback((email: string, senha: string) => {
+  const entrar = useCallback((email: string, senha: string, empresaId?: string | null) => {
     const u = db.autenticar(email, senha)
-    if (!u) return 'E-mail ou senha incorretos.'
+    const errado = 'E-mail ou senha incorretos.'
+    if (!u) return errado
+    if (empresaId && u.cargo === 'admin') {
+      const s: Sessao = { usuarioId: u.id, empresaId, suporte: true }
+      gravar(s)
+      db.registrar(s, 'entrou', 'suporte', 'Equipe T2C abriu a empresa em modo suporte')
+      return null
+    }
+    // mesma mensagem para não revelar que o e-mail existe em outra empresa
+    if (empresaId && u.empresaId !== empresaId) return errado
     const s: Sessao = { usuarioId: u.id, empresaId: u.empresaId }
     gravar(s)
     db.registrar(s, 'entrou', 'sessao', `${u.nome} entrou`)
@@ -64,6 +75,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const s = { usuarioId: ativo.usuarioId, empresaId: id, suporte: !!id }
         gravar(s)
         if (id) db.registrar(s, 'entrou', 'suporte', 'Equipe T2C abriu a empresa em modo suporte')
+        const slug = id ? db.listar('empresas', s).find((e) => e.id === id)?.slug : null
+        irPara(slug ?? null)
       },
       pode: (acao, tabela, row) => (ativo && usuario ? podeRegra(usuario, ativo, acao, tabela, row as Record<string, unknown>) : false),
     }),

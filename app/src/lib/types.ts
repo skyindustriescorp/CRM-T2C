@@ -7,6 +7,8 @@ export type Cargo = 'admin' | 'dono' | 'gerente' | 'vendedor'
 export interface Empresa {
   id: string
   nome: string
+  /** pedaço do endereço: dominio.com/slug. Único, minúsculo, sem acento. */
+  slug: string
   segmento: string
   cidade: string
   plano: 'Essencial' | 'Profissional' | 'Completo'
