@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp, ArrowDown, Plus, Trash2, X } from 'lucide-react'
+import { ArrowUp, ArrowDown, Copy, Plus, Trash2, X } from 'lucide-react'
+import { linkEmpresa } from '../lib/endereco'
+import { REMOTO } from '../lib/remoto'
 import { useAuth, useTabela } from '../lib/auth'
 import { db, novoId } from '../lib/db'
 import type { Config, Etapa, Funil, TipoEtapa } from '../lib/types'
@@ -32,7 +34,7 @@ export function Ajustes() {
 
 function Empresa() {
   const { empresa, sessao, pode, cargo } = useAuth()
-  const { tentar, confirmar } = useAvisos()
+  const { tentar, confirmar, avisar } = useAvisos()
   const [f, setF] = useState({ nome: '', segmento: '', cidade: '', whatsapp: '' })
   useEffect(() => {
     if (empresa) setF({ nome: empresa.nome, segmento: empresa.segmento, cidade: empresa.cidade, whatsapp: empresa.whatsapp })
@@ -54,11 +56,17 @@ function Empresa() {
       </Cartao>
       <div className="flex flex-col gap-4">
         <Cartao className="p-5">
+          <p className="text-sm text-fraco">Link de acesso da equipe</p>
+          <p className="text-sm font-medium mt-1 break-all">{linkEmpresa(empresa.slug)}</p>
+          <p className="text-xs text-fraco2 mt-2 mb-3">Mande este link para quem você cadastrar em Equipe. Para mudar o endereço, fale com a T2C.</p>
+          <Botao tamanho="sm" icone={<Copy className="size-4" />} onClick={() => navigator.clipboard?.writeText(linkEmpresa(empresa.slug)).then(() => avisar('Link copiado'), () => avisar('Não deu para copiar. Selecione o link e copie.', 'erro'))}>Copiar link</Botao>
+        </Cartao>
+        <Cartao className="p-5">
           <p className="text-sm text-fraco">Plano</p>
           <p className="font-display text-3xl mt-1">{empresa.plano}</p>
           <p className="text-xs text-fraco2 mt-2">Para mudar de plano, fale com a T2C.</p>
         </Cartao>
-        {cargo === 'dono' && (
+        {cargo === 'dono' && !REMOTO && (
           <Cartao className="p-5">
             <p className="text-sm font-semibold">Dados de demonstração</p>
             <p className="text-xs text-fraco mt-1 mb-4">Volta todas as contas de exemplo deste navegador ao estado original. O que você criou ou editou some.</p>

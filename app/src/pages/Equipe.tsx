@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, Trash2 } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
-import { db, hashSenha } from '../lib/db'
+import { db } from '../lib/db'
 import { nomeCargo } from '../lib/perm'
 import type { Cargo, Usuario } from '../lib/types'
 import { Avatar, Botao, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Selecao, cx, useAvisos } from '../components/ui'
@@ -138,10 +138,15 @@ function FormUsuario({ aberto, alvo, onFechar, onApagar }: { aberto: boolean; al
     setErro(e)
     if (Object.keys(e).length) return
     const { senha, ...resto } = f
-    const dados = { ...resto, email: f.email.trim().toLowerCase(), ...(senha ? { senhaHash: hashSenha(senha) } : {}) }
+    const dados = { ...resto, email: f.email.trim().toLowerCase() }
     // quem não é gestor só muda nome, telefone e senha do próprio perfil
-    const permitido = gestor ? dados : { nome: dados.nome, telefone: dados.telefone, ...(senha ? { senhaHash: hashSenha(senha) } : {}) }
-    if (tentar(() => (alvo ? db.editar('usuarios', sessao!, alvo.id, permitido) : db.criar('usuarios', sessao!, { ...dados, senhaHash: hashSenha(senha), empresaId: sessao!.empresaId })), alvo ? 'Dados salvos' : 'Pessoa adicionada')) onFechar()
+    const permitido = gestor ? dados : { nome: dados.nome, telefone: dados.telefone }
+    const ok = tentar(() => {
+      if (!alvo) return void db.criarUsuario(sessao!, { ...dados, empresaId: sessao!.empresaId }, senha)
+      db.editar('usuarios', sessao!, alvo.id, permitido)
+      if (senha) db.trocarSenha(sessao!, alvo.id, senha)
+    }, alvo ? 'Dados salvos' : 'Pessoa adicionada')
+    if (ok) onFechar()
   }
 
   return (

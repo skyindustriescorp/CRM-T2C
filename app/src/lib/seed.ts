@@ -40,7 +40,7 @@ interface Perfil {
 
 const PERFIS: Perfil[] = [
   {
-    empresa: { nome: 'Casa Aurora Móveis', segmento: 'Móveis e decoração', cidade: 'Belo Horizonte, MG', plano: 'Completo', ativo: true, whatsapp: '(31) 99000-0001' },
+    empresa: { nome: 'Casa Aurora Móveis', slug: 'casa-aurora', segmento: 'Móveis e decoração', cidade: 'Belo Horizonte, MG', plano: 'Completo', ativo: true, whatsapp: '(31) 99000-0001' },
     dominio: 'aurora.demo',
     ddd: '31',
     cidades: ['Belo Horizonte', 'Contagem', 'Nova Lima', 'Betim', 'Sabará', 'Lagoa Santa'],
@@ -84,7 +84,7 @@ const PERFIS: Perfil[] = [
     tarefas: ['Ligar para confirmar medidas', 'Enviar fotos do tecido', 'Retornar orçamento', 'Confirmar entrega', 'Pós-venda: perguntar se gostou', 'Agendar visita técnica', 'Mandar proposta revisada'],
   },
   {
-    empresa: { nome: 'Vértice Academia', segmento: 'Academia e bem-estar', cidade: 'Campinas, SP', plano: 'Profissional', ativo: true, whatsapp: '(19) 99000-0002' },
+    empresa: { nome: 'Vértice Academia', slug: 'vertice-academia', segmento: 'Academia e bem-estar', cidade: 'Campinas, SP', plano: 'Profissional', ativo: true, whatsapp: '(19) 99000-0002' },
     dominio: 'vertice.demo',
     ddd: '19',
     cidades: ['Campinas', 'Valinhos', 'Sumaré', 'Hortolândia', 'Paulínia'],

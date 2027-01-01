@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { HashRouter, Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation, type Location } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import { AvisosProvider } from './components/ui'
 import { Layout, ordemMenu } from './components/Layout'
@@ -17,6 +17,10 @@ import { Relatorios } from './pages/Relatorios'
 import { Ajustes } from './pages/Ajustes'
 import { Importar } from './pages/Importar'
 import { PainelT2C } from './pages/PainelT2C'
+import { Aviso } from './pages/Aviso'
+import { StatusBanco } from './components/StatusBanco'
+import { db } from './lib/db'
+import { irPara, modoArquivo, pastaBase, slugDoEndereco } from './lib/endereco'
 
 const parte = (l: Location) => '/' + (l.pathname.split('/')[1] ?? '')
 
@@ -34,12 +38,33 @@ function useTroca() {
   return { destino, pagina: saindo ? mostrada : destino, saindo, dir: dir.current }
 }
 
+/** Página inicial (sem empresa no endereço): login da equipe T2C e painel das empresas. */
+function Inicio() {
+  const { sessao, usuario } = useAuth()
+  const empresaId = sessao?.empresaId ?? null
+  const slug = empresaId && sessao ? db.listar('empresas', sessao).find((e) => e.id === empresaId)?.slug : null
+  useEffect(() => {
+    if (slug) irPara(slug) // quem é de uma empresa vai direto para o endereço dela
+  }, [slug])
+  if (!sessao || !usuario) return <Login empresa={null} />
+  if (usuario.cargo === 'admin' && !empresaId) return <PainelT2C />
+  return null
+}
+
+/** Tudo que fica em dominio.com/nome-da-empresa. */
+function AreaEmpresa({ slug }: { slug: string }) {
+  const { sessao, usuario, empresa } = useAuth()
+  const publica = db.empresaPublica(slug)
+  if (!publica) return <Aviso titulo="Empresa não encontrada" texto={`Não existe nenhuma empresa no endereço /${slug}. Confira o link que você recebeu.`} />
+  if (!sessao || !usuario || sessao.empresaId !== publica.id) return <Login empresa={publica} />
+  if (!empresa) return <Login empresa={publica} />
+  if (!empresa.ativo && !sessao.suporte) return <Aviso titulo="Acesso suspenso" texto={`O acesso da ${empresa.nome} está suspenso no momento. Fale com a equipe T2C para liberar.`} sair />
+  return <Rotas />
+}
+
 function Rotas() {
   const { destino, pagina, saindo, dir } = useTroca()
-  const { sessao, usuario, empresa, cargo } = useAuth()
-  if (!sessao || !usuario) return <Login />
-  if (usuario.cargo === 'admin' && !sessao.empresaId) return <PainelT2C />
-  if (!empresa || (!empresa.ativo && !sessao.suporte)) return <Login />
+  const { cargo } = useAuth()
   return (
     <Routes location={pagina}>
       <Route element={<Layout destino={parte(destino)} pagina={parte(pagina)} saindo={saindo} dir={dir} />}>
@@ -63,13 +88,20 @@ function Rotas() {
 }
 
 export default function App() {
+  // O apelido da empresa vira a "pasta" do roteador: os links internos (/vendas, /equipe...)
+  // continuam iguais e o navegador mostra dominio.com/nome-da-empresa/vendas.
+  const slug = slugDoEndereco()
+  const arquivo = modoArquivo()
+  const Roteador = arquivo ? HashRouter : BrowserRouter
+  const base = (arquivo ? '' : pastaBase()) + (slug ? `/${slug}` : '')
   return (
-    <HashRouter>
+    <Roteador basename={base || '/'}>
       <AuthProvider>
         <AvisosProvider>
-          <Rotas />
+          {slug ? <AreaEmpresa slug={slug} /> : <Inicio />}
+          <StatusBanco />
         </AvisosProvider>
       </AuthProvider>
-    </HashRouter>
+    </Roteador>
   )
 }
