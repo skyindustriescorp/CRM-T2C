@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 import { irPara, linkEmpresa } from '../lib/endereco'
+import { REMOTO } from '../lib/remoto'
 import type { Empresa } from '../lib/types'
 import { Botao, BotaoTema, Campo, Entrada } from '../components/ui'
 import { Logo } from '../components/Layout'
@@ -28,9 +29,13 @@ export function Login({ empresa }: { empresa: EmpresaPublica | null }) {
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
 
-  const enviar = (e: FormEvent) => {
+  const [entrando, setEntrando] = useState(false)
+  const enviar = async (e: FormEvent) => {
     e.preventDefault()
-    const r = entrar(email, senha, empresa?.id ?? null)
+    if (entrando) return
+    setEntrando(true)
+    const r = await entrar(email, senha, empresa?.id ?? null)
+    setEntrando(false)
     if (r) setErro(r)
   }
 
@@ -84,12 +89,12 @@ export function Login({ empresa }: { empresa: EmpresaPublica | null }) {
             <Campo rotulo="Senha" erro={erro}>
               {(id) => <Entrada id={id} type="password" autoComplete="current-password" value={senha} onChange={(e) => { setSenha(e.target.value); setErro('') }} required />}
             </Campo>
-            <Botao variante="primario" type="submit" className="mt-2 h-11">
-              Entrar
+            <Botao variante="primario" type="submit" className="mt-2 h-11" disabled={entrando}>
+              {entrando ? 'Entrando…' : 'Entrar'}
             </Botao>
           </form>
 
-          {DEMO.some((g) => !empresa || g.slug === empresa.slug) && <div className="mt-6 rounded-cx border border-borda p-4">
+          {!REMOTO && DEMO.some((g) => !empresa || g.slug === empresa.slug) && <div className="mt-6 rounded-cx border border-borda p-4">
             <p className="text-[13px] text-fraco mb-3">
               Contas de demonstração, senha <span className="text-texto font-medium">demo123</span>. Clique para preencher.
             </p>
@@ -118,7 +123,7 @@ export function Login({ empresa }: { empresa: EmpresaPublica | null }) {
               ))}
             </div>
           </div>}
-          <p className="mt-4 text-xs text-fraco2">Versão de demonstração: os dados são fictícios e ficam salvos só neste navegador.</p>
+          {!REMOTO && <p className="mt-4 text-xs text-fraco2">Versão de demonstração: os dados são fictícios e ficam salvos só neste navegador.</p>}
         </Vidro>
       </section>
     </div>

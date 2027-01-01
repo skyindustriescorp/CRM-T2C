@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus, LogOut, Copy, Trash2 } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
-import { db, hashSenha } from '../lib/db'
+import { db } from '../lib/db'
 import type { Empresa } from '../lib/types'
 import { Botao, BotaoIcone, BotaoTema, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
 import { Logo } from '../components/Layout'
@@ -126,7 +126,7 @@ function EditarEmpresa({ alvo, onFechar }: { alvo: Empresa; onFechar: () => void
   const trocarSenha = (id: string) => {
     const nova = senhas[id] ?? ''
     if (nova.length < 6) return setErro({ ...erro, [id]: 'Mínimo de 6 caracteres.' })
-    if (tentar(() => db.editar('usuarios', sessao!, id, { senhaHash: hashSenha(nova) }), 'Senha trocada. Avise o dono.')) setSenhas({ ...senhas, [id]: '' })
+    if (tentar(() => db.trocarSenha(sessao!, id, nova), 'Senha trocada. Avise o dono.')) setSenhas({ ...senhas, [id]: '' })
   }
   const apagar = () => {
     if (confirma.trim().toLowerCase() !== alvo.slug) return setErro({ ...erro, apagar: `Digite ${alvo.slug} para confirmar.` })
@@ -220,7 +220,7 @@ function NovaEmpresa({ aberta, onFechar }: { aberta: boolean; onFechar: () => vo
     if (f.senha.length < 6) return setErro('Senha inicial com no mínimo 6 caracteres.')
     const ok = tentar(() => {
       const e = db.criar('empresas', sessao!, { nome: f.nome.trim(), slug: f.slug, segmento: f.segmento, cidade: f.cidade, whatsapp: f.whatsapp, plano: f.plano, ativo: true })
-      db.criar('usuarios', sessao!, { empresaId: e.id, nome: f.dono, email: f.email.toLowerCase(), senhaHash: hashSenha(f.senha), cargo: 'dono', telefone: '', metaMensal: 0, comissao: 0, ativo: true })
+      db.criarUsuario(sessao!, { empresaId: e.id, nome: f.dono.trim(), email: f.email.trim().toLowerCase(), cargo: 'dono', telefone: '', metaMensal: 0, comissao: 0, ativo: true }, f.senha)
       // empresa nova já nasce com funil e listas padrão
       const s = { ...sessao!, empresaId: e.id }
       const id = () => Math.random().toString(36).slice(2, 10)

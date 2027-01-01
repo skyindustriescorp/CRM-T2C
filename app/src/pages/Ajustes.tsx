@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUp, ArrowDown, Copy, Plus, Trash2, X } from 'lucide-react'
 import { linkEmpresa } from '../lib/endereco'
+import { REMOTO } from '../lib/remoto'
 import { useAuth, useTabela } from '../lib/auth'
 import { db, novoId } from '../lib/db'
 import type { Config, Etapa, Funil, TipoEtapa } from '../lib/types'
@@ -65,7 +66,7 @@ function Empresa() {
           <p className="font-display text-3xl mt-1">{empresa.plano}</p>
           <p className="text-xs text-fraco2 mt-2">Para mudar de plano, fale com a T2C.</p>
         </Cartao>
-        {cargo === 'dono' && (
+        {cargo === 'dono' && !REMOTO && (
           <Cartao className="p-5">
             <p className="text-sm font-semibold">Dados de demonstração</p>
             <p className="text-xs text-fraco mt-1 mb-4">Volta todas as contas de exemplo deste navegador ao estado original. O que você criou ou editou some.</p>

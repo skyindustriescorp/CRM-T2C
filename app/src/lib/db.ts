@@ -6,6 +6,7 @@ import { hashSenha } from './hash'
 import { garantirEmpresaNova } from './empresaNova'
 import type { Lote } from './io/importar'
 import { erroSlug, slugLivre } from './endereco'
+import { REMOTO, baixarTudo, empresaPublicaAtual, enviar } from './remoto'
 export { hashSenha }
 
 /**
@@ -30,7 +31,12 @@ let banco: Banco = carregar()
 let versao = 0
 const ouvintes = new Set<() => void>()
 
+function vazio(): Banco {
+  return { empresas: [], usuarios: [], contatos: [], funis: [], negocios: [], produtos: [], movimentos: [], vendas: [], conversas: [], tarefas: [], auditoria: [], configs: [] }
+}
+
 function carregar(): Banco {
+  if (REMOTO) return vazio() // com banco de verdade, os dados chegam depois do login (db.recarregar)
   try {
     const bruto = localStorage.getItem(CHAVE)
     if (bruto) {
@@ -75,6 +81,7 @@ function validar(tabela: NomeTabela, row: Record<string, unknown>, id: string | 
 }
 
 function salvarBanco(b: Banco) {
+  if (REMOTO) return true // o banco de verdade guarda; aqui fica só a cópia em memória
   try {
     localStorage.setItem(CHAVE, JSON.stringify(b))
     return true
@@ -99,6 +106,7 @@ export function useVersao() {
 }
 
 export function novoId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
 }
 
@@ -156,8 +164,8 @@ function checar(s: Sessao, acao: Acao, tabela: NomeTabela, row?: Record<string, 
   return u
 }
 
-function auditar(s: Sessao, acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'exportou' | 'importou' | 'restaurou', entidade: string, entidadeId: string | null, resumo: string) {
-  banco.auditoria.unshift({
+function auditar(s: Sessao, acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'exportou' | 'importou' | 'restaurou', entidade: string, entidadeId: string | null, resumo: string, noServidor = true) {
+  const linha = {
     id: novoId(),
     empresaId: s.empresaId,
     usuarioId: s.usuarioId,
@@ -166,8 +174,11 @@ function auditar(s: Sessao, acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'ex
     entidadeId,
     resumo,
     criadoEm: new Date().toISOString(),
-  })
+  }
+  banco.auditoria.unshift(linha)
   if (banco.auditoria.length > 3000) banco.auditoria.length = 3000
+  // quando o servidor já registra sozinho (cadastro de pessoas, suporte), não manda de novo
+  if (noServidor) enviar({ tipo: 'inserir', tabela: 'auditoria', linhas: [{ ...linha, criadoEm: undefined }] })
 }
 
 function rotulo(row: Record<string, unknown>): string {
@@ -190,7 +201,9 @@ export const db = {
     if (tabela === 'usuarios' && s.empresaId) row.empresaId = s.empresaId
     checar(s, 'criar', tabela, row)
     validar(tabela, row, null)
+    if (tabela === 'usuarios' && REMOTO) throw new ErroPermissao('Use db.criarUsuario.')
     ;(banco[tabela] as unknown[]).unshift(row)
+    enviar({ tipo: 'inserir', tabela, linhas: [row] })
     auditar(s, 'criou', tabela, row.id as string, rotulo(row))
     mudou()
     return row as unknown as Tabelas[K]
@@ -213,6 +226,12 @@ export const db = {
     }
     if (tabela === 'usuarios' && usuarioDa(s).cargo !== 'admin') delete limpo.empresaId
     validar(tabela, { ...lista[i], ...limpo }, id)
+    if (tabela === 'usuarios' && REMOTO) {
+      delete limpo.senhaHash // senha: db.trocarSenha
+      if (limpo.email !== undefined && limpo.email !== lista[i].email) enviar({ tipo: 'funcao', corpo: { acao: 'email', id, email: limpo.email } })
+      delete limpo.email
+    }
+    enviar({ tipo: 'atualizar', tabela, id, patch: limpo })
     lista[i] = { ...lista[i], ...limpo }
     if (!opts.silencioso) auditar(s, 'editou', tabela, id, rotulo(lista[i]))
     mudou()
@@ -225,7 +244,9 @@ export const db = {
     if (i < 0) throw new ErroPermissao('Registro não encontrado nesta empresa.')
     checar(s, 'apagar', tabela, lista[i])
     const [row] = lista.splice(i, 1)
-    auditar(s, 'apagou', tabela, id, rotulo(row))
+    if (tabela === 'usuarios') enviar({ tipo: 'funcao', corpo: { acao: 'apagar', id } })
+    else enviar({ tipo: 'apagar', tabela, ids: [id] })
+    auditar(s, 'apagou', tabela, id, rotulo(row), tabela !== 'usuarios')
     mudou()
   },
 
@@ -239,6 +260,10 @@ export const db = {
    * No banco real é uma função pública que devolve apenas esses campos.
    */
   empresaPublica(slug: string): Pick<Empresa, 'id' | 'nome' | 'slug' | 'ativo'> | null {
+    if (REMOTO) {
+      const p = empresaPublicaAtual()
+      return p && p.slug === slug.toLowerCase() ? p : null
+    }
     const e = banco.empresas.find((x) => x.slug === slug.toLowerCase())
     return e ? { id: e.id, nome: e.nome, slug: e.slug, ativo: e.ativo } : null
   },
@@ -256,7 +281,8 @@ export const db = {
     for (const t of comEmpresa) tabelas[t] = tabelas[t].filter((r) => r.empresaId !== id)
     banco.usuarios = banco.usuarios.filter((x) => x.empresaId !== id)
     banco.empresas = banco.empresas.filter((x) => x.id !== id)
-    auditar(s, 'apagou', 'empresas', id, e.nome)
+    enviar({ tipo: 'funcao', corpo: { acao: 'apagarEmpresa', empresaId: id, nome: e.nome } })
+    auditar(s, 'apagou', 'empresas', id, e.nome, false)
     mudou()
   },
 
@@ -278,13 +304,17 @@ export const db = {
    */
   ajustarEstoquePorVenda(s: Sessao, mudancas: Map<string, number>, motivo: string) {
     usuarioDa(s)
+    const itens: { produtoId: string; delta: number; movimentoId: string }[] = []
     mudancas.forEach((delta, produtoId) => {
       if (!delta) return
       const p = banco.produtos.find((x) => x.id === produtoId && x.empresaId === s.empresaId)
       if (!p || p.tipo !== 'produto') return
       p.estoque = p.estoque + delta
-      banco.movimentos.unshift({ id: novoId(), empresaId: p.empresaId, produtoId, tipo: delta < 0 ? 'saida' : 'entrada', quantidade: Math.abs(delta), motivo, usuarioId: s.usuarioId, criadoEm: new Date().toISOString() })
+      const movimentoId = novoId()
+      itens.push({ produtoId, delta, movimentoId })
+      banco.movimentos.unshift({ id: movimentoId, empresaId: p.empresaId, produtoId, tipo: delta < 0 ? 'saida' : 'entrada', quantidade: Math.abs(delta), motivo, usuarioId: s.usuarioId, criadoEm: new Date().toISOString() })
     })
+    if (itens.length) enviar({ tipo: 'rpc', nome: 'ajustar_estoque', args: { p_itens: itens, p_motivo: motivo } })
     mudou()
   },
 
@@ -325,12 +355,20 @@ export const db = {
           checar(s, 'editar', 'configs', c as unknown as Record<string, unknown>)
           return { ...c, ...lote.config }
         })
-      auditar(s, 'importou', 'importacao', null, resumo)
+      auditar(s, 'importou', 'importacao', null, resumo, false)
       if (!salvarBanco(banco)) throw new ErroPermissao('Não coube na memória deste navegador. Nesta versão de demonstração, importe um arquivo menor.')
     } catch (e) {
       banco = antes
       salvarBanco(banco)
       throw e
+    }
+    if (REMOTO) {
+      // mesma ordem do banco: primeiro contatos e produtos, depois o que aponta para eles
+      for (const t of T) if (lote.criar[t].length) enviar({ tipo: 'inserir', tabela: t, linhas: lote.criar[t].map((r) => ({ ...r, empresaId })) })
+      for (const t of ['contatos', 'produtos'] as const) for (const p of lote.editar[t]) if (editados.has(p.id)) enviar({ tipo: 'atualizar', tabela: t, id: p.id, patch: { ...p, id: undefined, empresaId: undefined } })
+      const cfg = banco.configs.find((c) => c.empresaId === empresaId)
+      if (cfg && Object.keys(lote.config).length) enviar({ tipo: 'atualizar', tabela: 'configs', id: cfg.id, patch: { ...lote.config } })
+      enviar({ tipo: 'inserir', tabela: 'auditoria', linhas: [{ ...banco.auditoria[0], criadoEm: undefined }] })
     }
     mudou()
     return () => {
@@ -338,9 +376,55 @@ export const db = {
         checar(s, 'apagar', t)
         ;(banco as unknown as Record<string, unknown[]>)[t] = (banco[t] as { id: string }[]).filter((r) => !criados.has(r.id)).map((r) => editados.get(r.id) ?? r)
       }
+      if (REMOTO) {
+        for (const t of [...T].reverse()) {
+          const ids = lote.criar[t].map((r) => r.id)
+          if (ids.length) enviar({ tipo: 'apagar', tabela: t, ids })
+        }
+        editados.forEach((velho, id) => enviar({ tipo: 'atualizar', tabela: lote.editar.contatos.some((p) => p.id === id) ? 'contatos' : 'produtos', id, patch: { ...velho, id: undefined, empresaId: undefined, criadoEm: undefined } }))
+      }
       auditar(s, 'importou', 'importacao', null, `Desfez: ${resumo}`)
       mudou()
     }
+  },
+
+  /** Cadastra uma pessoa com login. Com banco de verdade, quem cria o acesso é a função do servidor. */
+  criarUsuario(s: Sessao, dados: Omit<Usuario, 'id' | 'criadoEm' | 'senhaHash'>, senha: string): Usuario {
+    if (senha.length < 6) throw new ErroPermissao('Senha com no mínimo 6 caracteres.')
+    if (!REMOTO) return this.criar('usuarios', s, { ...dados, senhaHash: hashSenha(senha) })
+    const row = { ...dados, senhaHash: '', id: novoId(), criadoEm: new Date().toISOString() } as unknown as Record<string, unknown>
+    if (s.empresaId) row.empresaId = s.empresaId
+    checar(s, 'criar', 'usuarios', row)
+    validar('usuarios', row, null)
+    banco.usuarios.unshift(row as unknown as Usuario)
+    enviar({ tipo: 'funcao', corpo: { acao: 'criar', ...row, senhaHash: undefined, senha } })
+    auditar(s, 'criou', 'usuarios', row.id as string, rotulo(row), false)
+    mudou()
+    return row as unknown as Usuario
+  },
+
+  /** Troca a senha de alguém (ou a própria). */
+  trocarSenha(s: Sessao, id: string, senha: string) {
+    if (senha.length < 6) throw new ErroPermissao('Senha com no mínimo 6 caracteres.')
+    if (!REMOTO) return void this.editar('usuarios', s, id, { senhaHash: hashSenha(senha) })
+    const alvo = banco.usuarios.find((u) => u.id === id && visivel('usuarios', s, u))
+    if (!alvo) throw new ErroPermissao('Pessoa não encontrada.')
+    if (id !== s.usuarioId) checar(s, 'editar', 'usuarios', alvo as unknown as Record<string, unknown>)
+    enviar({ tipo: 'funcao', corpo: { acao: 'senha', id, senha } })
+  },
+
+  /** Com banco de verdade: baixa tudo de novo (depois de entrar ou se algo deu errado). */
+  async recarregar() {
+    if (!REMOTO) return
+    banco = await baixarTudo()
+    mudou()
+  },
+
+  /** Esvazia a cópia em memória (ao sair). */
+  limpar() {
+    if (!REMOTO) return
+    banco = vazio()
+    mudou()
   },
 
   usuario(id: string) {
@@ -348,6 +432,7 @@ export const db = {
   },
 
   restaurarExemplo() {
+    if (REMOTO) return
     banco = gerarSeed()
     garantirEmpresaNova(banco)
     mudou()

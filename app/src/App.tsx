@@ -18,6 +18,7 @@ import { Ajustes } from './pages/Ajustes'
 import { Importar } from './pages/Importar'
 import { PainelT2C } from './pages/PainelT2C'
 import { Aviso } from './pages/Aviso'
+import { StatusBanco } from './components/StatusBanco'
 import { db } from './lib/db'
 import { irPara, modoArquivo, pastaBase, slugDoEndereco } from './lib/endereco'
 
@@ -96,7 +97,10 @@ export default function App() {
   return (
     <Roteador basename={base || '/'}>
       <AuthProvider>
-        <AvisosProvider>{slug ? <AreaEmpresa slug={slug} /> : <Inicio />}</AvisosProvider>
+        <AvisosProvider>
+          {slug ? <AreaEmpresa slug={slug} /> : <Inicio />}
+          <StatusBanco />
+        </AvisosProvider>
       </AuthProvider>
     </Roteador>
   )
