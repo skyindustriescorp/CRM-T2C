@@ -49,7 +49,7 @@ export function PainelT2C() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-display text-2xl tracking-[-0.02em]">{e.nome}</p>
-                    <p className="text-sm text-fraco mt-1">{e.segmento} · {e.cidade}</p>
+                    <p className="text-sm text-fraco mt-1">{[e.segmento, e.cidade].filter(Boolean).join(' · ') || 'Segmento e cidade não informados'}</p>
                   </div>
                   <Etiqueta tom={e.ativo ? 'acento' : 'perigo'}>{e.ativo ? e.plano : 'Suspensa'}</Etiqueta>
                 </div>
