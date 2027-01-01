@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2, PackagePlus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, Trash2, PackagePlus, Upload } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
+import { useFiltro } from '../lib/filtro'
+import { Exportar, type DocExportar } from '../components/Exportar'
 import type { Movimento, Produto } from '../lib/types'
 import { Botao, Busca, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Pilulas, Selecao, Tabela, Vazio, useAvisos } from '../components/ui'
 import { dataHora, dinheiro, pct } from '../lib/format'
@@ -27,6 +30,18 @@ export function Produtos() {
   const [form, setForm] = useState<{ p: Produto | null } | null>(null)
   const [ajuste, setAjuste] = useState<Produto | null>(null)
 
+  const nav = useNavigate()
+  const { pega, muda } = useFiltro()
+  const repor = pega('repor')
+  useEffect(() => {
+    const p = produtos.find((x) => x.id === repor)
+    if (!p) return
+    if (pode('criar', 'movimentos')) setAjuste(p)
+    else setForm({ p })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [repor])
+  const soltar = () => repor && muda({ repor: null })
+
   const lista = useMemo(() => {
     const t = q.trim().toLowerCase()
     return produtos
@@ -44,6 +59,16 @@ export function Produtos() {
     }
   }
 
+  const exportar = (): DocExportar => ({
+    titulo: 'Produtos e estoque',
+    sub: [{ todos: 'Todo o catálogo', baixo: 'Estoque baixo', zerado: 'Sem estoque', inativos: 'Inativos' }[filtro], cat, q && `busca "${q}"`].filter(Boolean).join(', '),
+    blocos: [{
+      titulo: `${lista.length} itens`,
+      colunas: [{ t: 'Produto' }, { t: 'Código' }, { t: 'Categoria' }, { t: 'Preço', dinheiro: true }, { t: 'Custo', dinheiro: true }, { t: 'Margem', num: true }, { t: 'Estoque', num: true }, { t: 'Avisar em', num: true, extra: true }, { t: 'Valor parado', dinheiro: true, extra: true }],
+      linhas: lista.map((p) => [p.nome, p.sku, p.categoria, p.preco, p.custo, p.preco ? pct((p.preco - p.custo) / p.preco, 0) : '', p.tipo === 'servico' ? '' : p.estoque, p.tipo === 'servico' ? '' : p.estoqueMinimo, p.tipo === 'servico' ? 0 : Math.max(0, p.estoque) * p.custo]),
+    }],
+  })
+
   return (
     <div>
       <Cabecalho
@@ -53,7 +78,13 @@ export function Produtos() {
             {produtos.filter((p) => p.ativo).length} itens ativos. Estoque parado vale <Dinheiro valor={valorEstoque} centavos={false} className="text-texto" /> a preço de custo.
           </>
         }
-        acoes={pode('criar', 'produtos') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm({ p: null })}>Novo produto</Botao>}
+        acoes={
+          <>
+            {pode('apagar', 'vendas') && produtos.length > 0 && <Exportar doc={exportar} />}
+            {pode('editar', 'configs') && <Botao icone={<Upload className="size-4" />} onClick={() => nav('/importar?tipo=produtos')}>Importar</Botao>}
+            {pode('criar', 'produtos') && <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm({ p: null })}>Novo produto</Botao>}
+          </>
+        }
       />
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <Pilulas rotulo="Ver" valor={aba} onChange={setAba} opcoes={[{ v: 'catalogo', t: 'Catálogo' }, { v: 'movimentos', t: 'Entradas e saídas' }]} />
@@ -74,7 +105,7 @@ export function Produtos() {
           <Tabela
             dados={lista}
             onLinha={(p) => setForm({ p })}
-            vazio={<Vazio titulo="Nada encontrado" texto="Nenhum produto com esses filtros." />}
+            vazio={<Vazio titulo="Nada por aqui" texto={produtos.length ? 'Nenhum produto com esses filtros.' : 'Cadastre o primeiro ou traga o catálogo de uma planilha.'} acao={!produtos.length && pode('editar', 'configs') ? <Botao variante="primario" onClick={() => nav('/importar?tipo=produtos')}>Importar produtos</Botao> : undefined} />}
             colunas={[
               { t: 'Produto', ordenar: (p) => p.nome, r: (p) => <span className="block min-w-[200px]"><span className="block font-medium">{p.nome}</span><span className="block text-xs text-fraco2">{p.sku} · {p.categoria}</span></span> },
               { t: 'Preço', ordenar: (p) => p.preco, r: (p) => <Dinheiro valor={p.preco} />, cls: 'text-right' },
@@ -112,8 +143,8 @@ export function Produtos() {
         </Cartao>
       )}
 
-      <FormProduto aberto={!!form} produto={form?.p ?? null} categorias={cfg?.categorias ?? []} onFechar={() => setForm(null)} onApagar={apagar} />
-      <AjusteEstoque produto={ajuste} onFechar={() => setAjuste(null)} />
+      <FormProduto aberto={!!form} produto={form?.p ?? null} categorias={cfg?.categorias ?? []} onFechar={() => { setForm(null); soltar() }} onApagar={apagar} />
+      <AjusteEstoque produto={ajuste} onFechar={() => { setAjuste(null); soltar() }} />
     </div>
   )
 }

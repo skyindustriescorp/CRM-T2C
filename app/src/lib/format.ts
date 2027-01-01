@@ -53,18 +53,24 @@ export function iniciais(nome: string) {
   return ((p[0]?.[0] ?? '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase()
 }
 
-export const hoje = () => new Date().toISOString().slice(0, 10)
+/** Dia no fuso da pessoa, em AAAA-MM-DD. */
+export function diaLocal(d: Date | string = new Date()) {
+  const x = typeof d === 'string' ? new Date(d.length === 10 ? d + 'T12:00:00' : d) : d
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+}
+/** 30/12/2026 */
+export const diaMes = (d: string) => (d ? diaLocal(d).split('-').reverse().join('/') : '')
+export const hoje = () => diaLocal()
+/** Primeiro dia dos últimos n dias, contando hoje. A mesma conta vale em todas as telas, para os números baterem. */
+export function inicioPeriodo(n: number) {
+  const d = new Date()
+  d.setDate(d.getDate() - n + 1)
+  return diaLocal(d)
+}
+export const diasEntre = (a: string, b: string) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000)
+/** Período como texto: "1 de dez a 30 de dez". */
+export const textoPeriodo = (n: number) => `${data(inicioPeriodo(n))} a ${data(hoje())}`
 
 export function totalVenda(v: { itens: { quantidade: number; preco: number }[]; desconto: number }) {
   return Math.max(0, v.itens.reduce((s, i) => s + i.quantidade * i.preco, 0) - v.desconto)
-}
-
-export function baixarCSV(nome: string, linhas: (string | number)[][]) {
-  const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n')
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = nome
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

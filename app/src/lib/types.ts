@@ -46,6 +46,8 @@ export interface Contato {
   resumoIA: string
   observacoes: string
   criadoEm: string
+  /** veio de planilha: é cliente antigo, então não conta como "novo contato" no Painel */
+  importado?: boolean
   ultimoContato: string
 }
 
@@ -161,7 +163,7 @@ export interface Auditoria {
   id: string
   empresaId: string | null
   usuarioId: string | null
-  acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'exportou' | 'restaurou'
+  acao: 'criou' | 'editou' | 'apagou' | 'entrou' | 'exportou' | 'importou' | 'restaurou'
   entidade: string
   entidadeId: string | null
   resumo: string
@@ -176,6 +178,8 @@ export interface Config {
   categorias: string[]
   pagamentos: string[]
   motivosPerda: string[]
+  /** passo a passo inicial já concluído ou dispensado */
+  inicioFeito?: boolean
 }
 
 export interface Tabelas {

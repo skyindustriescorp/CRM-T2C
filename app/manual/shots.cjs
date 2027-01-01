@@ -1,12 +1,16 @@
 const { chromium } = require('playwright');
-const url='file:///home/user/crm/app/dist/index.html';
+// Uso: node shots.cjs (depois de npm run build). Regrava as fotos de manual/img.
+const path = require('path');
+const url = 'file://' + path.resolve(__dirname, '../dist/index.html');
+const img = (n) => path.join(__dirname, 'img', n + '.jpg');
+const RECORTES = ['contato-editar','venda-aberta','produto-novo','venda-nova','contato-novo','tarefa-nova','estoque-ajuste','pessoa-nova','negocio-novo','negocio-aberto','exportar'];
 (async () => {
-  const b = await chromium.launch({args:['--lang=pt-BR']});
+  const b = await chromium.launch({args:['--lang=pt-BR','--enable-unsafe-swiftshader']});
   const ctx = await b.newContext({ viewport:{width:1280,height:800}, deviceScaleFactor:1.5, locale:'pt-BR' });
   const p = await ctx.newPage(); const erros=[]; p.on('pageerror',e=>erros.push(e.message));
-  const shot = async (n, opts={}) => { await p.waitForTimeout(450); await p.screenshot({ path:`/tmp/m/img/${n}.jpg`, type:'jpeg', quality:82, ...opts }); console.log('ok',n); };
+  const shot = async (n, opts={}) => { await p.waitForTimeout(1500); await p.screenshot({ path: img(n), type:'jpeg', quality:82, ...opts }); if (RECORTES.includes(n)) await p.locator('[role=dialog]').last().screenshot({ path: img(n + '-g'), type:'jpeg', quality:82 }); console.log('ok',n); };
   const tenta = async (n, f) => { try { await f(); } catch(e) { console.log('FALHOU', n, e.message.split('\n')[0]); } };
-  await p.goto(url); await p.evaluate(()=>{localStorage.clear(); localStorage.setItem('crm-t2c:tema','claro')}); await p.reload();
+  await p.goto(url); await p.evaluate(()=>{localStorage.clear(); localStorage.setItem('crm-t2c:tema','claro')}); await p.waitForTimeout(800); await p.reload(); if (await p.evaluate(()=>document.documentElement.dataset.tema)!=='claro') throw new Error('tema errado');
   await shot('login');
   await p.fill('input[type=email]','marina@aurora.demo'); await p.fill('input[type=password]','demo123'); await p.click('button[type=submit]');
   await shot('painel');
@@ -33,19 +37,25 @@ const url='file:///home/user/crm/app/dist/index.html';
   await p.goto(url+'#/equipe'); await shot('equipe');
   await tenta('pessoa', async()=>{ await p.getByRole('button',{name:/Adicionar pessoa/}).click(); await shot('pessoa-nova'); await p.getByRole('button',{name:'Cancelar'}).click(); });
   await p.goto(url+'#/relatorios'); await shot('relatorios'); await shot('relatorios-full',{fullPage:true});
+  await tenta('exportar', async()=>{ await p.evaluate(()=>scrollTo(0,0)); await p.getByRole('button',{name:'Exportar'}).first().click(); await shot('exportar'); await p.keyboard.press('Escape'); });
   await p.goto(url+'#/ajustes'); await shot('ajustes-empresa');
   for (const [n,t] of [['ajustes-funis','Funis'],['ajustes-listas','Listas'],['ajustes-integracoes','Integrações'],['ajustes-historico','Histórico']]) await tenta(n, async()=>{ await p.getByRole('radio',{name:t}).or(p.getByRole('button',{name:t,exact:true})).first().click(); await shot(n); });
-  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','escuro')); await p.goto(url+'#/'); await p.reload(); await shot('painel-escuro');
-  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','claro'));
+  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','escuro'));  await p.waitForTimeout(800); await p.goto(url+'#/'); await p.reload(); await shot('painel-escuro');
+  await p.evaluate(()=>localStorage.setItem('crm-t2c:tema','claro')); await p.waitForTimeout(800);
   // celular
   const m = await b.newContext({ viewport:{width:390,height:780}, deviceScaleFactor:2, isMobile:true, hasTouch:true, locale:'pt-BR' });
   const q = await m.newPage(); await q.goto(url); await q.evaluate(()=>{localStorage.setItem('crm-t2c:tema','claro')}); await q.reload();
-  await q.fill('input[type=email]','marina@aurora.demo'); await q.fill('input[type=password]','demo123'); await q.click('button[type=submit]'); await q.waitForTimeout(500);
-  await q.screenshot({path:'/tmp/m/img/celular.jpg',type:'jpeg',quality:82});
-  await tenta('cel-menu', async()=>{ await q.getByRole('button',{name:'Abrir menu'}).click(); await q.waitForTimeout(400); await q.screenshot({path:'/tmp/m/img/celular-menu.jpg',type:'jpeg',quality:82}); });
+  await q.fill('input[type=email]','marina@aurora.demo'); await q.fill('input[type=password]','demo123'); await q.click('button[type=submit]'); await q.waitForTimeout(1600);
+  await q.screenshot({path:img('celular'),type:'jpeg',quality:82});
+  await tenta('cel-menu', async()=>{ await q.getByRole('button',{name:/Mais/}).click(); await q.waitForTimeout(800); await q.screenshot({path:img('celular-menu'),type:'jpeg',quality:82}); });
   await p.evaluate(()=>localStorage.removeItem('crm-t2c:sessao')); await p.goto(url); await p.reload();
   await p.fill('input[type=email]','bianca@aurora.demo'); await p.fill('input[type=password]','demo123'); await p.click('button[type=submit]'); await shot('vendedor-painel');
   await p.goto(url+'#/equipe'); await shot('vendedor-meta');
+  // empresa nova: primeiros passos e importação
+  await p.evaluate(()=>localStorage.removeItem('crm-t2c:sessao')); await p.goto(url); await p.reload();
+  await p.fill('input[type=email]','conta@nova.demo'); await p.fill('input[type=password]','demo123'); await p.click('button[type=submit]'); await shot('empresa-nova');
+  await p.goto(url+'#/importar?tipo=contatos'); await shot('importar');
+  await tenta('importar-conferir', async()=>{ await p.setInputFiles('input[type=file]',{name:'clientes.csv',mimeType:'text/csv',buffer:Buffer.from('Nome;Celular;Cidade;Origem;Interesse\nAna Exemplo;(31) 99999-0001;Belo Horizonte;Instagram;Sofá\nBruno Exemplo;(31) 99999-0002;Contagem;Indicação;Mesa\nCarla Exemplo;(31) 99999-0003;Betim;WhatsApp;Poltrona\nAna Exemplo;(31) 99999-0001;Belo Horizonte;Instagram;Sofá')}); await shot('importar-conferir'); });
   // vendedor e admin
   await p.evaluate(()=>localStorage.removeItem('crm-t2c:sessao')); await p.goto(url); await p.reload();
   await p.fill('input[type=email]','admin@t2c.demo'); await p.fill('input[type=password]','demo123'); await p.click('button[type=submit]'); await shot('admin');

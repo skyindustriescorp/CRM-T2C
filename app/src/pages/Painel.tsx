@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, Cell } from 'recharts'
 import { Plus, ArrowUpRight, ArrowDownRight } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { Avatar, Botao, Cabecalho, Cartao, Dinheiro, Etiqueta, Pilulas, TituloCartao, cx } from '../components/ui'
-import { calcPA, compact, decimal, dinheiro, dinheiro0, hoje, numero, pct, pecasVenda, relativo, totalVenda } from '../lib/format'
+import { Barra, Grafico, type Trecho } from '../components/Grafico'
+import { Medidor, Rolo, Rosca, Tendencia } from '../components/movimento'
+import { MapaFunil } from '../components/MapaFunil'
+import { PrimeirosPassos } from '../components/PrimeirosPassos'
+import { calcPA, compact, data, decimal, diaLocal, diasEntre, dinheiro, dinheiro0, hoje, inicioPeriodo, numero, pct, pecasVenda, relativo, totalVenda } from '../lib/format'
 
 type Periodo = '7' | '30' | '90' | '180'
-const DIA = 86400000
+type Medida = 'fat' | 'qtd' | 'pecas'
 
 function variacao(atual: number, antes: number) {
   if (!antes) return null
@@ -29,6 +32,9 @@ export function Painel() {
   const { usuario, cargo } = useAuth()
   const nav = useNavigate()
   const [per, setPer] = useState<Periodo>('30')
+  const [medida, setMedida] = useState<Medida>('fat')
+  const [comparar, setComparar] = useState(false)
+  const [trecho, setTrecho] = useState<Trecho>(null)
   const vendasTodas = useTabela('vendas')
   const contatos = useTabela('contatos')
   const negocios = useTabela('negocios')
@@ -43,44 +49,59 @@ export function Painel() {
 
   const d = useMemo(() => {
     const n = Number(per)
-    const agora = Date.now()
-    const ini = agora - n * DIA
-    const iniAnt = ini - n * DIA
-    const noPer = vendas.filter((v) => new Date(v.criadoEm).getTime() >= ini)
-    const ant = vendas.filter((v) => {
-      const t = new Date(v.criadoEm).getTime()
-      return t >= iniAnt && t < ini
-    })
+    const ini = inicioPeriodo(n), iniAnt = inicioPeriodo(n * 2)
+    const antesDe = (dia: string) => dia >= iniAnt && dia < ini
+    const noPer = vendas.filter((v) => v.data >= ini)
+    const ant = vendas.filter((v) => antesDe(v.data))
     const soma = (l: typeof vendas) => l.reduce((s, v) => s + totalVenda(v), 0)
+    const contar = (l: typeof vendas) => l.reduce((s, v) => s + pecasVenda(v), 0)
     const fat = soma(noPer)
     const fatAnt = soma(ant)
-    const pecas = noPer.reduce((s, v) => s + pecasVenda(v), 0)
-    const pecasAnt = ant.reduce((s, v) => s + pecasVenda(v), 0)
+    const pecas = contar(noPer)
+    const pecasAnt = contar(ant)
+    // cada posição é um dia do período
+    const porDia = <T,>(l: T[], dia: (x: T) => string, de: string) => {
+      const dias: T[][] = Array.from({ length: n }, () => [])
+      l.forEach((x) => dias[Math.min(n - 1, Math.max(0, diasEntre(de, dia(x))))].push(x))
+      return (i: number, f: number) => dias.slice(Math.max(0, i), Math.max(0, f)).flat()
+    }
+    const vDia = porDia(noPer, (v) => v.data, ini), aDia = porDia(ant, (v) => v.data, iniAnt)
 
     // série do gráfico
     const semanal = n > 30
     const passo = semanal ? 7 : 1
     const baldes = Math.ceil(n / passo)
+    const medir = { fat: soma, qtd: (l: typeof vendas) => l.length, pecas: contar }[medida]
     const serie = Array.from({ length: baldes }, (_, i) => {
-      const fim = agora - (baldes - 1 - i) * passo * DIA
-      const comeco = fim - passo * DIA
-      const valor = soma(noPer.filter((v) => {
-        const t = new Date(v.criadoEm).getTime()
-        return t > comeco && t <= fim
-      }))
-      const dt = new Date(fim)
-      return { rotulo: dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', ''), valor }
+      const fim = n - (baldes - 1 - i) * passo
+      const d = new Date()
+      d.setDate(d.getDate() - (n - fim))
+      return { rotulo: data(diaLocal(d)), valor: medir(vDia(fim - passo, fim)), antes: medir(aDia(fim - passo, fim)) }
     })
 
-    const novos = contatos.filter((c) => new Date(c.criadoEm).getTime() >= ini && (!soMeu || c.responsavelId === usuario?.id)).length
-    const novosAnt = contatos.filter((c) => {
-      const t = new Date(c.criadoEm).getTime()
-      return t >= iniAnt && t < ini && (!soMeu || c.responsavelId === usuario?.id)
-    }).length
+    // tendência de cada número, em 10 fatias (7 no período de 7 dias); fatia sem venda repete a anterior
+    const fatias = Math.min(10, n), tam = n / fatias
+    const linha = (f: (l: typeof vendas) => number | null) => {
+      let ult = 0
+      return Array.from({ length: fatias }, (_, i) => (ult = f(vDia(i * tam, (i + 1) * tam)) ?? ult))
+    }
+    // cadastros trazidos de planilha não são gente nova chegando
+    const chegaram = contatos.filter((c) => !c.importado && (!soMeu || c.responsavelId === usuario?.id)).map((c) => ({ c, dia: diaLocal(c.criadoEm) }))
+    const novosL = chegaram.filter((x) => x.dia >= ini)
+    const cDia = porDia(novosL, (x) => x.dia, ini)
+    const linhas = {
+      qtd: linha((l) => l.length),
+      ticket: linha((l) => (l.length ? soma(l) / l.length : null)),
+      pa: linha((l) => (l.length ? calcPA(l) : null)),
+      pm: linha((l) => (l.length ? soma(l) / Math.max(1, contar(l)) : null)),
+      novos: Array.from({ length: fatias }, (_, i) => cDia(i * tam, (i + 1) * tam).length),
+    }
+    const novos = novosL.length
+    const novosAnt = chegaram.filter((x) => antesDe(x.dia)).length
 
-    // conversão do funil principal
+    // conversão do funil
     const etapasTipo = new Map(funis.flatMap((f) => f.etapas.map((e) => [e.id, e.tipo] as const)))
-    const negPer = negocios.filter((x) => new Date(x.atualizadoEm).getTime() >= ini && (!soMeu || x.responsavelId === usuario?.id))
+    const negPer = negocios.filter((x) => diaLocal(x.atualizadoEm) >= ini && (!soMeu || x.responsavelId === usuario?.id))
     const ganhos = negPer.filter((x) => etapasTipo.get(x.etapaId) === 'ganho').length
     const perdidos = negPer.filter((x) => etapasTipo.get(x.etapaId) === 'perdido').length
 
@@ -104,26 +125,40 @@ export function Painel() {
 
     // origem dos contatos
     const porOrigem = new Map<string, number>()
-    contatos.filter((c) => new Date(c.criadoEm).getTime() >= ini).forEach((c) => porOrigem.set(c.origem, (porOrigem.get(c.origem) ?? 0) + 1))
+    novosL.forEach(({ c }) => porOrigem.set(c.origem, (porOrigem.get(c.origem) ?? 0) + 1))
     const origens = [...porOrigem.entries()].sort((a, b) => b[1] - a[1])
 
-    return { fat, fatAnt, serie, qtd: noPer.length, qtdAnt: ant.length, ticket: noPer.length ? fat / noPer.length : 0, ticketAnt: ant.length ? fatAnt / ant.length : 0, pa: calcPA(noPer), paAnt: calcPA(ant), pm: pecas ? fat / pecas : 0, pmAnt: pecasAnt ? fatAnt / pecasAnt : 0, pecas, novos, novosAnt, ganhos, perdidos, ranking, top, origens }
-  }, [per, vendas, contatos, negocios, funis, usuarios, produtos, soMeu, usuario])
+    return { fat, fatAnt, serie, linhas, semanal, tot: medir(noPer), totAnt: medir(ant), qtd: noPer.length, qtdAnt: ant.length, ticket: noPer.length ? fat / noPer.length : 0, ticketAnt: ant.length ? fatAnt / ant.length : 0, pa: calcPA(noPer), paAnt: calcPA(ant), pm: pecas ? fat / pecas : 0, pmAnt: pecasAnt ? fatAnt / pecasAnt : 0, pecas, novos, novosAnt, ganhos, perdidos, ranking, top, origens }
+  }, [per, vendas, contatos, negocios, funis, usuarios, produtos, soMeu, usuario, medida])
 
   const funil = funis[0]
-  const porEtapa = funil
-    ? funil.etapas.map((e) => {
+  const etapas = useMemo(
+    () =>
+      (funil?.etapas ?? []).map((e) => {
         const l = negocios.filter((n) => n.funilId === funil.id && n.etapaId === e.id && (!soMeu || n.responsavelId === usuario?.id))
-        return { e, qtd: l.length, valor: l.reduce((s, n) => s + n.valor, 0) }
-      })
-    : []
-  const maxEtapa = Math.max(1, ...porEtapa.map((x) => x.valor))
+        return { id: e.id, nome: e.nome, tipo: e.tipo, qtd: l.length, valor: l.reduce((s, n) => s + n.valor, 0) }
+      }),
+    [funil, negocios, soMeu, usuario],
+  )
   const semEstoque = produtos.filter((p) => p.tipo === 'produto' && p.ativo && p.estoque <= p.estoqueMinimo).sort((a, b) => a.estoque - b.estoque)
   const aguardando = conversas.filter((c) => c.status === 'aguardando')
   const minhasTarefas = tarefas.filter((t) => !t.feita && t.vence <= hoje() && (!soMeu || t.responsavelId === usuario?.id)).sort((a, b) => a.vence.localeCompare(b.vence))
   const nomeContato = (id: string | null) => contatos.find((c) => c.id === id)?.nome ?? 'Sem contato'
-  const maxOrigem = Math.max(1, ...d.origens.map((o) => o[1]))
+  const fmt = medida === 'fat' ? dinheiro : numero
+  const de = trecho ? Math.min(...trecho) : 0
+  const ate = trecho ? Math.max(...trecho) : 0
+  const parte = trecho ? d.serie.slice(de, ate + 1) : []
+  const mostrado = trecho ? parte.reduce((s, x) => s + x.valor, 0) : d.tot
+  const varTotal = variacao(d.tot, d.totAnt)
+  const trocarPeriodo = (p: Periodo) => {
+    setTrecho(null)
+    setPer(p)
+  }
   const conversao = d.ganhos + d.perdidos ? d.ganhos / (d.ganhos + d.perdidos) : 0
+
+  // para onde cada número leva; o vendedor não tem Relatórios, então vai para as próprias listas
+  const rel = (ver: string) => (soMeu ? `/vendas?periodo=${per}` : `/relatorios?ver=${ver}&periodo=${per}`)
+  const linhaLink = 'flex items-center justify-between gap-3 py-2.5 text-sm hover:text-acento-texto transition-colors'
 
   return (
     <div>
@@ -135,7 +170,7 @@ export function Painel() {
             <Pilulas<Periodo>
               rotulo="Período"
               valor={per}
-              onChange={setPer}
+              onChange={trocarPeriodo}
               opcoes={[
                 { v: '7', t: '7 dias' },
                 { v: '30', t: '30 dias' },
@@ -150,137 +185,64 @@ export function Painel() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-        {/* Destaque: faturamento */}
-        <section className="md:col-span-2 xl:row-span-2 rounded-cx bg-destaque text-white p-6 flex flex-col min-h-[340px]">
-          <div className="flex items-start justify-between gap-4">
-            <div className="@container flex-1 min-w-0">
-              <h2 className="text-sm font-semibold">Faturamento</h2>
-              <p className="font-display whitespace-nowrap text-[clamp(30px,11.8cqw,64px)] leading-none tracking-[-0.03em] mt-3">
-                <Dinheiro valor={d.fat} />
-              </p>
-              <p className="mt-2 text-[13px] font-medium flex items-center gap-2">
-                {(() => {
-                  const v = variacao(d.fat, d.fatAnt)
-                  if (v == null) return 'Sem período anterior para comparar'
-                  return (
-                    <>
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-white/15 text-white px-2 h-6 tnum">
-                        {v >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
-                        {pct(Math.abs(v))}
-                      </span>
-                      contra os {per} dias anteriores ({dinheiro0(d.fatAnt)})
-                    </>
-                  )
-                })()}
-              </p>
+      <PrimeirosPassos />
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="xl:col-span-8 flex flex-col gap-4 min-w-0">
+          {etapas.length > 0 && <MapaFunil etapas={etapas} para={(id) => `/funil?etapa=${id}`} />}
+          <Cartao className="flex-1 p-5 sm:p-6 flex flex-col min-h-[400px]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Pilulas<Medida> rotulo="O que ver no gráfico" valor={medida} onChange={setMedida} opcoes={[{ v: 'fat', t: 'Faturamento' }, { v: 'qtd', t: 'Vendas' }, { v: 'pecas', t: 'Peças' }]} />
+            <div className="flex items-center gap-4">
+            <label className={cx('flex items-center gap-2 text-[13px] text-fraco', d.totAnt > 0 ? 'hover:text-texto cursor-pointer' : 'opacity-50')} title={d.totAnt > 0 ? undefined : 'Não há vendas no período anterior'}>
+              <input type="checkbox" checked={comparar && d.totAnt > 0} disabled={!d.totAnt} onChange={(e) => setComparar(e.target.checked)} /> Comparar com antes
+            </label>
+            <Atalho to={rel(medida === 'fat' ? 'receita' : medida === 'qtd' ? 'vendas' : 'pa')}>Detalhes</Atalho>
             </div>
           </div>
-          <div className="flex-1 min-h-[180px] mt-6 -mx-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={d.serie} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                <XAxis dataKey="rotulo" tickLine={false} axisLine={false} tick={{ fill: '#ffffff', fontSize: 11, opacity: 0.6 }} interval="preserveStartEnd" minTickGap={24} />
-                <Tooltip
-                  cursor={{ fill: 'rgba(255,255,255,.08)' }}
-                  content={({ active, payload, label }) =>
-                    active && payload?.length ? (
-                      <div className="rounded-lg bg-white text-[#0e1a22] px-3 py-2 text-xs">
-                        <p className="opacity-60">{label}</p>
-                        <p className="font-semibold tnum">{dinheiro(Number(payload[0].value))}</p>
-                      </div>
-                    ) : null
-                  }
-                />
-                <Bar dataKey="valor" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
-                  {d.serie.map((_, i) => (
-                    <Cell key={i} fill={i === d.serie.length - 1 ? '#5fd3a2' : '#ffffff'} fillOpacity={i === d.serie.length - 1 ? 1 : 0.82} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        <Kpi titulo="Vendas fechadas" valor={numero(d.qtd)} delta={variacao(d.qtd, d.qtdAnt)} />
-        <Kpi titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} />} delta={variacao(d.ticket, d.ticketAnt)} />
-        <Kpi titulo="Peças por atendimento (PA)" valor={decimal(d.pa, 2)} delta={variacao(d.pa, d.paAnt)} />
-        <Kpi titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} />} delta={variacao(d.pm, d.pmAnt)} />
-        <Kpi titulo="Novos contatos" valor={numero(d.novos)} delta={variacao(d.novos, d.novosAnt)} />
-        <Kpi titulo="Taxa de fechamento" valor={pct(conversao, 0)} rodape={`${d.ganhos} ganhos e ${d.perdidos} perdidos no funil`} />
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
-        <Cartao className="xl:col-span-2">
-          <TituloCartao acao={<Link to="/funil" className="text-[13px] text-fraco hover:text-texto">Abrir funil</Link>}>{funil ? `Funil: ${funil.nome}` : 'Funil'}</TituloCartao>
-          <div className="px-5 pb-5 flex flex-col gap-2.5">
-            {porEtapa.map(({ e, qtd, valor }) => (
-              <div key={e.id} className="grid grid-cols-[140px_1fr_110px] items-center gap-4 text-sm">
-                <span className="text-fraco truncate">{e.nome}</span>
-                <div className="h-7 rounded-md bg-elevado overflow-hidden">
-                  <div
-                    className={cx('h-full rounded-md transition-[width] duration-500', e.tipo === 'perdido' ? 'bg-perigo/80' : e.tipo === 'ganho' ? 'bg-grafico' : 'bg-azul')}
-                    style={{ width: `${Math.max(2, (valor / maxEtapa) * 100)}%` }}
-                  />
-                </div>
-                <span className="text-right tnum">
-                  <span className="font-medium">{compact(valor)}</span> <span className="text-fraco2 text-xs">· {qtd}</span>
+          <div className="@container mt-5">
+            <p className="font-display whitespace-nowrap text-[clamp(34px,8.6cqw,58px)] leading-none">
+              {medida === 'fat' ? <Dinheiro valor={mostrado} anima rapido={!!trecho} /> : <Rolo texto={numero(mostrado)} rapido={!!trecho} />}
+            </p>
+            <p className="mt-2 text-[13px] flex items-center gap-2 min-h-6">
+              {trecho ? (
+                <span className="tnum text-fraco">
+                  {de === ate ? (d.semanal ? `Semana até ${parte[0].rotulo}` : parte[0].rotulo) : `${parte[0].rotulo} a ${parte[parte.length - 1].rotulo}, média de ${fmt(medida === 'fat' ? mostrado / parte.length : Math.round(mostrado / parte.length))} por ${d.semanal ? 'semana' : 'dia'}`}
+                  {comparar && d.totAnt > 0 && ` · antes: ${fmt(parte.reduce((s, x) => s + x.antes, 0))}`}
                 </span>
-              </div>
-            ))}
+              ) : varTotal == null ? (
+                'Sem período anterior para comparar'
+              ) : (
+                <>
+                  <span className={cx('inline-flex items-center gap-0.5 rounded-full px-2 h-6 tnum', varTotal >= 0 ? 'bg-positivo-suave text-positivo-texto' : 'bg-perigo-suave text-perigo-texto')}>
+                    {varTotal >= 0 ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
+                    {pct(Math.abs(varTotal))}
+                  </span>
+                  <span className="text-fraco">contra os {per} dias anteriores ({medida === 'fat' ? dinheiro0(d.totAnt) : numero(d.totAnt)})</span>
+                </>
+              )}
+            </p>
           </div>
-        </Cartao>
+          <div className="flex-1 min-h-[190px] mt-5">
+            <Grafico key={per} dados={d.serie} trecho={trecho} onTrecho={setTrecho} formato={fmt} comparar={comparar && d.totAnt > 0} rotulo={`Gráfico dos últimos ${per} dias. Arraste para somar um trecho.`} />
+          </div>
+          </Cartao>
+        </div>
 
-        <Cartao>
-          <TituloCartao acao={<Link to="/equipe" className="text-[13px] text-fraco hover:text-texto">{soMeu ? "Ver detalhes" : "Equipe"}</Link>}>{soMeu ? 'Sua meta' : 'Ranking de vendas'}</TituloCartao>
-          <ol className="px-5 pb-4 flex flex-col">
-            {d.ranking.slice(0, 5).map(({ u, valor, meta }, i) => (
-              <li key={u.id} className={cx('flex items-center gap-3 py-2.5', i > 0 && 'border-t border-borda/60')}>
-                <span className="w-4 text-xs text-fraco2 tnum">{i + 1}</span>
-                <Avatar nome={u.nome} />
-                <div className="flex-1 min-w-0">
-                  <p className={cx('text-sm truncate', u.id === usuario?.id && 'text-acento-texto font-medium')}>{u.nome}</p>
-                  {meta > 0 && (
-                    <div className="mt-1 h-1 rounded-full bg-suave overflow-hidden" title={`${pct(valor / meta, 0)} da meta do período`}>
-                      <div className="h-full bg-grafico" style={{ width: `${Math.min(100, (valor / meta) * 100)}%` }} />
-                    </div>
-                  )}
-                </div>
-                <span className="text-sm tnum font-medium">{compact(valor)}</span>
-              </li>
-            ))}
-          </ol>
-        </Cartao>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mt-4">
-        <Cartao>
-          <TituloCartao>Mais vendidos</TituloCartao>
-          <ul className="px-5 pb-4">
-            {d.top.map((x, i) => (
-              <li key={x.p!.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
-                <span className="truncate">{x.p!.nome}</span>
-                <span className="tnum text-fraco shrink-0">{compact(x.valor)}</span>
-              </li>
-            ))}
-            {!d.top.length && <li className="text-sm text-fraco py-2">Nenhuma venda no período.</li>}
-          </ul>
-        </Cartao>
-
-        <Cartao>
-          <TituloCartao acao={<Link to="/produtos" className="text-[13px] text-fraco hover:text-texto">Estoque</Link>}>Repor estoque</TituloCartao>
-          <ul className="px-5 pb-4">
-            {semEstoque.slice(0, 5).map((p, i) => (
-              <li key={p.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
-                <span className="truncate">{p.nome}</span>
-                {p.estoque === 0 ? <Etiqueta tom="perigo">Sem estoque</Etiqueta> : <Etiqueta tom="aviso">{p.estoque} un.</Etiqueta>}
-              </li>
-            ))}
-            {!semEstoque.length && <li className="text-sm text-fraco py-2">Estoque em dia.</li>}
-          </ul>
-        </Cartao>
-
-        <Cartao>
-          <TituloCartao acao={<Link to="/conversas" className="text-[13px] text-fraco hover:text-texto">Conversas</Link>}>Esperando atendente</TituloCartao>
+        <div className="xl:col-span-4 flex flex-col gap-4 min-w-0">
+          <Cartao className="p-3">
+            <h2 className="px-2 pt-2 pb-3 text-[15px] font-semibold tracking-[-0.01em]">Visão geral</h2>
+            <div className="cascata grid grid-cols-2 gap-2">
+              <Kpi para={`/vendas?periodo=${per}`} titulo="Vendas fechadas" valor={<Rolo texto={numero(d.qtd)} />} delta={variacao(d.qtd, d.qtdAnt)} linha={d.linhas.qtd} />
+              <Kpi para={rel('ticket')} titulo="Ticket médio" valor={<Dinheiro valor={d.ticket} anima />} delta={variacao(d.ticket, d.ticketAnt)} linha={d.linhas.ticket} />
+              <Kpi para={rel('pa')} titulo="Peças por atendimento (PA)" valor={<Rolo texto={decimal(d.pa, 2)} />} delta={variacao(d.pa, d.paAnt)} linha={d.linhas.pa} />
+              <Kpi para={rel('pm')} titulo="Preço médio por peça" valor={<Dinheiro valor={d.pm} anima />} delta={variacao(d.pm, d.pmAnt)} linha={d.linhas.pm} />
+              <Kpi para={`/contatos?periodo=${per}`} titulo="Novos contatos" valor={<Rolo texto={numero(d.novos)} />} delta={variacao(d.novos, d.novosAnt)} linha={d.linhas.novos} />
+              <Kpi para={soMeu ? '/funil' : rel('fechamento')} titulo="Taxa de fechamento" valor={<Rolo texto={pct(conversao, 0)} />} rodape={`${d.ganhos} ${d.ganhos === 1 ? 'ganho' : 'ganhos'} e ${d.perdidos} ${d.perdidos === 1 ? 'perdido' : 'perdidos'} no funil`} extra={<Medidor v={conversao} />} />
+            </div>
+          </Cartao>
+          <Cartao className="flex-1">
+          <TituloCartao acao={<Atalho to="/conversas">Conversas</Atalho>}>Esperando atendente</TituloCartao>
           <ul className="px-5 pb-4">
             {aguardando.slice(0, 5).map((c, i) => (
               <li key={c.id} className={cx('py-2', i > 0 && 'border-t border-borda/60')}>
@@ -293,49 +255,106 @@ export function Painel() {
             ))}
             {!aguardando.length && <li className="text-sm text-fraco py-2">Ninguém esperando agora.</li>}
           </ul>
-        </Cartao>
+          </Cartao>
+        </div>
+      </div>
 
+      <div className="cascata grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
         <Cartao>
-          <TituloCartao acao={<Link to="/tarefas" className="text-[13px] text-fraco hover:text-texto">Tarefas</Link>}>Para hoje</TituloCartao>
+          <TituloCartao acao={<Atalho to="/equipe">{soMeu ? "Ver detalhes" : "Equipe"}</Atalho>}>{soMeu ? 'Sua meta' : 'Ranking de vendas'}</TituloCartao>
+          <ol className="px-5 pb-4 flex flex-col">
+            {d.ranking.slice(0, 5).map(({ u, valor, meta }, i) => (
+              <li key={u.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/vendas?vendedor=${u.id}&periodo=${per}`} className="flex items-center gap-3 py-2.5 hover:text-acento-texto transition-colors">
+                <span className="w-4 text-xs text-fraco2 tnum">{i + 1}</span>
+                <Avatar nome={u.nome} />
+                <div className="flex-1 min-w-0">
+                  <p className={cx('text-sm truncate', u.id === usuario?.id && 'text-acento-texto font-medium')}>{u.nome}</p>
+                  {meta > 0 && (
+                    <div className="mt-1 h-1 rounded-full bg-suave overflow-hidden" title={`${pct(valor / meta, 0)} da meta do período`}>
+                      <Barra v={valor / meta} atraso={i} className="bg-grafico" />
+                    </div>
+                  )}
+                </div>
+                <span className="w-[70px] text-right text-sm tnum font-medium">{compact(valor)}</span>
+                </Link>
+              </li>
+            ))}
+            {!d.ranking.length && <li className="text-sm text-fraco py-2">Cadastre os vendedores para ver quem vende mais.</li>}
+          </ol>
+        </Cartao>
+        <Cartao>
+          <TituloCartao>De onde vieram os novos contatos</TituloCartao>
+          <div className="px-5 pb-5">{d.origens.length ? <Rosca dados={d.origens} rotulo="contatos" para={(o) => `/contatos?origem=${encodeURIComponent(o)}&periodo=${per}`} /> : <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}</div>
+        </Cartao>
+        <Cartao className="md:col-span-2 xl:col-span-1">
+          <TituloCartao>Mais vendidos</TituloCartao>
+          <ul className="px-5 pb-4">
+            {d.top.map((x, i) => (
+              <li key={x.p!.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/vendas?produto=${x.p!.id}&periodo=${per}`} className={linhaLink}>
+                  <span className="truncate">{x.p!.nome}</span>
+                  <span className="tnum text-fraco shrink-0">{compact(x.valor)}</span>
+                </Link>
+              </li>
+            ))}
+            {!d.top.length && <li className="text-sm text-fraco py-2">Nenhuma venda no período.</li>}
+          </ul>
+        </Cartao>
+      </div>
+
+      <div className="cascata grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <Cartao>
+          <TituloCartao acao={<Atalho to="/produtos">Estoque</Atalho>}>Repor estoque</TituloCartao>
+          <ul className="px-5 pb-4">
+            {semEstoque.slice(0, 5).map((p, i) => (
+              <li key={p.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/produtos?repor=${p.id}`} className={linhaLink}>
+                <span className="truncate">{p.nome}</span>
+                {p.estoque === 0 ? <Etiqueta tom="perigo">Sem estoque</Etiqueta> : <Etiqueta tom="aviso">{p.estoque} un.</Etiqueta>}
+                </Link>
+              </li>
+            ))}
+            {!semEstoque.length && <li className="text-sm text-fraco py-2">Estoque em dia.</li>}
+          </ul>
+        </Cartao>
+        <Cartao>
+          <TituloCartao acao={<Atalho to="/tarefas">Tarefas</Atalho>}>Para hoje</TituloCartao>
           <ul className="px-5 pb-4">
             {minhasTarefas.slice(0, 5).map((t, i) => (
-              <li key={t.id} className={cx('flex items-center justify-between gap-3 py-2.5 text-sm', i > 0 && 'border-t border-borda/60')}>
+              <li key={t.id} className={cx(i > 0 && 'border-t border-borda/60')}>
+                <Link to={`/tarefas?tarefa=${t.id}`} className={linhaLink}>
                 <span className="truncate">{t.titulo}</span>
                 {t.vence < hoje() ? <Etiqueta tom="perigo">Atrasada</Etiqueta> : <Etiqueta tom="aviso">Hoje</Etiqueta>}
+                </Link>
               </li>
             ))}
             {!minhasTarefas.length && <li className="text-sm text-fraco py-2">Nada pendente para hoje.</li>}
           </ul>
         </Cartao>
       </div>
-
-      <Cartao className="mt-4">
-        <TituloCartao>De onde vieram os novos contatos</TituloCartao>
-        <div className="px-5 pb-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
-          {d.origens.map(([o, q]) => (
-            <div key={o}>
-              <p className="font-display text-3xl tnum">{q}</p>
-              <p className="text-[13px] text-fraco mt-1">{o}</p>
-              <div className="mt-2 h-1 rounded-full bg-suave">
-                <div className="h-full rounded-full bg-grafico" style={{ width: `${(q / maxOrigem) * 100}%` }} />
-              </div>
-            </div>
-          ))}
-          {!d.origens.length && <p className="text-sm text-fraco">Nenhum contato novo no período.</p>}
-        </div>
-      </Cartao>
     </div>
   )
 }
 
-function Kpi({ titulo, valor, delta, rodape }: { titulo: string; valor: React.ReactNode; delta?: number | null; rodape?: string }) {
+function Atalho({ to, children }: { to: string; children: React.ReactNode }) {
   return (
-    <Cartao className="p-5 flex flex-col justify-between min-h-[160px]">
-      <h2 className="text-sm text-fraco">{titulo}</h2>
-      <div className="@container">
-        <p className="font-display text-[clamp(22px,14.5cqw,38px)] leading-none tracking-[-0.03em] whitespace-nowrap">{valor}</p>
-        <div className="mt-2">{rodape ? <span className="text-xs text-fraco2">{rodape}</span> : <Delta v={delta ?? null} />}</div>
+    <Link to={to} className="atalho text-[13px] text-fraco hover:text-texto transition-colors">
+      {children} <ArrowUpRight className="size-3.5" />
+    </Link>
+  )
+}
+
+function Kpi({ para, titulo, valor, delta, rodape, linha, extra }: { para: string; titulo: string; valor: React.ReactNode; delta?: number | null; rodape?: string; linha?: number[]; extra?: React.ReactNode }) {
+  return (
+    <Link to={para} className="kpi group rounded-2xl bg-elevado p-3.5 flex flex-col gap-2 min-w-0">
+      <h3 className="text-[13px] leading-snug text-fraco flex justify-between gap-1">{titulo}<ArrowUpRight className="kpi-seta size-4 shrink-0" /></h3>
+      <div className="@container flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+        <p className="font-display text-[clamp(22px,15cqw,30px)] leading-none whitespace-nowrap">{valor}</p>
+        {!rodape && <Delta v={delta ?? null} />}
       </div>
-    </Cartao>
+      {linha ? <Tendencia valores={linha} className="h-9 mt-auto mx-1" /> : <div className="mt-auto flex flex-col items-center gap-1">{extra}</div>}
+      {rodape && <p className="text-[11px] leading-snug text-fraco text-center">{rodape}</p>}
+    </Link>
   )
 }

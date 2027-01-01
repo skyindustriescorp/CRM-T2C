@@ -1,12 +1,6 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Archivo Expanded";
-  src: url("./assets/fonts/archivo-black-expanded.woff2") format("woff2");
-  font-weight: 900;
-  font-display: swap;
-}
-@font-face {
   font-family: "Inter";
   src: url("./assets/fonts/inter.woff2") format("woff2");
   font-weight: 100 900;
@@ -21,9 +15,14 @@
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
-  --font-display: "Archivo Expanded", "Inter", sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
-  --radius-cx: 14px;
+  /* Raios. Onde existe o canto squircle eles crescem (ver mais abaixo), porque a curva dele é mais cheia. */
+  --radius-cx: 20px;
+  --radius-2xl: 16px;
+  --radius-campo: 12px;
+  --radius-lg: 10px;
+  --radius-md: 7px;
 }
 
 /* Cores por papel. Os valores mudam com o tema (claro/escuro) logo abaixo. */
@@ -40,8 +39,8 @@
   --color-acento-hover: var(--acento-hover);
   --color-acento-texto: var(--acento-texto);
   --color-acento-suave: var(--acento-suave);
-  --color-sobre-acento: #ffffff;
-  --color-destaque: var(--destaque);
+  --color-sobre-acento: var(--sobre-acento);
+  --color-solido: var(--solido);
   --color-azul: var(--azul);
   --color-grafico: var(--grafico);
   --color-positivo: var(--positivo);
@@ -55,67 +54,87 @@
   --color-perigo-suave: var(--perigo-suave);
 }
 
-/* Escuro (noite): azul-ardósia escuro com verde ftalo (phthalo) de destaque. Verde vivo, âmbar e vermelho só para estado. */
+/* Escuro (principal): azul petróleo com ciano de destaque. Verde só para o que está indo bem. */
 :root,
 [data-tema="escuro"] {
   color-scheme: dark;
-  --fundo: #0b1013;
-  --superficie: #11181c;
-  --elevado: #172026;
-  --suave: #1f2a31;
-  --borda: #22303a;
-  --texto: #e6edf0;
-  --fraco: #93a4b1;
-  --fraco2: #627482;
-  --acento: #1a6b4c;
-  --acento-hover: #217a58;
-  --acento-texto: #5fd3a2;
-  --acento-suave: #0f2a20;
-  --destaque: #123524;
-  --azul: #7d97ad;
+  --fundo: #08151d;
+  --superficie: rgba(13, 32, 43, 0.76);
+  --solido: #112733;
+  --elevado: rgba(148, 205, 226, 0.085);
+  --suave: rgba(148, 205, 226, 0.15);
+  --borda: rgba(168, 216, 234, 0.13);
+  --texto: #eaf5f9;
+  --fraco: #a3bcc8;
+  --fraco2: #7f9baa;
+  --acento: #62d0ee;
+  --acento-hover: #86def5;
+  --sobre-acento: #04212d;
+  --acento-texto: #79d9f3;
+  --acento-suave: rgba(98, 208, 238, 0.15);
+  --azul: #8fb4c6;
   --positivo: #2fb672;
-  --positivo-texto: #4fd890;
-  --positivo-suave: #10291d;
+  --positivo-texto: #5fe0a0;
+  --positivo-suave: rgba(47, 182, 114, 0.17);
   --aviso: #e5a320;
-  --aviso-texto: #f4bf4f;
-  --aviso-suave: #2c2210;
+  --aviso-texto: #f6c65f;
+  --aviso-suave: rgba(229, 163, 32, 0.17);
   --perigo: #e5484d;
-  --perigo-texto: #ff6b72;
-  --perigo-suave: #33151a;
-  --grafico-grade: #1e2a32;
-  --grafico: #3dbb8a;
-  --sombra: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --perigo-texto: #ff8a8f;
+  --perigo-suave: rgba(229, 72, 77, 0.19);
+  --grafico: #62d0ee;
+  --coluna: linear-gradient(#b9dce9, #6f98ab);
+  --r1: #a5e7f8; --r2: #62d0ee; --r3: #2fa5c9; --r4: #2b7d9d; --r5: #35617a; --r6: #56707d;
+  --vidro: rgba(16, 40, 53, 0.6);
+  --vidro-cheio: rgba(13, 32, 43, 0.86);
+  --vidro-borda: rgba(190, 230, 244, 0.15);
+  --vidro-luz: rgba(214, 242, 252, 0.26);
+  --vidro-sombra: 0 14px 40px rgba(0, 10, 16, 0.42);
+  --lente: rgba(190, 232, 246, 0.15);
+  --lente-luz: rgba(220, 245, 253, 0.46);
+  --lente-sombra: 0 3px 12px rgba(0, 10, 16, 0.4);
+  --painel-sombra: 0 18px 44px rgba(0, 10, 16, 0.3), inset 0 1px 0 rgba(214, 242, 252, 0.09);
 }
 
-/* Claro (dia): cinza-azulado bem claro, cartões brancos, verde ftalo de destaque. */
+/* Claro: o mesmo mar, de dia. */
 [data-tema="claro"] {
   color-scheme: light;
-  --fundo: #f2f5f7;
-  --superficie: #ffffff;
-  --elevado: #eef2f5;
-  --suave: #e3e9ee;
-  --borda: #dbe2e8;
-  --texto: #0e1a22;
-  --fraco: #526577;
-  --fraco2: #8293a3;
-  --acento: #123524;
-  --acento-hover: #1a4a33;
-  --acento-texto: #1a5c43;
-  --acento-suave: #e2f0e9;
-  --destaque: #123524;
-  --azul: #4f6b84;
+  --fundo: #e6f0f4;
+  --superficie: rgba(255, 255, 255, 0.84);
+  --solido: #ffffff;
+  --elevado: rgba(21, 84, 110, 0.065);
+  --suave: rgba(21, 84, 110, 0.12);
+  --borda: rgba(16, 70, 94, 0.13);
+  --texto: #0a2430;
+  --fraco: #3f5d6b;
+  --fraco2: #597684;
+  --acento: #0b6c8c;
+  --acento-hover: #0a5a75;
+  --sobre-acento: #ffffff;
+  --acento-texto: #085f7c;
+  --acento-suave: rgba(11, 108, 140, 0.12);
+  --azul: #4d7f97;
   --positivo: #16a34a;
-  --positivo-texto: #15803d;
-  --positivo-suave: #dcfce7;
+  --positivo-texto: #11713a;
+  --positivo-suave: #d5f5e1;
   --aviso: #d97706;
-  --aviso-texto: #b45309;
-  --aviso-suave: #fef3c7;
+  --aviso-texto: #9a4a06;
+  --aviso-suave: #fdeec4;
   --perigo: #dc2626;
-  --perigo-texto: #c81e1e;
-  --perigo-suave: #fee2e2;
-  --grafico-grade: #e3e8ec;
-  --grafico: #1f6b4f;
-  --sombra: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --perigo-texto: #b91c1c;
+  --perigo-suave: #fde0e0;
+  --grafico: #0b7ea4;
+  --coluna: linear-gradient(#8fc0d3, #b4d6e3);
+  --r1: #0a4f69; --r2: #0b7ea4; --r3: #3ba3c4; --r4: #7cc3da; --r5: #9db9c5; --r6: #c3d3da;
+  --vidro: rgba(255, 255, 255, 0.66);
+  --vidro-cheio: rgba(247, 252, 254, 0.9);
+  --vidro-borda: rgba(255, 255, 255, 0.7);
+  --vidro-luz: rgba(255, 255, 255, 0.98);
+  --vidro-sombra: 0 12px 34px rgba(12, 62, 84, 0.16);
+  --lente: rgba(11, 108, 140, 0.11);
+  --lente-luz: rgba(255, 255, 255, 0.98);
+  --lente-sombra: 0 2px 9px rgba(12, 62, 84, 0.2);
+  --painel-sombra: 0 14px 34px rgba(12, 62, 84, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 :root {
@@ -125,13 +144,12 @@
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
-html { transition: background-color 200ms ease; }
 
-body { margin: 0; min-height: 100dvh; background: var(--fundo); }
+body { margin: 0; min-height: 100dvh; }
 
 .tnum { font-variant-numeric: tabular-nums; }
 
-::selection { background: var(--acento); color: #fff; }
+::selection { background: var(--acento); color: var(--sobre-acento); }
 
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 
@@ -139,16 +157,210 @@ body { margin: 0; min-height: 100dvh; background: var(--fundo); }
 
 [data-tema="escuro"] input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 
-/* Cartões ganham uma sombra leve só no claro, onde a borda sozinha some. */
-[data-tema="claro"] .rounded-cx.bg-superficie { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+/* ---------- Curvas de movimento ---------- */
+:root {
+  --sai: cubic-bezier(.2, .8, .2, 1);
+  --mola: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19%, 1.067 21.6%, 1.087 24.6%, 1.081 28.5%, 1.02 39.9%, 1 47.2%, 0.993 55%, 1);
 }
 
-@keyframes entra { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
-@keyframes gaveta { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes fundo { from { opacity: 0; } to { opacity: 1; } }
-.anima-entra { animation: entra 180ms cubic-bezier(.2,.8,.2,1); }
-.anima-gaveta { animation: gaveta 220ms cubic-bezier(.2,.8,.2,1); }
-.anima-fundo { animation: fundo 160ms ease-out; }
+/* ---------- Cenário vivo atrás de tudo (ver Cenario.tsx) ---------- */
+.cenario { position: absolute; inset: 0 0 auto; height: min(100lvh, 1000px); z-index: -1; overflow: hidden; background: linear-gradient(#0c3446, var(--fundo)); mask-image: linear-gradient(#000 62%, transparent); -webkit-mask-image: linear-gradient(#000 62%, transparent); }
+[data-tema="claro"] .cenario { background: linear-gradient(#a8d3e0, var(--fundo)); }
+
+/* Títulos e números grandes: leves e limpos. */
+.font-display { font-weight: 560; letter-spacing: -.04em; font-feature-settings: "cv11", "ss01", "tnum"; }
+
+/* Painéis: vidro escuro, com uma luz na borda que acompanha o mouse. */
+.painel { position: relative; box-shadow: var(--painel-sombra); }
+.painel::after { content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; corner-shape: inherit; pointer-events: none; opacity: 0; transition: opacity 300ms; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), var(--acento), transparent 72%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) { .painel:hover::after { opacity: .85; } }
+
+/* ---------- Vidro líquido ---------- */
+.vidro {
+  background: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: var(--vidro-sombra), inset 0 1px 0 var(--vidro-luz), inset 0 -1px 0 color-mix(in srgb, var(--vidro-luz) 35%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+/* Janelas com texto e formulário: vidro mais cheio, para ler bem. */
+.vidro-cheio {
+  background: var(--vidro-cheio);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+.lente {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 999px;
+  background: var(--lente);
+  box-shadow: var(--lente-sombra), inset 0 1px 1px var(--lente-luz), inset 0 -1px 1px color-mix(in srgb, var(--lente-luz) 45%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--lente-luz) 28%, transparent);
+  transition: translate 620ms var(--mola), width 620ms var(--mola), height 620ms var(--mola), scale 300ms var(--sai), opacity 160ms ease;
+}
+.lente-anda { scale: 1.07 1.16; }
+@media (prefers-reduced-transparency: reduce) {
+  .vidro { background: var(--superficie); }
+}
+
+/* Cantos no formato dos ícones da Apple, onde o navegador já sabe fazer. */
+@supports (corner-shape: squircle) {
+  :root { --radius-cx: 36px; --radius-2xl: 26px; --radius-campo: 18px; --radius-lg: 16px; --radius-md: 10px; }
+  *, ::before, ::after { corner-shape: squircle; }
+  /* pontinhos continuam redondos */
+  .size-1\.5, .size-2, .size-2\.5, .tendencia-ponto { corner-shape: round; }
+}
+
+/* ---------- Troca de página ---------- */
+.pagina-sai { opacity: 0; transform: translateX(calc(var(--dir, 1) * -14px)); transition: opacity 100ms ease-in, transform 100ms ease-in; }
+@keyframes chega { from { opacity: 0; transform: translate3d(calc(var(--dir, 0) * 26px), 10px, 0); } }
+.pagina > * > *, .cascata > * { animation: chega 520ms var(--sai) backwards; }
+.pagina > * > :nth-child(2), .cascata > :nth-child(2) { animation-delay: 40ms; }
+.pagina > * > :nth-child(3), .cascata > :nth-child(3) { animation-delay: 80ms; }
+.pagina > * > :nth-child(4), .cascata > :nth-child(4) { animation-delay: 120ms; }
+.pagina > * > :nth-child(5), .cascata > :nth-child(5) { animation-delay: 160ms; }
+.pagina > * > :nth-child(n + 6), .cascata > :nth-child(n + 6) { animation-delay: 200ms; }
+.pagina > * > .cascata { animation: none; }
+@keyframes linha { from { opacity: 0; transform: translateY(6px); } }
+.linha { animation: linha 360ms var(--sai) backwards; animation-delay: calc(var(--i, 0) * 18ms + 80ms); }
+
+/* ---------- Janelas ---------- */
+@keyframes entra { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+@keyframes some { to { opacity: 0; transform: translateY(4px) scale(0.97); } }
+@keyframes gaveta { from { transform: translateX(calc(100% + 24px)); } }
+@keyframes gaveta-sai { to { transform: translateX(calc(100% + 24px)); } }
+@keyframes fundo { from { opacity: 0; } }
+@keyframes fundo-sai { to { opacity: 0; } }
+.anima-entra { animation: entra 340ms var(--mola) backwards; }
+.anima-gaveta { animation: gaveta 420ms cubic-bezier(.22, 1, .3, 1); }
+.anima-fundo { animation: fundo 200ms ease-out; }
+.saindo .anima-entra, .anima-entra.saindo { animation: some 200ms ease-in forwards; }
+.saindo .anima-gaveta { animation: gaveta-sai 240ms cubic-bezier(.5, 0, .9, .5) forwards; }
+.saindo .anima-fundo { animation: fundo-sai 240ms ease-in forwards; }
+.saindo { pointer-events: none; }
+
+/* ---------- Números ---------- */
+.rolo { position: relative; display: inline-block; line-height: 1.12; }
+.rolo-casa { display: inline-block; height: 1.12em; overflow: hidden; }
+.rolo-fita { display: flex; flex-direction: column; align-items: center; transform: translateY(calc(var(--d) * -10%)); transition: transform 700ms cubic-bezier(.2, .9, .2, 1); animation: rolar 1000ms cubic-bezier(.2, .9, .2, 1) backwards; animation-delay: calc(var(--i) * 35ms); }
+.rolo-fita > span { height: 1.12em; }
+.rolo-rapido .rolo-fita { transition-duration: 220ms; }
+@keyframes rolar { from { transform: none; } }
+
+.tendencia { fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linecap: round; animation: desenha 1100ms var(--sai) backwards 200ms; }
+.tendencia-ponto { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 9px; background: var(--grafico); box-shadow: 0 0 0 2px var(--superficie); animation: fundo 200ms ease backwards 1100ms; }
+@keyframes desenha { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+.anel { stroke-dasharray: var(--v) 1; transition: stroke-dasharray 700ms var(--sai); animation: anel 1100ms var(--sai) backwards 200ms; }
+@keyframes anel { from { stroke-dasharray: 0 1; } }
+
+/* ---------- Gráficos ---------- */
+.grafico { --col: var(--coluna); --col-ativa: var(--grafico); --col-antes: var(--fraco2); color: var(--fraco); }
+.coluna { width: calc(100% - clamp(3px, 28%, 18px)); max-width: 56px; border-radius: var(--radius-lg); background: var(--col); transform-origin: bottom; transition: height 620ms var(--mola), background-color 160ms, opacity 160ms; animation: cresce 700ms var(--mola) backwards; animation-delay: calc(var(--i) * 320ms + 120ms); }
+.coluna-ativa { background: linear-gradient(color-mix(in srgb, var(--col-ativa) 75%, #fff), var(--col-ativa)); box-shadow: 0 0 18px color-mix(in srgb, var(--col-ativa) 42%, transparent); }
+.coluna-fraca { opacity: .42; }
+@keyframes cresce { from { transform: scaleY(0); } }
+.lente-grafico { inset-block: -6px; top: -6px; height: auto; border-radius: var(--radius-campo); transition: left 260ms var(--mola), width 260ms var(--mola), opacity 160ms; }
+.linha-antes { fill: none; stroke: var(--col-antes); stroke-width: 2; stroke-dasharray: 2 5; animation: fundo 300ms ease; stroke-linecap: round; stroke-linejoin: round; }
+.barra { height: 100%; border-radius: inherit; transform-origin: left; transition: width 620ms var(--sai), filter 160ms; animation: estica 800ms var(--sai) backwards; animation-delay: calc(var(--i) * 60ms + 160ms); }
+@keyframes estica { from { transform: scaleX(0); } }
+
+/* ---------- Botões e ícones ---------- */
+.botao { transition: background-color 160ms, color 160ms, border-color 160ms, scale 320ms var(--mola), box-shadow 200ms; }
+.botao:active { scale: .95; transition-duration: 160ms, 160ms, 160ms, 90ms, 200ms; }
+.botao-primario { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 1px 2px rgba(0, 0, 0, .14); }
+.botao-primario:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 18px color-mix(in srgb, var(--acento) 34%, transparent); }
+
+.lucide, .lucide > * { transition: transform 420ms var(--mola); }
+.lucide > * { transform-box: view-box; transform-origin: center; }
+@media (hover: hover) {
+  :is(button, a):hover .lucide-plus, :is(button, a):hover .lucide-x { transform: rotate(90deg); }
+  :is(button, a):hover .lucide-trash-2 > :nth-child(n + 4) { transform: translateY(-2.5px) rotate(-14deg); }
+  :is(button, a):hover .lucide-download > :not(:nth-child(2)) { animation: desce 520ms var(--sai); }
+  :is(button, a):hover .lucide-send { transform: translate(2px, -2px) rotate(8deg); }
+  :is(button, a):hover .lucide-moon { transform: rotate(-22deg) scale(1.08); }
+  :is(button, a):hover .lucide-sun { transform: rotate(60deg); }
+  :is(button, a):hover .lucide-settings { transform: rotate(60deg); }
+  :is(button, a):hover .lucide-log-out > :not(:last-child) { transform: translateX(2.5px); }
+  :is(button, a):hover .lucide-arrow-left { transform: translateX(-3px); }
+  :is(button, a):hover .lucide-undo-2 { transform: rotate(-30deg); }
+  :is(button, a):hover :is(.lucide-package, .lucide-package-plus, .lucide-shopping-bag) { transform: translateY(-2px) rotate(-6deg); }
+  :is(button, a):hover :is(.lucide-bot, .lucide-message-circle, .lucide-users, .lucide-user-check, .lucide-user-round) { animation: acena 520ms ease; }
+  :is(button, a):hover .lucide-check-check > * { animation: risca 480ms var(--sai); }
+}
+@keyframes desce { 0% { transform: translateY(-5px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes acena { 30% { transform: rotate(-12deg); } 65% { transform: rotate(8deg); } }
+@keyframes risca { from { stroke-dasharray: 24; stroke-dashoffset: 24; } to { stroke-dasharray: 24; stroke-dashoffset: 0; } }
+.risca .lucide-check > * { animation: risca 420ms var(--sai) 140ms backwards; }
+@keyframes gira-tema { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+.botao-tema > .lucide { animation: gira-tema 480ms var(--mola); }
+
+/* Seta que desliza nos atalhos dos cartões. */
+.atalho { display: inline-flex; align-items: center; gap: 2px; }
+.atalho .lucide { opacity: .55; }
+.atalho:hover .lucide { transform: translate(2px, -2px); opacity: 1; }
+
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237b8d9b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+
+/* Caixinha de marcar que se desenha. */
+input[type="checkbox"] { appearance: none; width: 18px; height: 18px; flex-shrink: 0; display: grid; place-items: center; border: 1.5px solid var(--fraco2); border-radius: var(--radius-md); background: transparent; cursor: pointer; transition: background-color 160ms, border-color 160ms, scale 320ms var(--mola); }
+input[type="checkbox"]:hover { border-color: var(--acento-texto); }
+input[type="checkbox"]:active { scale: .85; }
+input[type="checkbox"]:checked { background: var(--acento); border-color: var(--acento); }
+input[type="checkbox"]:disabled { opacity: .45; cursor: default; }
+input[type="checkbox"]::before { content: ""; width: 5px; height: 9px; margin-top: -2px; border: solid var(--sobre-acento); border-width: 0 2px 2px 0; transform: rotate(45deg); clip-path: inset(100% 0 0 0); transition: clip-path 220ms var(--sai); }
+input[type="checkbox"]:checked::before { clip-path: inset(-2px); }
+
+.riscado { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size 320ms var(--sai), color 200ms; }
+.riscado-sim { background-size: 100% 1.5px; color: var(--fraco2); }
+
+option, optgroup { background: var(--solido); color: var(--texto); }
+
+/* ---------- Maquete 3D do funil ---------- */
+.maquete { height: 350px; margin-top: -16px; }
+@media (max-width: 767px) { .maquete { height: 450px; } }
+.maquete-tela { position: absolute; z-index: -1; left: -32px; top: -110px; width: calc(100% + 32px + min(260px, 20vw)); height: calc(100% + 190px); pointer-events: none; mask-image: linear-gradient(transparent, #000 16%, #000 78%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); mask-composite: intersect; }
+.placa { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; padding: 6px 13px 7px; border-radius: var(--radius-campo); white-space: nowrap; background: rgba(8, 32, 43, .74); border: 1px solid rgba(214, 242, 252, .18); color: #f2fbfe; will-change: transform; transition: background-color 200ms, border-color 200ms, color 200ms; }
+@media (max-width: 767px) { .placa { padding: 4px 9px 5px; } .placa > :first-child { font-size: 10px; gap: 4px; } .placa > :last-child { font-size: 14px; } }
+[data-tema="claro"] .placa { background: rgba(255, 255, 255, .88); border-color: rgba(16, 70, 94, .12); color: var(--texto); }
+.placa[data-foco="true"], .placa:hover { background: var(--acento); border-color: transparent; color: var(--sobre-acento); z-index: 2; }
+.placa[data-foco="true"] .bg-acento, .placa:hover .bg-acento { background: currentColor; }
+
+/* Medidor em meia-lua e rosca */
+.fatia { transition: stroke-width 220ms var(--sai), opacity 160ms; cursor: pointer; }
+.rosca { animation: varre 1100ms var(--sai) backwards 200ms; }
+@keyframes varre { from { stroke-dashoffset: 1; } }
+
+@keyframes bolha { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+.bolha { animation: bolha 380ms var(--mola) backwards; }
+
+/* ---------- Dia e noite: a cor abre em círculo a partir do botão ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+[data-trocando] *, [data-trocando] *::before { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+}
+
+/* Some com a lista por baixo da barra do topo. */
+.topo::before { content: ""; position: absolute; inset: 0 0 auto; height: 30px; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--fundo) 65%, transparent), transparent); }
+
+/* Texto mais forte sobre o vidro das barras: por trás pode passar qualquer cor. */
+.barra-vidro { --fraco: #c3d6df; }
+[data-tema="claro"] .barra-vidro { --fraco: #2c4754; }
+
+
+/* Menu aberto de dentro da barra: vidro dentro de vidro não desfoca a página, então fica sólido. */
+.vidro .vidro { background: var(--solido); }
+.cenario-cheio > .cenario { height: 100%; mask-image: none; -webkit-mask-image: none; }
+.kpi { transition: background-color 200ms, scale 300ms var(--mola); }
+.kpi:hover { background: var(--suave); }
+/* Texto solto sobre o cenário: mais forte que o texto de apoio dentro dos painéis. */
+.cabecalho-apoio { color: color-mix(in srgb, var(--texto) 84%, transparent); }
+
+/* Quadros que levam a outra tela: a setinha só aparece com o mouse. */
+.kpi-seta { opacity: 0; translate: -4px 4px; transition: opacity 180ms, translate 300ms var(--sai); }
+.kpi:hover .kpi-seta, .kpi:focus-visible .kpi-seta { opacity: .8; translate: 0; }
+.kpi:active { scale: .985; }

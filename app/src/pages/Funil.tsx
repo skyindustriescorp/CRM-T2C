@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Plus, Trash2, CalendarDays } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Plus, Trash2, CalendarDays, Upload } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
+import { desde, useFiltro } from '../lib/filtro'
+import { Exportar, type DocExportar } from '../components/Exportar'
 import type { Negocio } from '../lib/types'
-import { Avatar, Botao, Cabecalho, Campo, Dinheiro, Entrada, Gaveta, Pilulas, Selecao, cx, useAvisos } from '../components/ui'
-import { compact, data, hoje } from '../lib/format'
+import { Avatar, Botao, Cabecalho, Campo, Dinheiro, Entrada, Filtro, Gaveta, Pilulas, Selecao, cx, useAvisos } from '../components/ui'
+import { useAssentar } from '../components/movimento'
+import { compact, data, diaLocal, diaMes, dinheiro, hoje, numero } from '../lib/format'
 
 type FormNeg = Omit<Negocio, 'id' | 'criadoEm' | 'empresaId'>
 
@@ -17,27 +20,38 @@ export function Funil() {
   const contatos = useTabela('contatos')
   const usuarios = useTabela('usuarios')
   const [cfg] = useTabela('configs')
-  const [params, setParams] = useSearchParams()
+  const nav = useNavigate()
+  const { pega, muda } = useFiltro()
+  const pedido = pega('negocio'), etapaPedida = pega('etapa'), motivo = pega('motivo'), limite = motivo ? desde(pega('periodo')) : ''
+  const doMotivo = (n: Negocio) => !motivo || (!!n.motivoPerda || funis.some((f) => f.etapas.some((e) => e.id === n.etapaId && e.tipo === 'perdido'))) && (n.motivoPerda || 'Sem motivo') === motivo && diaLocal(n.atualizadoEm) >= limite
   const [funilId, setFunilId] = useState('')
-  const [resp, setResp] = useState(cargo === 'vendedor' ? usuario?.id ?? '' : '')
+  const resp = cargo === 'vendedor' ? usuario?.id ?? '' : pega('responsavel')
   const [arrastando, setArrastando] = useState<string | null>(null)
   const [sobre, setSobre] = useState<string | null>(null)
   const [aberto, setAberto] = useState<{ neg: Negocio | null; etapaId?: string } | null>(null)
 
   useEffect(() => {
-    const nid = params.get('negocio')
-    if (nid) {
-      const n = negocios.find((x) => x.id === nid)
+    if (pedido) {
+      const n = negocios.find((x) => x.id === pedido)
       if (n) {
         setFunilId(n.funilId)
         setAberto({ neg: n })
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params])
+  }, [pedido])
 
-  const funil = funis.find((f) => f.id === funilId) ?? funis[0]
-  const lista = useMemo(() => negocios.filter((n) => n.funilId === funil?.id && (!resp || n.responsavelId === resp)), [negocios, funil, resp])
+  const funil = funis.find((f) => f.id === funilId) ?? funis.find((f) => f.etapas.some((e) => e.id === etapaPedida)) ?? (motivo ? funis.find((f) => negocios.some((n) => n.funilId === f.id && doMotivo(n))) : undefined) ?? funis[0]
+  const lista = useMemo(() => negocios.filter((n) => n.funilId === funil?.id && (!resp || n.responsavelId === resp) && doMotivo(n)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [negocios, funil, resp, motivo, limite])
+  const quadro = useRef<HTMLDivElement>(null)
+  useAssentar(quadro, lista)
+  // quem chega pelo Painel já cai na etapa que escolheu
+  useEffect(() => {
+    const col = etapaPedida && quadro.current?.querySelector<HTMLElement>(`[data-etapa="${CSS.escape(etapaPedida)}"]`)
+    if (col) col.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' })
+  }, [etapaPedida, funil?.id])
   if (!funil) return <Cabecalho titulo="Funil" descricao="Crie um funil em Ajustes para começar." />
 
   const nomeC = (id: string | null) => contatos.find((c) => c.id === id)?.nome ?? 'Sem contato'
@@ -55,6 +69,25 @@ export function Funil() {
     } else avisar(`Movido para ${et.nome}`)
   }
 
+  const exportar = (): DocExportar => {
+    const ordem = new Map(funil.etapas.map((e, i) => [e.id, i]))
+    const etapa = (n: Negocio) => funil.etapas[ordem.get(n.etapaId) ?? 0]
+    const ls = [...lista].sort((a, b) => (ordem.get(a.etapaId) ?? 0) - (ordem.get(b.etapaId) ?? 0) || b.valor - a.valor)
+    const por = funil.etapas.map((e) => ({ rotulo: e.nome, valor: lista.filter((n) => n.etapaId === e.id).reduce((s, n) => s + n.valor, 0) }))
+    return {
+      titulo: `Funil ${funil.nome}`,
+      sub: [`Posição em ${diaMes(hoje())}`, resp ? nomeU(resp) : 'toda a equipe', motivo && `perdidos por ${motivo}`].filter(Boolean).join(', '),
+      blocos: [{
+        titulo: `${numero(ls.length)} negócios`,
+        resumo: [['Em aberto', dinheiro(abertos.reduce((s, n) => s + n.valor, 0))], ['Negócios em aberto', numero(abertos.length)], ['Ganhos', numero(ls.filter((n) => etapa(n).tipo === 'ganho').length)], ['Perdidos', numero(ls.filter((n) => etapa(n).tipo === 'perdido').length)]],
+        barras: por.map((p) => ({ ...p, texto: compact(p.valor) })),
+        colunas: [{ t: 'Negócio' }, { t: 'Cliente' }, { t: 'Etapa' }, { t: 'Responsável' }, { t: 'Previsão' }, { t: 'Motivo da perda', extra: true }, { t: 'Criado em', extra: true }, { t: 'Valor', dinheiro: true }],
+        linhas: ls.map((n) => [n.titulo, nomeC(n.contatoId), etapa(n).nome, nomeU(n.responsavelId), diaMes(n.previsao), n.motivoPerda, diaMes(n.criadoEm), n.valor]),
+        total: ['Total', '', '', '', '', '', '', ls.reduce((s, n) => s + n.valor, 0)],
+      }],
+    }
+  }
+
   return (
     <div>
       <Cabecalho
@@ -67,10 +100,12 @@ export function Funil() {
         acoes={
           <>
             {funis.length > 1 && <Pilulas rotulo="Funil" valor={funil.id} onChange={setFunilId} opcoes={funis.map((f) => ({ v: f.id, t: f.nome }))} />}
-            <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
+            <Selecao aria-label="Responsável" value={resp} onChange={(e) => muda({ responsavel: e.target.value })} className="w-auto rounded-full bg-superficie">
               <option value="">Toda a equipe</option>
               {usuarios.filter((u) => cargo !== 'vendedor' || u.id === usuario?.id).map((u) => <option key={u.id} value={u.id}>{u.id === usuario?.id ? 'Só os meus' : u.nome}</option>)}
             </Selecao>
+            {pode('apagar', 'vendas') && lista.length > 0 && <Exportar doc={exportar} />}
+            {pode('editar', 'configs') && <Botao icone={<Upload className="size-4" />} onClick={() => nav('/importar?tipo=negocios')}>Importar</Botao>}
             {pode('criar', 'negocios') && (
               <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setAberto({ neg: null, etapaId: funil.etapas[0].id })}>
                 Novo negócio
@@ -80,14 +115,17 @@ export function Funil() {
         }
       />
 
+      {motivo && <div className="mb-4"><Filtro onTirar={() => muda({ motivo: null, periodo: null })}>Perdidos por: {motivo}</Filtro></div>}
+
       <div className="-mx-4 sm:-mx-8 px-4 sm:px-8 overflow-x-auto pb-4">
-        <div className="flex gap-3 min-w-max">
+        <div ref={quadro} className="cascata flex gap-3 min-w-max">
           {funil.etapas.map((e) => {
             const cards = lista.filter((n) => n.etapaId === e.id).sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm))
             const total = cards.reduce((s, n) => s + n.valor, 0)
             return (
               <section
                 key={e.id}
+                data-etapa={e.id}
                 aria-label={e.nome}
                 onDragOver={(ev) => {
                   ev.preventDefault()
@@ -101,7 +139,7 @@ export function Funil() {
                   setArrastando(null)
                   if (n) mover(n, e.id)
                 }}
-                className={cx('w-[288px] shrink-0 rounded-cx border flex flex-col max-h-[calc(100dvh-240px)] transition-colors', sobre === e.id ? 'border-acento bg-acento-suave/40' : 'border-borda bg-superficie')}
+                className={cx('w-[288px] shrink-0 rounded-cx border flex flex-col overflow-hidden max-h-[calc(100dvh-240px)] transition-colors', sobre === e.id ? 'border-acento bg-acento-suave/40' : etapaPedida === e.id ? 'border-acento/70 bg-superficie' : 'border-borda bg-superficie')}
               >
                 <header className="px-4 pt-4 pb-3 border-b border-borda">
                   <div className="flex items-center justify-between gap-2">
@@ -117,6 +155,8 @@ export function Funil() {
                   {cards.map((n) => (
                     <article
                       key={n.id}
+                      data-item={n.id}
+                      data-col={e.id}
                       draggable={pode('editar', 'negocios', n)}
                       onDragStart={(ev) => {
                         ev.dataTransfer.setData('text/plain', n.id)
@@ -126,7 +166,7 @@ export function Funil() {
                       onClick={() => setAberto({ neg: n })}
                       onKeyDown={(ev) => ev.key === 'Enter' && setAberto({ neg: n })}
                       tabIndex={0}
-                      className={cx('rounded-[10px] bg-elevado border border-borda p-3 cursor-pointer hover:border-fraco2 transition-[border,opacity,transform]', arrastando === n.id && 'opacity-40 scale-[0.98]')}
+                      className={cx('rounded-campo bg-elevado border border-borda p-3 cursor-pointer hover:border-fraco2 hover:shadow-[0_6px_18px_rgba(15,35,45,.1)] transition-[border,opacity,box-shadow]', arrastando === n.id && 'opacity-40')}
                     >
                       <p className="text-sm font-medium leading-snug line-clamp-2">{n.titulo}</p>
                       <p className="text-xs text-fraco mt-1 truncate">{nomeC(n.contatoId)}</p>
@@ -162,7 +202,7 @@ export function Funil() {
         origens={cfg?.origens ?? []}
         onFechar={() => {
           setAberto(null)
-          if (params.get('negocio')) setParams({})
+          if (pedido) muda({ negocio: null })
         }}
         onApagar={async (n) => {
           if (await confirmar('Apagar negócio?', `"${n.titulo}" sai do funil e não dá para desfazer.`)) {

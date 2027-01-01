@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Plus, Download, Pencil, Trash2, MessageCircle, Phone, Mail, MapPin, ArrowLeft } from 'lucide-react'
+import { Plus, Upload, Pencil, Trash2, MessageCircle, Phone, Mail, MapPin, ArrowLeft } from 'lucide-react'
 import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
+import { PERIODOS, desde, useFiltro } from '../lib/filtro'
+import { Exportar, type DocExportar } from '../components/Exportar'
 import type { Contato, StatusContato } from '../lib/types'
 import { AreaTexto, Avatar, Botao, Busca, Cabecalho, Campo, Cartao, Dinheiro, Entrada, Etiqueta, Gaveta, Pilulas, Selecao, SeletorTags, Tabela, TituloCartao, Vazio, cx, useAvisos, type Tom } from '../components/ui'
-import { baixarCSV, data, dataHora, relativo, totalVenda } from '../lib/format'
+import { data, dataHora, relativo, totalVenda, diaLocal, diaMes, numero } from '../lib/format'
 
 export const statusContato: Record<StatusContato, { t: string; tom: Tom }> = {
   lead: { t: 'Lead', tom: 'acento' },
@@ -125,31 +127,37 @@ export function FormContato({ aberto, contato, onFechar, onSalvo }: { aberto: bo
 }
 
 export function Contatos() {
-  const { pode, sessao, cargo, usuario } = useAuth()
+  const { pode, cargo, usuario } = useAuth()
   const contatos = useTabela('contatos')
   const usuarios = useTabela('usuarios')
   const [cfg] = useTabela('configs')
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const [st, setSt] = useState<'todos' | StatusContato>('todos')
-  const [origem, setOrigem] = useState('')
-  const [resp, setResp] = useState('')
   const [params, setParams] = useSearchParams()
+  const { pega, muda } = useFiltro()
+  const origem = pega('origem'), resp = pega('responsavel'), per = pega('periodo')
   const [form, setForm] = useState(params.get('novo') === '1')
 
   const lista = useMemo(() => {
     const t = q.trim().toLowerCase()
     return contatos
       .filter((c) => (st === 'todos' || c.status === st) && (!origem || c.origem === origem) && (!resp || c.responsavelId === resp))
+      .filter((c) => !per || (!c.importado && diaLocal(c.criadoEm) >= desde(per)))
       .filter((c) => !t || [c.nome, c.telefone, c.email, c.cidade, c.interesse, ...c.tags].some((x) => x.toLowerCase().includes(t)))
       .sort((a, b) => b.ultimoContato.localeCompare(a.ultimoContato))
-  }, [contatos, q, st, origem, resp])
+  }, [contatos, q, st, origem, resp, per])
   const nomeU = (id: string | null) => usuarios.find((u) => u.id === id)?.nome ?? '—'
 
-  const exportar = () => {
-    baixarCSV('contatos.csv', [['Nome', 'WhatsApp', 'E-mail', 'Cidade', 'Origem', 'Situação', 'Responsável', 'Interesse', 'Etiquetas', 'Criado em'], ...lista.map((c) => [c.nome, c.telefone, c.email, c.cidade, c.origem, statusContato[c.status].t, nomeU(c.responsavelId), c.interesse, c.tags.join(', '), data(c.criadoEm)])])
-    db.registrar(sessao!, 'exportou', 'contatos', `${lista.length} contatos exportados`)
-  }
+  const exportar = (): DocExportar => ({
+    titulo: 'Contatos',
+    sub: [st === 'todos' ? 'Todos os contatos' : { lead: 'Leads', cliente: 'Clientes', inativo: 'Inativos' }[st], origem && `origem ${origem}`, resp && nomeU(resp), per && `novos: ${PERIODOS[per]?.toLowerCase()}`, q && `busca "${q}"`].filter(Boolean).join(', '),
+    blocos: [{
+      titulo: `${numero(lista.length)} contatos`,
+      colunas: [{ t: 'Nome' }, { t: 'WhatsApp' }, { t: 'E-mail' }, { t: 'Cidade' }, { t: 'Origem' }, { t: 'Situação' }, { t: 'Responsável' }, { t: 'Interesse', extra: true }, { t: 'Etiquetas', extra: true }, { t: 'Criado em', extra: true }],
+      linhas: lista.map((c) => [c.nome, c.telefone, c.email, c.cidade, c.origem, statusContato[c.status].t, nomeU(c.responsavelId), c.interesse, c.tags.join(', '), diaMes(c.criadoEm)]),
+    }],
+  })
 
   return (
     <div>
@@ -158,11 +166,8 @@ export function Contatos() {
         descricao={`${contatos.length} contatos, ${contatos.filter((c) => c.status === 'cliente').length} já compraram.`}
         acoes={
           <>
-            {pode('apagar', 'contatos') && (
-              <Botao icone={<Download className="size-4" />} onClick={exportar}>
-                Exportar
-              </Botao>
-            )}
+            {pode('apagar', 'contatos') && contatos.length > 0 && <Exportar doc={exportar} />}
+            {pode('editar', 'configs') && <Botao icone={<Upload className="size-4" />} onClick={() => nav('/importar?tipo=contatos')}>Importar</Botao>}
             {pode('criar', 'contatos') && (
               <Botao variante="primario" icone={<Plus className="size-4" />} onClick={() => setForm(true)}>
                 Novo contato
@@ -179,11 +184,15 @@ export function Contatos() {
           onChange={setSt}
           opcoes={[{ v: 'todos', t: 'Todos' }, { v: 'lead', t: 'Leads' }, { v: 'cliente', t: 'Clientes' }, { v: 'inativo', t: 'Inativos' }]}
         />
-        <Selecao aria-label="Origem" value={origem} onChange={(e) => setOrigem(e.target.value)} className="w-auto rounded-full bg-superficie">
+        <Selecao aria-label="Origem" value={origem} onChange={(e) => muda({ origem: e.target.value })} className="w-auto rounded-full bg-superficie">
           <option value="">Todas as origens</option>
           {cfg?.origens.map((o) => <option key={o}>{o}</option>)}
         </Selecao>
-        <Selecao aria-label="Responsável" value={resp} onChange={(e) => setResp(e.target.value)} className="w-auto rounded-full bg-superficie">
+        <Selecao aria-label="Chegada" value={per} onChange={(e) => muda({ periodo: e.target.value })} className="w-auto rounded-full bg-superficie">
+          <option value="">Novos e antigos</option>
+          {['7', '30', '90', '180'].map((v) => <option key={v} value={v}>Novos: {PERIODOS[v].toLowerCase()}</option>)}
+        </Selecao>
+        <Selecao aria-label="Responsável" value={resp} onChange={(e) => muda({ responsavel: e.target.value })} className="w-auto rounded-full bg-superficie">
           <option value="">Todos os responsáveis</option>
           {usuarios.filter((u) => cargo !== 'vendedor' || u.id === usuario?.id).map((u) => <option key={u.id} value={u.id}>{u.nome}</option>)}
         </Selecao>
@@ -192,7 +201,7 @@ export function Contatos() {
         <Tabela
           dados={lista}
           onLinha={(c) => nav(`/contatos/${c.id}`)}
-          vazio={<Vazio titulo="Ninguém por aqui" texto="Nenhum contato com esses filtros. Limpe a busca ou crie um contato novo." />}
+          vazio={<Vazio titulo="Ninguém por aqui" texto={contatos.length ? 'Nenhum contato com esses filtros. Limpe a busca ou crie um contato novo.' : 'Traga sua lista de uma planilha ou da agenda do celular.'} acao={!contatos.length && pode('editar', 'configs') ? <Botao variante="primario" onClick={() => nav('/importar?tipo=contatos')}>Importar contatos</Botao> : undefined} />}
           colunas={[
             {
               t: 'Nome',

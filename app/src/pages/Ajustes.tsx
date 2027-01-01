@@ -135,7 +135,7 @@ function Funis() {
     <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
       <Cartao className="p-2 self-start">
         {funis.map((f) => (
-          <button key={f.id} onClick={() => setSel(f.id)} className={`w-full text-left rounded-[10px] px-3 h-10 text-sm ${f.id === funil?.id ? 'bg-suave font-medium' : 'text-fraco hover:text-texto'}`}>
+          <button key={f.id} onClick={() => setSel(f.id)} className={`w-full text-left rounded-campo px-3 h-10 text-sm ${f.id === funil?.id ? 'bg-suave font-medium' : 'text-fraco hover:text-texto'}`}>
             {f.nome}
           </button>
         ))}
@@ -210,13 +210,15 @@ function Funis() {
   )
 }
 
-const LISTAS: { k: keyof Omit<Config, 'id' | 'empresaId'>; t: string; d: string }[] = [
+const LISTAS: { k: Lista; t: string; d: string }[] = [
   { k: 'origens', t: 'Origens de contato', d: 'De onde o cliente veio.' },
   { k: 'tags', t: 'Etiquetas', d: 'Marcadores livres para filtrar contatos.' },
   { k: 'categorias', t: 'Categorias de produto', d: 'Agrupam o catálogo.' },
   { k: 'pagamentos', t: 'Formas de pagamento', d: 'Aparecem ao registrar venda.' },
   { k: 'motivosPerda', t: 'Motivos de perda', d: 'Pedidos ao mover um negócio para perdido.' },
 ]
+
+type Lista = Exclude<keyof Config, 'id' | 'empresaId' | 'inicioFeito'>
 
 function Listas() {
   const { sessao, pode } = useAuth()
@@ -225,7 +227,7 @@ function Listas() {
   const [novo, setNovo] = useState<Record<string, string>>({})
   if (!cfg) return null
   const podeEditar = pode('editar', 'configs', cfg)
-  const salvar = (k: keyof Config, v: string[]) => tentar(() => db.editar('configs', sessao!, cfg.id, { [k]: v }), 'Lista salva')
+  const salvar = (k: Lista, v: string[]) => tentar(() => db.editar('configs', sessao!, cfg.id, { [k]: v }), 'Lista salva')
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {LISTAS.map(({ k, t, d }) => (
@@ -288,7 +290,7 @@ function Integracoes() {
 function Historico() {
   const log = useTabela('auditoria')
   const usuarios = useTabela('usuarios')
-  const nomes: Record<string, string> = { contatos: 'Contato', negocios: 'Negócio', vendas: 'Venda', produtos: 'Produto', movimentos: 'Estoque', tarefas: 'Tarefa', conversas: 'Conversa', usuarios: 'Equipe', funis: 'Funil', configs: 'Listas', empresas: 'Empresa', sessao: 'Acesso', suporte: 'Suporte T2C', relatorios: 'Relatório' }
+  const nomes: Record<string, string> = { contatos: 'Contato', negocios: 'Negócio', vendas: 'Venda', produtos: 'Produto', movimentos: 'Estoque', tarefas: 'Tarefa', conversas: 'Conversa', usuarios: 'Equipe', funis: 'Funil', configs: 'Listas', empresas: 'Empresa', sessao: 'Acesso', suporte: 'Suporte T2C', relatorios: 'Relatório', importacao: 'Importação' }
   return (
     <Cartao>
       <Tabela
