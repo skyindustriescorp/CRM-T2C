@@ -8,15 +8,7 @@ import { hoje } from '../lib/format'
 import { Lente, Vidro } from './vidro'
 import { useLuzNaBorda, usePresenca } from './movimento'
 import { Cenario } from './Cenario'
-
-export function Logo({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 535 400" className={className} aria-hidden>
-      <path fill="#F01153" d="M0 0H250V92H200L70 400H22L90 92H0Z" />
-      <path fill="#FEA502" d="M285 0H535V92H485L355 400H307L375 92H285Z" />
-    </svg>
-  )
-}
+import { LogoSalve } from './Marca'
 
 const MENU = [
   { to: '/', t: 'Painel', I: LayoutDashboard },
@@ -125,12 +117,9 @@ export function Layout({ destino, pagina, saindo, dir }: { destino: string; pagi
       )}
       <header className="topo sticky top-0 z-30 pt-3 px-3 sm:px-6">
         <Vidro className="barra-vidro mx-auto max-w-[1400px] h-14 rounded-full pl-5 pr-2 flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-3 shrink-0" aria-label="Início">
-            <Logo className="h-5 w-auto" />
-            <span className="block leading-tight">
-              <span className="block text-[13px] font-semibold">{empresa?.nome ?? 'Sistema CRM T2C'}</span>
-              <span className="block text-[11px] text-fraco">Sistema CRM T2C</span>
-            </span>
+          <Link to="/" className="flex items-center gap-3 min-w-0 xl:shrink-0" aria-label="Início">
+            <LogoSalve className="h-[26px] w-auto shrink-0" />
+            {empresa && <span className="min-w-0 max-w-[190px] xl:max-w-[150px] 2xl:max-w-[220px] truncate border-l border-borda pl-3 text-[13px] font-medium text-fraco">{empresa.nome}</span>}
           </Link>
           <nav aria-label="Principal" className="relative hidden xl:flex items-center mx-auto">
             {itens.map((m) => (

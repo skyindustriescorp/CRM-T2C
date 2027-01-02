@@ -4,7 +4,7 @@ import { irPara, linkEmpresa } from '../lib/endereco'
 import { REMOTO } from '../lib/remoto'
 import type { Empresa } from '../lib/types'
 import { Botao, BotaoTema, Campo, Entrada } from '../components/ui'
-import { Logo } from '../components/Layout'
+import { LogoSalveEmPe } from '../components/Marca'
 import { Vidro } from '../components/vidro'
 import { Cenario } from '../components/Cenario'
 
@@ -18,7 +18,7 @@ const DEMO: { slug: string | null; grupo: string; contas: string[][] }[] = [
 type EmpresaPublica = Pick<Empresa, 'id' | 'nome' | 'slug' | 'ativo'>
 
 /**
- * Com empresa: é a página de entrada daquela empresa (dominio.com/nome-da-empresa) e só aceita quem é de lá.
+ * Com empresa: é a página de entrada daquela empresa (salvecrm.online/nome-da-empresa) e só aceita quem é de lá.
  * Sem empresa: página inicial, para a equipe T2C. Quem é de uma empresa e entra por aqui vai para o endereço dela.
  */
 export function Login({ empresa }: { empresa: EmpresaPublica | null }) {
@@ -43,14 +43,14 @@ export function Login({ empresa }: { empresa: EmpresaPublica | null }) {
     <div className="cenario-cheio relative min-h-dvh grid lg:grid-cols-[1.1fr_1fr]">
       <Cenario lugar="/login" />
       <section className="relative overflow-hidden p-8 lg:p-12 lg:h-dvh lg:sticky lg:top-0 flex flex-col justify-between gap-10 min-h-[320px]">
-        <div className="relative flex items-center gap-3">
-          <Logo className="h-7 w-auto" />
-          <span className="text-sm font-semibold">Sistema CRM T2C</span>
-        </div>
+        <LogoSalveEmPe className="relative h-24 lg:h-32 w-auto self-start" />
         {empresa ? (
           <h1 className="relative font-display text-[clamp(40px,5.6vw,84px)] leading-[0.98] max-w-[12ch] my-8 break-words">{empresa.nome}</h1>
         ) : (
-          <h1 className="relative font-display text-[clamp(40px,5.6vw,84px)] leading-[0.98] max-w-[11ch] my-8">Tudo da sua empresa num lugar só.</h1>
+          <div className="relative my-8">
+            <h1 className="font-display text-[clamp(40px,5.6vw,84px)] leading-[0.98] max-w-[9ch]">Salve a sua empresa.</h1>
+            <p className="mt-5 text-[clamp(18px,1.7vw,24px)] font-medium">Dê um salve aos seus clientes.</p>
+          </div>
         )}
         <Vidro className="max-w-md rounded-2xl px-5 py-4 text-[15px] font-medium">Conversas do WhatsApp, clientes, funil, vendas, estoque e equipe. Cada empresa vê só os próprios dados.</Vidro>
       </section>
@@ -58,7 +58,6 @@ export function Login({ empresa }: { empresa: EmpresaPublica | null }) {
       <section className="relative flex items-center justify-center p-6 lg:py-8">
         <BotaoTema className="absolute top-6 right-6" />
         <Vidro className="vidro-cheio cascata w-full max-w-md rounded-cx p-6 sm:p-7">
-          <Logo className="h-8 w-auto mb-8 lg:hidden" />
           <h2 className="text-2xl font-semibold tracking-[-0.02em]">{empresa ? `Entrar na ${empresa.nome}` : 'Entrar'}</h2>
           <p className="text-sm text-fraco mt-1 mb-6">
             {empresa ? 'Use o e-mail e a senha que sua empresa cadastrou.' : 'Cliente: entre pelo link da sua empresa. Se não souber o link, entre aqui com seu e-mail que levamos você até ela.'}

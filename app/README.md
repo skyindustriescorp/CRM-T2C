@@ -1,6 +1,6 @@
-# Sistema CRM T2C
+# Salve (CRM)
 
-CRM web multiempresa da T2C (nome provisório). Cada empresa entra com login próprio e só vê os próprios dados.
+CRM web multiempresa da T2C. Endereço: salvecrm.online (marca em `marca/LEIA-ME.md`). Cada empresa entra com login próprio e só vê os próprios dados.
 
 ## Como abrir
 - **Só ver:** abra `dist/index.html` com dois cliques (funciona sem internet e sem servidor).

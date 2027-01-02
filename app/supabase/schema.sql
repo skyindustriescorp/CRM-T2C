@@ -1,5 +1,5 @@
 -- =====================================================================
--- Sistema CRM T2C · banco de verdade (Supabase / Postgres) · versão 2
+-- Salve (CRM) · banco de verdade (Supabase / Postgres) · versão 2
 --
 -- Como ligar: Supabase > SQL Editor > colar e rodar este arquivo inteiro (uma vez, em projeto novo).
 -- Depois: rodar supabase/primeiro-admin.sql para criar a conta da equipe T2C.
@@ -20,7 +20,7 @@ create extension if not exists pgcrypto;
 create table empresas (
   id uuid primary key default gen_random_uuid(),
   nome text not null check (length(trim(nome)) > 0),
-  -- pedaço do endereço: dominio.com/slug
+  -- pedaço do endereço: salvecrm.online/slug
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) between 3 and 40),
   segmento text not null default '',
   cidade text not null default '',

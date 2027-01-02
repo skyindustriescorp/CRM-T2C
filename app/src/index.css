@@ -67,6 +67,8 @@
   --texto: #eaf5f9;
   --fraco: #a3bcc8;
   --fraco2: #7f9baa;
+  --marca-mao: #eaf5f9;
+  --marca-polegar: #62d0ee;
   --acento: #62d0ee;
   --acento-hover: #86def5;
   --sobre-acento: #04212d;
@@ -108,6 +110,8 @@
   --texto: #0a2430;
   --fraco: #3f5d6b;
   --fraco2: #597684;
+  --marca-mao: #0a2430;
+  --marca-polegar: #0b6c8c;
   --acento: #0b6c8c;
   --acento-hover: #0a5a75;
   --sobre-acento: #ffffff;
@@ -364,3 +368,7 @@ option, optgroup { background: var(--solido); color: var(--texto); }
 .kpi-seta { opacity: 0; translate: -4px 4px; transition: opacity 180ms, translate 300ms var(--sai); }
 .kpi:hover .kpi-seta, .kpi:focus-visible .kpi-seta { opacity: .8; translate: 0; }
 .kpi:active { scale: .985; }
+
+/* Marca Salve (components/Marca.tsx) */
+.marca-mao { fill: var(--marca-mao); }
+.marca-polegar { fill: var(--marca-polegar); }

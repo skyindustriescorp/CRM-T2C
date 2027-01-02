@@ -1,0 +1,13 @@
+{
+  "name": "Salve",
+  "short_name": "Salve",
+  "lang": "pt-BR",
+  "display": "browser",
+  "background_color": "#08151D",
+  "theme_color": "#08151D",
+  "icons": [
+    { "src": "/salve-icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/salve-icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/salve-icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

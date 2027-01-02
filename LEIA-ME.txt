@@ -1,4 +1,4 @@
-SISTEMA CRM T2C (nome provisório)
+SALVE (CRM)
 
 1. Para ver: abra index.html com dois cliques. Funciona sem internet.
 2. Entre com uma conta de demonstração (senha demo123):
