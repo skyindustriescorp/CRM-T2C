@@ -5,6 +5,10 @@
 {
   "name": "crm-t2c",
   "compatibility_date": "2026-12-01",
+  // endereço do sistema: a publicação liga o domínio sozinha (ele precisa estar ativo nesta conta da Cloudflare)
+  "routes": [{ "pattern": "salvecrm.online", "custom_domain": true }],
+  // mantém também o endereço crm-t2c.industrieseffe.workers.dev
+  "workers_dev": true,
   // gera o sistema antes de publicar (o endereço do banco vem de .env.production)
   "build": { "command": "npm run build" },
   "assets": {
