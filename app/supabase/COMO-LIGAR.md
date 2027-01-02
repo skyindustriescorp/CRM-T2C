@@ -18,7 +18,7 @@ Leva uns 20 minutos. Tudo no plano grátis.
 
 1. **Workers & Pages > Create > Import a repository**: escolher `CRM-T2C`.
 2. Em **Path**, escrever `app`. Não precisa preencher variáveis: o endereço do banco e a chave pública já estão em `app/.env.production`, e o comando de build está em `app/wrangler.jsonc`.
-3. Depois do primeiro deploy, em **Settings > Domains & Routes**, clicar em **Add > Custom domain** e escrever `salvecrm.online`. O domínio precisa estar na mesma conta da Cloudflare (**Domains > Add a domain**, plano Free, e trocar os servidores DNS onde ele foi comprado). Os links das empresas ficam `salvecrm.online/nome-da-empresa`.
+3. O domínio `salvecrm.online` é ligado pela própria publicação (linha `routes` em `app/wrangler.jsonc`). Ele precisa estar **Active** em **Domains**, na mesma conta da Cloudflare. Os links das empresas ficam `salvecrm.online/nome-da-empresa`.
 
 Para a versão de demonstração (GitHub Pages e arquivo de dois cliques), gerar com `npm run build:demo`.
 
