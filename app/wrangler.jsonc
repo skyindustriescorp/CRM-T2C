@@ -1,6 +1,6 @@
 // Publicação na Cloudflare (Workers, plano grátis), igual ao site da EFFE.
 // Na Cloudflare: Workers > Criar > Importar repositório CRM-T2C, Path: app. Nada mais para preencher.
-// "single-page-application": qualquer endereço (dominio.com/nome-da-empresa/vendas) abre o sistema,
+// "single-page-application": qualquer endereço (salvecrm.online/nome-da-empresa/vendas) abre o sistema,
 // e o próprio sistema decide qual empresa e qual tela mostrar.
 {
   "name": "crm-t2c",

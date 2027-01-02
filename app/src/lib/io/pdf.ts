@@ -183,10 +183,10 @@ export function criarPdf(doc: DocPdf) {
   add(`<< /Type /Pages /Count ${n} /Kids [${paginas.map((_, i) => `${6 + i * 2} 0 R`).join(' ')}] >>`)
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')
-  add(`<< /Title (${cod(limpa(`${doc.titulo} - ${doc.empresa}`))}) /Creator (Sistema CRM T2C) >>`)
+  add(`<< /Title (${cod(limpa(`${doc.titulo} - ${doc.empresa}`))}) /Creator (Salve) >>`)
   paginas.forEach((p, i) => {
     out = ''
-    texto(`Gerado por ${doc.autor} no Sistema CRM T2C`, M, H - M + 14, 8, { c: FRACO })
+    texto(`Gerado por ${doc.autor} no Salve`, M, H - M + 14, 8, { c: FRACO })
     texto(`${i + 1} de ${n}`, W - M, H - M + 14, 8, { c: FRACO, dir: true })
     const c = p + out
     add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Contents ${7 + i * 2} 0 R /Resources << /Font << /R 3 0 R /B 4 0 R >> >> >>`)

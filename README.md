@@ -1,6 +1,6 @@
-# Sistema CRM T2C
+# Salve (CRM)
 
-CRM web multiempresa da T2C (nome provisório). Cada empresa entra com login próprio e só vê os próprios dados.
+CRM web multiempresa da T2C. Endereço: salvecrm.online (marca em `app/marca/LEIA-ME.md`). Cada empresa entra com login próprio e só vê os próprios dados.
 
 - `index.html` (raiz): o CRM pronto, em um arquivo só. É o que o GitHub Pages publica. Também abre com dois cliques.
 - `app/`: código-fonte (React + TypeScript + Tailwind). Veja `app/README.md`.

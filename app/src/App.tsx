@@ -51,7 +51,7 @@ function Inicio() {
   return null
 }
 
-/** Tudo que fica em dominio.com/nome-da-empresa. */
+/** Tudo que fica em salvecrm.online/nome-da-empresa. */
 function AreaEmpresa({ slug }: { slug: string }) {
   const { sessao, usuario, empresa } = useAuth()
   const publica = db.empresaPublica(slug)
@@ -89,7 +89,7 @@ function Rotas() {
 
 export default function App() {
   // O apelido da empresa vira a "pasta" do roteador: os links internos (/vendas, /equipe...)
-  // continuam iguais e o navegador mostra dominio.com/nome-da-empresa/vendas.
+  // continuam iguais e o navegador mostra salvecrm.online/nome-da-empresa/vendas.
   const slug = slugDoEndereco()
   const arquivo = modoArquivo()
   const Roteador = arquivo ? HashRouter : BrowserRouter

@@ -4,7 +4,7 @@ import { useAuth, useTabela } from '../lib/auth'
 import { db } from '../lib/db'
 import type { Empresa } from '../lib/types'
 import { Botao, BotaoIcone, BotaoTema, Cabecalho, Campo, Cartao, Entrada, Etiqueta, Gaveta, Selecao, useAvisos } from '../components/ui'
-import { Logo } from '../components/Layout'
+import { LogoSalve } from '../components/Marca'
 import { Vidro } from '../components/vidro'
 import { Cenario } from '../components/Cenario'
 import { useLuzNaBorda } from '../components/movimento'
@@ -26,8 +26,7 @@ export function PainelT2C() {
       <Cenario lugar="/equipe" />
       <header className="topo sticky top-0 z-30 pt-3 px-3 sm:px-6">
         <Vidro className="barra-vidro mx-auto max-w-[1160px] h-14 rounded-full pl-5 pr-3 flex items-center gap-3">
-          <Logo className="h-5 w-auto" />
-          <span className="text-[13px] font-semibold hidden sm:block">Sistema CRM T2C</span>
+          <LogoSalve className="h-[26px] w-auto shrink-0" />
           <Etiqueta tom="acento">Equipe T2C</Etiqueta>
           <span className="ml-auto text-sm text-fraco hidden sm:block">{usuario?.nome}</span>
           <BotaoTema />

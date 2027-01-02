@@ -1,11 +1,11 @@
 /**
- * Endereço de cada empresa: dominio.com/nome-da-empresa.
+ * Endereço de cada empresa: salvecrm.online/nome-da-empresa.
  * O primeiro pedaço do caminho é o "apelido" (slug) da empresa; o resto é a tela dentro dela.
  * Aberto direto do arquivo (dois cliques, file://), o endereço vai depois do # (index.html#/nome-da-empresa).
  */
 
 /** Palavras que não podem virar apelido de empresa (ficam livres para páginas do sistema). */
-export const RESERVADOS = new Set(['t2c', 'admin', 'api', 'app', 'www', 'login', 'entrar', 'sair', 'assets', 'static', 'suporte', 'ajuda', 'manual', 'termos', 'privacidade', 'cadastro', 'conta', 'painel', 'index', 'index.html', '404', '404.html'])
+export const RESERVADOS = new Set(['salve', 't2c', 'admin', 'api', 'app', 'www', 'login', 'entrar', 'sair', 'assets', 'static', 'suporte', 'ajuda', 'manual', 'termos', 'privacidade', 'cadastro', 'conta', 'painel', 'index', 'index.html', '404', '404.html'])
 
 /** "Casa Aurora Móveis" -> "casa-aurora-moveis" */
 export function gerarSlug(nome: string): string {

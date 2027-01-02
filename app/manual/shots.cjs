@@ -2,8 +2,8 @@ const { chromium } = require('playwright');
 // Uso: node shots.cjs (depois de npm run build). Regrava as fotos de manual/img.
 const path = require('path');
 const fs = require('fs');
-// Serve o sistema num endereço de exemplo, para as fotos mostrarem links como seudominio.com.br/casa-aurora.
-const url = 'https://seudominio.com.br';
+// Serve o sistema num endereço de exemplo, para as fotos mostrarem links como salvecrm.online/casa-aurora.
+const url = 'https://salvecrm.online';
 const html = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'));
 const servir = (c) => c.route(url + '/**', (r) => r.fulfill({ body: html, contentType: 'text/html; charset=utf-8' }));
 const img = (n) => path.join(__dirname, 'img', n + '.jpg');

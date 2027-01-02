@@ -1,4 +1,4 @@
-// Tipos do Sistema CRM T2C.
+// Tipos do Salve (CRM).
 // Toda tabela de dados de empresa tem `empresaId`: é por ele que o isolamento entre empresas acontece
 // (no modo local, na camada db.ts; no Supabase, por Row Level Security — ver supabase/schema.sql).
 
@@ -7,7 +7,7 @@ export type Cargo = 'admin' | 'dono' | 'gerente' | 'vendedor'
 export interface Empresa {
   id: string
   nome: string
-  /** pedaço do endereço: dominio.com/slug. Único, minúsculo, sem acento. */
+  /** pedaço do endereço: salvecrm.online/slug. Único, minúsculo, sem acento. */
   slug: string
   segmento: string
   cidade: string
